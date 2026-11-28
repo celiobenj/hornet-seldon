@@ -1,0 +1,84 @@
+amostra,horario,segundos,cenario,estado,motivo,temperatura,frequencia,percentual_maximo,uso_cpu,status_termico,simulacao,sys_policy0_khz,sys_policy4_khz,sys_policy7_khz,sys_bateria_decimos,sys_status_termico
+1,18:43:15,1,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",3250 de 3400 MHz,96 % do máximo,indisponível,Nenhum (0),nao,300000,2400000,1000000,373,0
+2,18:43:20,6,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1500 de 3200 MHz,47 % do máximo,3 %,Nenhum (0),nao,1200000,2100000,1000000,373,0
+3,18:43:25,11,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1900 de 3200 MHz,59 % do máximo,0 %,Nenhum (0),nao,300000,1200000,1100000,373,0
+4,18:43:30,16,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1900 de 3200 MHz,59 % do máximo,0 %,Nenhum (0),nao,400000,1900000,1000000,373,0
+5,18:43:35,21,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1900 de 3200 MHz,59 % do máximo,0 %,Nenhum (0),nao,300000,2000000,1000000,373,0
+6,18:43:41,26,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1900 de 3200 MHz,59 % do máximo,0 %,Nenhum (0),nao,1200000,2400000,1000000,373,0
+7,18:43:45,31,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3200 MHz,31 % do máximo,0 %,Nenhum (0),nao,500000,1400000,1000000,373,0
+8,18:43:50,36,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1300 de 3200 MHz,41 % do máximo,0 %,Nenhum (0),nao,1200000,1400000,1000000,368,0
+9,18:43:55,41,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",900 de 2200 MHz,41 % do máximo,0 %,Nenhum (0),nao,300000,1600000,1000000,368,0
+10,18:44:00,46,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1100 de 2200 MHz,50 % do máximo,0 %,Nenhum (0),nao,700000,2100000,1000000,368,0
+11,18:44:05,51,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1300 de 3200 MHz,41 % do máximo,0 %,Nenhum (0),nao,300000,1600000,1000000,368,0
+12,18:44:10,56,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1300 de 3200 MHz,41 % do máximo,0 %,Nenhum (0),nao,300000,1600000,1000000,366,0
+13,18:44:15,61,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3200 MHz,31 % do máximo,0 %,Nenhum (0),nao,300000,1900000,1000000,366,0
+14,18:44:20,66,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,600000,2400000,1000000,366,0
+15,18:44:25,71,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,300000,1500000,1000000,366,0
+16,18:44:30,76,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,600000,2200000,1000000,366,0
+17,18:44:35,81,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,500000,2400000,1000000,366,0
+18,18:44:40,86,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,700000,1800000,1000000,366,0
+19,18:44:45,91,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1100 de 2200 MHz,50 % do máximo,0 %,Nenhum (0),nao,300000,1400000,1000000,366,0
+20,18:44:50,96,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,400000,1700000,1000000,365,0
+21,18:44:55,101,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,1100000,1800000,1000000,365,0
+22,18:45:00,106,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,700000,2000000,1000000,365,0
+23,18:45:05,111,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,400000,1600000,1000000,365,0
+24,18:45:10,116,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,300000,1900000,1000000,365,0
+25,18:45:15,121,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,1200000,700000,2400000,365,0
+26,18:45:20,126,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1200 de 2200 MHz,55 % do máximo,0 %,Nenhum (0),nao,1200000,2300000,1000000,365,0
+27,18:45:25,131,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1200 de 2200 MHz,55 % do máximo,0 %,Nenhum (0),nao,400000,2000000,1000000,365,0
+28,18:45:30,136,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,1200000,1500000,1000000,365,0
+29,18:45:35,141,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,300000,1700000,1000000,365,0
+30,18:45:40,146,repouso,Normal,Os sinais disponíveis são compatíveis com operação normal.,"37,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,300000,1500000,1000000,365,0
+31,18:45:54,160,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",1800 de 2200 MHz,82 % do máximo,52 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+32,18:45:59,165,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,94 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+33,18:46:04,170,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,94 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+34,18:46:09,175,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,94 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+35,18:46:14,180,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+36,18:46:19,185,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+37,18:46:24,190,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+38,18:46:29,195,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+39,18:46:35,201,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+40,18:46:40,206,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+41,18:46:45,211,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,1200000,2400000,2400000,363,0
+42,18:46:50,216,carga,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,95 %,Nenhum (0),nao,300000,1600000,1000000,363,0
+43,18:46:55,221,recuperacao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,38 %,Nenhum (0),nao,300000,2000000,1000000,363,0
+44,18:47:00,226,recuperacao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,0 %,Nenhum (0),nao,300000,1800000,1000000,363,0
+45,18:47:05,231,recuperacao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,0 %,Nenhum (0),nao,900000,2400000,1000000,363,0
+46,18:47:10,236,recuperacao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,0 %,Nenhum (0),nao,600000,2100000,1000000,363,0
+47,18:47:15,241,recuperacao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,0 %,Nenhum (0),nao,600000,1400000,1000000,363,0
+48,18:47:20,246,recuperacao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,0 %,Nenhum (0),nao,1100000,2100000,1000000,363,0
+49,18:47:33,259,simular-pico,Aquecendo,"Pico de temperatura da bateria a 42,3 °C.","42,3 °C",2400 de 3200 MHz,75 % do máximo,2 %,Nenhum (0),nao,700000,1800000,1000000,363,0
+50,18:47:38,264,simular-pico,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2400 de 3200 MHz,75 % do máximo,4 %,Nenhum (0),nao,1000000,1700000,1000000,363,0
+51,18:47:43,269,simular-pico,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",1900 de 3200 MHz,59 % do máximo,0 %,Nenhum (0),nao,400000,1500000,1000000,363,0
+52,18:47:48,274,simular-pico,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2200 de 3200 MHz,69 % do máximo,0 %,Nenhum (0),nao,300000,1500000,1000000,367,0
+53,18:47:53,279,simular-pico,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",1200 de 2200 MHz,55 % do máximo,0 %,Nenhum (0),nao,1200000,1800000,1000000,367,0
+54,18:47:58,284,simular-pico,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",2300 de 3200 MHz,72 % do máximo,0 %,Nenhum (0),nao,300000,1600000,1000000,367,0
+55,18:48:11,297,demonstracao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"31,1 °C",950 de 2000 MHz,48 % do máximo,18 %,Nenhum (0),nao,500000,2300000,1000000,367,0
+56,18:48:17,303,demonstracao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"31,0 °C",900 de 2000 MHz,45 % do máximo,16 %,Nenhum (0),nao,300000,1600000,1000000,367,0
+57,18:48:22,308,demonstracao,Aquecendo,"A bateria atingiu a faixa de aquecimento a 38,2 °C.","38,2 °C",1800 de 2000 MHz,90 % do máximo,60 %,Nenhum (0),nao,800000,2000000,1000000,367,0
+58,18:48:27,313,demonstracao,Aquecendo,"A bateria atingiu a faixa de aquecimento a 38,6 °C.","38,6 °C",1800 de 2000 MHz,90 % do máximo,62 %,Nenhum (0),nao,300000,1600000,1000000,367,0
+59,18:48:32,318,demonstracao,Aquecendo,"A bateria atingiu a faixa de aquecimento a 39,0 °C.","39,0 °C",1750 de 2000 MHz,88 % do máximo,64 %,Leve (1),nao,300000,1400000,1000000,367,0
+60,18:48:37,323,demonstracao,Throttling provável,"Teto de frequência imposto a 85% do máximo e bateria a 39,2 °C.","39,2 °C",1700 de 2000 MHz,85 % do máximo,80 %,Leve (1),nao,1100000,2400000,1000000,367,0
+61,18:48:42,329,demonstracao,Throttling provável,"Teto de frequência imposto a 85% do máximo e bateria a 39,5 °C.","39,5 °C",1650 de 2000 MHz,83 % do máximo,82 %,Leve (1),nao,500000,2100000,1000000,367,0
+62,18:48:47,334,demonstracao,Throttling provável,"Teto de frequência imposto a 85% do máximo e bateria a 39,8 °C.","39,8 °C",1600 de 2000 MHz,80 % do máximo,85 %,Leve (1),nao,300000,1600000,1000000,364,0
+63,18:48:52,339,demonstracao,Throttling confirmado,O Android reportou nível térmico 2.,"40,5 °C",1300 de 2000 MHz,65 % do máximo,88 %,Moderado (2),nao,600000,2400000,1000000,364,0
+64,18:48:58,344,demonstracao,Throttling confirmado,O Android reportou nível térmico 2.,"41,0 °C",1200 de 2000 MHz,60 % do máximo,90 %,Moderado (2),nao,300000,2400000,1000000,364,0
+65,18:49:03,349,demonstracao,Throttling confirmado,O Android reportou nível térmico 2.,"41,2 °C",1200 de 2000 MHz,60 % do máximo,90 %,Moderado (2),nao,300000,2400000,1000000,364,0
+66,18:49:08,354,demonstracao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"31,0 °C",900 de 2000 MHz,45 % do máximo,15 %,Nenhum (0),nao,300000,1400000,1000000,364,0
+67,18:49:13,359,demonstracao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"31,1 °C",950 de 2000 MHz,48 % do máximo,18 %,Nenhum (0),nao,300000,1900000,1000000,364,0
+68,18:49:18,364,demonstracao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"31,0 °C",900 de 2000 MHz,45 % do máximo,16 %,Nenhum (0),nao,300000,1700000,1000000,364,0
+69,18:49:23,369,demonstracao,Aquecendo,"A bateria atingiu a faixa de aquecimento a 38,2 °C.","38,2 °C",1800 de 2000 MHz,90 % do máximo,60 %,Nenhum (0),nao,300000,1500000,1000000,364,0
+70,18:49:37,383,pos-demonstracao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",1000 de 3400 MHz,29 % do máximo,1 %,Nenhum (0),nao,300000,1700000,1000000,364,0
+71,18:49:42,388,pos-demonstracao,,,"36,3 °C",1000 de 3400 MHz,29 % do máximo,3 %,Nenhum (0),nao,1800000,1700000,1000000,364,0
+72,18:49:47,393,pos-demonstracao,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",1000 de 3400 MHz,29 % do máximo,3 %,Nenhum (0),nao,300000,1600000,1000000,364,0
+73,18:49:52,398,adb-temp-345,Normal,Os sinais disponíveis são compatíveis com operação normal.,"36,3 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,300000,2000000,1000000,345,0
+74,18:49:57,403,adb-temp-345,Normal,Os sinais disponíveis são compatíveis com operação normal.,"34,5 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,700000,1900000,1000000,345,0
+75,18:50:02,408,adb-temp-345,Normal,Os sinais disponíveis são compatíveis com operação normal.,"34,5 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,900000,1400000,1000000,345,0
+76,18:50:07,413,adb-temp-345,Normal,Os sinais disponíveis são compatíveis com operação normal.,"34,5 °C",1000 de 3400 MHz,29 % do máximo,0 %,Nenhum (0),nao,900000,1600000,1000000,345,0
+77,18:50:12,418,adb-temp-610,,,,,,,,nao,800000,2400000,2800000,610,0
+78,18:50:16,423,adb-temp-610,,,,,,,,nao,500000,2200000,1000000,,
+79,18:50:20,428,adb-temp-610,,,,,,,,nao,,,,,
+80,18:50:25,433,adb-temp-610,,,,,,,,nao,,,,,
+81,18:51:11,479,pos-reset,,,,,,,,nao,1000000,3000000,3300000,,
+82,18:51:18,484,pos-reset,,,,,,,,nao,1000000,2700000,3100000,362,0
+83,18:51:27,489,pos-reset,,,,,,,,nao,1200000,2400000,2600000,362,0

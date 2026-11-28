@@ -1,0 +1,81 @@
+1 repouso Normal 32,3 °C 700 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+2 repouso Normal 32,3 °C 2000 de 3200 MHz 3 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+3 repouso Normal 32,3 °C 1300 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+4 repouso Normal 32,3 °C 1200 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+5 repouso Normal 32,3 °C 1300 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+6 repouso Normal 32,3 °C 1200 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+7 repouso Normal 32,3 °C 2000 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+8 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+9 repouso Normal 32,3 °C 1100 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+10 repouso Normal 32,3 °C 1200 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+11 repouso Normal 32,3 °C 1200 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+12 repouso Normal 32,3 °C 2000 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+13 repouso Normal 32,3 °C 1500 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+14 repouso Normal 32,3 °C 1100 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+15 repouso Normal 32,3 °C 2400 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+16 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+17 repouso Normal 32,3 °C 2700 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+18 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+19 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+20 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+21 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+22 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+23 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+24 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+25 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+26 repouso Normal 32,3 °C 2000 de 2200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+27 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+28 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+29 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+30 repouso Normal 32,3 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+31 carga Normal 32,3 °C 2800 de 3200 MHz 30 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+32 carga Normal 32,3 °C 2800 de 3200 MHz 93 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+33 carga Normal 32,3 °C 2800 de 3200 MHz 94 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+34 carga Normal 32,3 °C 2800 de 3200 MHz 77 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+35 carga Normal 32,3 °C 2700 de 3200 MHz 91 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+36 carga Normal 32,3 °C 2500 de 3200 MHz 94 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+37 carga Normal 32,3 °C 2500 de 3200 MHz 94 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+38 carga Normal 32,3 °C 2500 de 3200 MHz 94 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+39 carga Normal 32,3 °C 2500 de 3200 MHz 90 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+40 carga Normal 32,3 °C 2500 de 3200 MHz 91 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+41 carga Normal 32,3 °C 2500 de 3200 MHz 93 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+42 carga Normal 32,3 °C 2500 de 3200 MHz 93 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+43 recuperacao Normal 32,3 °C 2500 de 3200 MHz 62 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+44 recuperacao Normal 32,3 °C 2100 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+45 recuperacao Normal 32,3 °C 2100 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+46 recuperacao Normal 32,3 °C 2200 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+47 recuperacao Normal 32,3 °C 1400 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+48 recuperacao Normal 32,3 °C 1500 de 3200 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+49 simular-pico Normal 32,3 °C 1000 de 3400 MHz 4 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+50 pos-pico Normal 32,3 °C 2500 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+51 pos-pico Normal 32,3 °C 2500 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+52 pos-pico Aquecendo 33,7 °C 2500 de 3400 MHz 0 % Nenhum (0) | Pico de temperatura da bateria a 33,7 °C.
+53 pos-pico Aquecendo 33,7 °C 2500 de 3400 MHz 0 % Nenhum (0) | Pico de temperatura da bateria a 33,7 °C.
+54 demonstracao Normal 31,0 °C 900 de 2000 MHz 15 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+55 demonstracao Normal 31,1 °C 950 de 2000 MHz 18 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+56 demonstracao Normal 31,0 °C 900 de 2000 MHz 16 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+57 demonstracao Aquecendo 38,2 °C 1800 de 2000 MHz 60 % Nenhum (0) | A bateria atingiu a faixa de aquecimento a 38,2 °C.
+58 demonstracao Aquecendo 38,6 °C 1800 de 2000 MHz 62 % Nenhum (0) | A bateria atingiu a faixa de aquecimento a 38,6 °C.
+59 demonstracao Aquecendo 39,0 °C 1750 de 2000 MHz 64 % Leve (1) | A bateria atingiu a faixa de aquecimento a 39,0 °C.
+60 demonstracao Throttling provável 39,2 °C 1700 de 2000 MHz 80 % Leve (1) | Teto de frequência imposto a 85% do máximo e bateria a 39,2 °C.
+61 demonstracao Throttling provável 39,8 °C 1600 de 2000 MHz 85 % Leve (1) | Teto de frequência imposto a 85% do máximo e bateria a 39,8 °C.
+62 demonstracao Throttling confirmado 40,5 °C 1300 de 2000 MHz 88 % Moderado (2) | O Android reportou nível térmico 2.
+63 demonstracao Throttling confirmado 41,0 °C 1200 de 2000 MHz 90 % Moderado (2) | O Android reportou nível térmico 2.
+64 demonstracao Throttling confirmado 41,2 °C 1200 de 2000 MHz 90 % Moderado (2) | O Android reportou nível térmico 2.
+65 demonstracao Normal 31,0 °C 900 de 2000 MHz 15 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+66 demonstracao Normal 31,1 °C 950 de 2000 MHz 18 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+67 demonstracao Normal 31,0 °C 900 de 2000 MHz 16 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+68 demonstracao Aquecendo 38,2 °C 1800 de 2000 MHz 60 % Nenhum (0) | A bateria atingiu a faixa de aquecimento a 38,2 °C.
+69 pos-demonstracao Dados insuficientes indisponível indisponível indisponível indisponível | Aguardando a primeira leitura.
+70 pos-demonstracao Normal 33,7 °C 1000 de 3400 MHz 1 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+71 pos-demonstracao Normal 33,7 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+72 adb-temp-345 Normal 33,7 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+73 adb-temp-345 Normal 33,7 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+74 adb-temp-345 Normal 33,7 °C 1000 de 3400 MHz 0 % Nenhum (0) | Os sinais disponíveis são compatíveis com operação normal.
+75 adb-temp-610      | 
+76 adb-temp-610      | 
+77 adb-temp-610      | 
+78 pos-reset      | 
+79 pos-reset      | 
+80 pos-reset      | 
+fim

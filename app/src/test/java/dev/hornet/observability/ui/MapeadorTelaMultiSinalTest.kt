@@ -129,6 +129,62 @@ class MapeadorTelaMultiSinalTest {
     }
 
     @Test
+    fun tetoDisponivelApareceEmMhzESemAvisoNoMotivo() {
+        val tela = mapearParaTela(
+            estadoCom(
+                AmostraTelemetria(
+                    instanteMs = 0L,
+                    temperaturaBateria = Temperatura.deCelsius(30.0),
+                    frequenciaAtualKhz = 1_000_000L,
+                    frequenciaMaximaKhz = 2_000_000L,
+                    tetoFrequenciaKhz = 1_700_000L,
+                ),
+                ResultadoThrottling(EstadoThrottling.NORMAL, "Sem evidências."),
+            ),
+        )
+
+        assertEquals(1700L, tela.tetoFrequenciaMhz)
+        assertEquals(0.85, tela.razaoTeto ?: 0.0, 0.0001)
+        assertEquals("Sem evidências.", tela.motivo)
+        assertEquals("Teto: 1700 MHz (${"%.0f".format(85.0)} % do máximo)", textoTeto(1700L, 0.85))
+    }
+
+    @Test
+    fun tetoIndisponivelAvisaNoMotivoENoCard() {
+        // P1 do M3: no POCO X8 Pro o scaling_max_freq é negado, mas a frequência atual é lida.
+        val tela = mapearParaTela(
+            estadoCom(
+                AmostraTelemetria(
+                    instanteMs = 0L,
+                    temperaturaBateria = Temperatura.deCelsius(36.5),
+                    frequenciaAtualKhz = 900_000L,
+                    frequenciaMaximaKhz = 3_200_000L,
+                    statusTermico = 0,
+                ),
+                ResultadoThrottling(EstadoThrottling.NORMAL, "Sem evidências."),
+            ),
+        )
+
+        assertNull(tela.tetoFrequenciaMhz)
+        assertNull(tela.razaoTeto)
+        assertEquals("Sem evidências. $AVISO_TETO_INDISPONIVEL", tela.motivo)
+        assertEquals("Teto: indisponível. As regras de teto não se aplicam.", textoTeto(null, null))
+    }
+
+    @Test
+    fun tetoIndisponivelNaoMudaOMotivoDeTemperaturaInvalida() {
+        val tela = mapearParaTela(
+            estadoCom(
+                AmostraTelemetria(instanteMs = 0L, temperaturaBateria = Temperatura.deCelsius(61.0)),
+                ResultadoThrottling(EstadoThrottling.INDETERMINADO, "Temperatura da bateria inválida."),
+            ),
+        )
+
+        assertEquals(EstadoThrottlingTela.DADOS_INSUFICIENTES, tela.estado)
+        assertEquals("Temperatura da bateria inválida.", tela.motivo)
+    }
+
+    @Test
     fun converteKhzParaMhz() {
         assertEquals(2304L, khzParaMhz(2_304_000L))
         assertNull(khzParaMhz(null))

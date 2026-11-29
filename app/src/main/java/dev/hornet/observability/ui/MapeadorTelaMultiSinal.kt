@@ -8,6 +8,7 @@ import dev.hornet.observability.core.ResultadoThrottling
  * Converte o que o ViewModel publica (tipos do core) no modelo da tela multi-sinal.
  *
  * Sinal ausente ou inválido vira null, e a tela mostra "indisponível". Nunca vira zero.
+ * Sem teto de frequência, o motivo ganha o AVISO_TETO_INDISPONIVEL (P1 do M3).
  */
 fun mapearParaTela(estado: TelemetriaUiState): EstadoTelaMultiSinal {
     val amostra = estado.amostra
@@ -24,17 +25,33 @@ fun mapearParaTela(estado: TelemetriaUiState): EstadoTelaMultiSinal {
         )
     }
 
+    val razaoTeto = amostra.razaoTeto()?.takeIf { it.isFinite() }
     return EstadoTelaMultiSinal(
         temperaturaTexto = textoTemperatura(amostra),
         frequenciaAtualMhz = khzParaMhz(amostra.frequenciaAtualKhz),
         frequenciaMaximaMhz = khzParaMhz(amostra.frequenciaMaximaKhz),
         razaoFrequencia = amostra.razaoFrequencia()?.takeIf { it.isFinite() },
+        tetoFrequenciaMhz = khzParaMhz(amostra.tetoFrequenciaKhz),
+        razaoTeto = razaoTeto,
         usoCpuPercentual = amostra.usoCpuValido(),
         statusTermico = amostra.statusTermicoValido()?.let(::nomeStatusTermico),
         estado = estadoDaTela(resultado.estado),
-        motivo = resultado.motivo,
+        motivo = motivoComAvisos(resultado, razaoTeto),
         simulacao = estado.simulacao,
     )
+}
+
+/** Aviso mostrado quando o aparelho não deixa ler o teto de frequência (scaling_max_freq). */
+const val AVISO_TETO_INDISPONIVEL =
+    "Teto de frequência indisponível neste aparelho: as regras de teto não se aplicam."
+
+/**
+ * Acrescenta ao motivo do core o aviso de teto indisponível. Com estado INDETERMINADO o aviso
+ * não entra, porque nenhuma regra de throttling foi avaliada.
+ */
+private fun motivoComAvisos(resultado: ResultadoThrottling, razaoTeto: Double?): String {
+    if (razaoTeto != null || resultado.estado == EstadoThrottling.INDETERMINADO) return resultado.motivo
+    return "${resultado.motivo} $AVISO_TETO_INDISPONIVEL".trim()
 }
 
 /** Converte o estado do core no enum da tela. INDETERMINADO vira "Dados insuficientes". */

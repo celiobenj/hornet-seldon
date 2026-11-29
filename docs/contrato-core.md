@@ -176,7 +176,7 @@ Valor de referência: uma implementação independente das regras da seção 2, 
 
 ## 5. Como o app usa o contrato
 
-O `TemperaturaViewModel` recebe um `TemperatureSource` e um `AnomalyDetector` no construtor. A cada 5 segundos chama `fonte.lerAtual()`, passa o resultado a `detector.avaliar(...)` e guarda as últimas 60 `Avaliacao` no estado da tela. O botão "Simular pico" chama `detector.avaliar(Temperatura.deCelsius(ultimaLeituraNormal + 6.0))`.
+O `TelemetriaViewModel` recebe uma `TelemetriaSource`, um `AnomalyDetector` e um `ThrottlingClassifier` no construtor. A cada 5 segundos chama `fonte.lerAtual()`, passa a temperatura da amostra a `detector.avaliar(...)`, classifica a amostra com a avaliação e guarda as últimas 60 `Avaliacao` no estado da tela. O botão "Simular pico" repete a última amostra com `Temperatura.deCelsius(ultimaLeituraNormal + 6.0)`. O `TemperatureSource` continua em uso pelo `BatteryTemperatureSource`, que fornece a temperatura à `TelemetriaAndroidSource`. A tela e o ViewModel só de temperatura da v1 foram removidos no R7.
 
 ## 6. Contrato v2: telemetria e classificador de throttling
 

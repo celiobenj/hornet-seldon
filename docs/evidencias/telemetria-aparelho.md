@@ -154,3 +154,16 @@ Pontos para o B3:
 - O repouso começou com a bateria morna (37,3 °C) e esfriando, sem os 5 minutos de temperatura estável pedidos no protocolo.
 - As leituras `sys_*` do CSV são feitas pelo `adb` no mesmo segundo da leitura da tela, mas não no mesmo instante da leitura do app. Frequências mudam em milissegundos, então só servem como referência.
 - A carga de 60 s usa só a CPU e não aqueceu a bateria. Nenhum estado de throttling real foi observado.
+
+## 11. Correções do R7 (#70), parte sem dependência do B3
+
+Feitas em 28/11/2026 na branch `fix/app-correcoes-m3`. P2, P3, P4, P5 e P8 continuam abertos e dependem do B3 e da pesquisa (R1, R2 e R4).
+
+| Item | Situação | O que mudou | Teste |
+|---|---|---|---|
+| P1 | Corrigido | O card de frequência mostra a linha do teto (`Teto: 1700 MHz (85 % do máximo)`) ou `Teto: indisponível. As regras de teto não se aplicam.`. Sem teto, o motivo do estado ganha o aviso `Teto de frequência indisponível neste aparelho: as regras de teto não se aplicam.`, exceto em `Dados insuficientes`. O classificador do core não mudou. | `MapeadorTelaMultiSinalTest` |
+| P6 | Causa no app descartada, causa provável no sistema | O caminho do app com 610 décimos (adaptador, ViewModel, detector, classificador e tela) termina em `Dados insuficientes`, com o motivo `Temperatura da bateria inválida.` e sem exceção. No CSV, o `dumpsys battery` deixou de responder na amostra 78 e o `adb` ficou 45 s sem o aparelho (amostras 77 a 81), o que indica que o próprio Android reagiu à temperatura, não só o app. O `BatteryService` do Android desliga o aparelho quando a bateria passa do limite de desligamento do fabricante, e 61 °C pode estar acima desse limite no POCO X8 Pro. Isso ainda não foi confirmado com `logcat`. | `TelemetriaViewModelIntegracaoTest` |
+| P7 | Corrigido | O roteiro da demonstração passou de 4 para 8 fases (24 amostras, 2 min): repouso, sinais ausentes a 34,5 °C, aquecendo, frequência baixa com uso alto, teto a 85%, teto a 80% com 40 °C, status térmico 2 e temperatura inválida (61 °C) com status térmico 3. Assim, CT-45 a CT-48 podem ser feitos só com o modo demonstração. | `FonteDemonstracaoTest` |
+| Código da v1 | Removido | `TelaTemperatura`, `TemperaturaUiState` e `TemperaturaViewModel` não eram usados pela `MainActivity` desde a v2, e foram removidos com o `TemperaturaViewModelTest`. Também saíram os testes de exemplo do modelo do Android Studio (`ExampleUnitTest` e `ExampleInstrumentedTest`), porque o escopo não tem testes instrumentados. O diagrama do `README.md` e o `docs/arquitetura.md` agora citam o `TelemetriaViewModel`. | Contagem do app: 80 antes, 83 depois (5 removidos e 8 novos) |
+
+Para confirmar o P6 sem arriscar o app, teste antes um valor menor, por exemplo `adb shell dumpsys battery set temp 590`, e compare `adb shell cat /proc/uptime` antes e depois. Se o aparelho tiver reiniciado, o uptime volta a poucos segundos. CT-47 não depende mais desse comando, porque o modo demonstração já tem a temperatura inválida.

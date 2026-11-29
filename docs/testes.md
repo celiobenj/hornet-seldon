@@ -4,7 +4,7 @@ Responsável: Marcelo Almeida (QA), com apoio de David Israel (QA). Este arquivo
 
 ## 1. Estratégia
 - **Unitários na JVM (core):** regras do detector, conversões de unidade, série sintética e classificador de throttling (CT-25 a CT-41). Rodam com `./gradlew :core:test` e no CI.
-- **Unitários do app:** adaptador `BatteryTemperatureSource` e `TemperaturaViewModel` com dublês (fonte e detector falsos). Rodam com `./gradlew testDebugUnitTest`.
+- **Unitários do app:** adaptadores (`BatteryTemperatureSource`, `FrequenciaCpuSource`, `UsoCpuSource`, `StatusTermicoSource` e `TelemetriaAndroidSource`), `TelemetriaViewModel`, mapeador da tela, gerador de carga e modo demonstração, com dublês quando preciso. Rodam com `./gradlew testDebugUnitTest`.
 - **Avaliação de qualidade (métrica de sucesso):** teste automatizado sobre a série sintética (CT-17).
 - **Manuais no aparelho ou emulador:** tela, botão de simulação e gráfico (CT-20 a CT-24), e tela multi-sinal do classificador (CT-42 a CT-48).
 - **Fora desta fase:** testes instrumentados e testes de integração com o sistema Android.
@@ -84,7 +84,7 @@ Relatórios em `core/build/reports/tests/test/index.html` e `app/build/reports/t
 
 Dica para CT-20 a CT-22 em emulador ou aparelho com depuração USB: `adb shell dumpsys battery set temp 450` define a temperatura em décimos de °C (se o comando for aceito na versão do Android) e `adb shell dumpsys battery reset` restaura.
 
-CT-25 a CT-41 dependem de `ClassificadorThrottlingCenariosTest`. CT-42 a CT-48 foram executados em M3, em 28/11/2026, no POCO X8 Pro com Android 16. CT-42 a CT-46 foram verificados. CT-47 continua planejado, porque o modo demonstração não tem temperatura inválida e a temperatura de 61 °C definida por `adb` encerrou o app. CT-48 continua planejado, porque só parte dele foi conferida. Resultados e evidências em `docs/evidencias/telemetria-aparelho.md`.
+CT-25 a CT-41 dependem de `ClassificadorThrottlingCenariosTest`. CT-42 a CT-48 foram executados em M3, em 28/11/2026, no POCO X8 Pro com Android 16. CT-42 a CT-46 foram verificados. CT-47 continua planejado, porque o modo demonstração não tem temperatura inválida e a temperatura de 61 °C definida por `adb` encerrou o app. CT-48 continua planejado, porque só parte dele foi conferida. Desde o R7 (#70), o modo demonstração tem os cenários de CT-45 a CT-48, inclusive a temperatura inválida e os sinais ausentes; falta executá-los no aparelho. Resultados e evidências em `docs/evidencias/telemetria-aparelho.md`.
 
 ## 4. Critérios de aceitação por tarefa
 Estão nas issues do GitHub (uma por tarefa, com os critérios de aceitação). O QA confere cada critério ao revisar o PR correspondente.

@@ -4,13 +4,16 @@ import dev.hornet.observability.core.AmostraTelemetria
 import dev.hornet.observability.core.BaselineDetector
 import dev.hornet.observability.core.ClassificadorThrottling
 import dev.hornet.observability.core.EstadoThrottling
+import dev.hornet.observability.core.ResultadoThrottling
 import dev.hornet.observability.core.Temperatura
 import dev.hornet.observability.core.TelemetriaSource
+import dev.hornet.observability.ui.AVISO_TETO_INDISPONIVEL
 import dev.hornet.observability.ui.EstadoThrottlingTela
 import dev.hornet.observability.ui.TelemetriaViewModel
 import dev.hornet.observability.ui.mapearParaTela
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,7 +21,7 @@ import org.junit.Test
 class FonteDemonstracaoTest {
 
     @Test
-    fun roteiroMostraOsQuatroEstadosNaOrdem() {
+    fun roteiroMostraOsCincoEstadosNaOrdem() {
         val estados = estadosDoRoteiro(FonteDemonstracao())
 
         assertEquals(
@@ -27,17 +30,62 @@ class FonteDemonstracaoTest {
                 EstadoThrottling.AQUECENDO,
                 EstadoThrottling.THROTTLING_PROVAVEL,
                 EstadoThrottling.THROTTLING_CONFIRMADO,
+                EstadoThrottling.INDETERMINADO,
             ),
             estados.semRepeticoesSeguidas(),
         )
     }
 
     @Test
-    fun cadaFaseTemOMesmoEstadoEmTodasAsAmostras() {
+    fun cadaFaseTemOEstadoEsperadoEmTodasAsAmostras() {
         val fases = estadosDoRoteiro(FonteDemonstracao()).chunked(FonteDemonstracao.AMOSTRAS_POR_FASE)
 
-        assertEquals(4, fases.size)
-        fases.forEach { fase -> assertEquals(1, fase.toSet().size) }
+        assertEquals(FonteDemonstracao.QUANTIDADE_FASES, fases.size)
+        assertEquals(ESTADOS_POR_FASE, fases.map { fase -> fase.toSet().single() })
+    }
+
+    @Test
+    fun cadaFaseUsaARegraEsperadaDoClassificador() {
+        val motivos = resultadosDoRoteiro(FonteDemonstracao())
+            .chunked(FonteDemonstracao.AMOSTRAS_POR_FASE)
+            .map { fase -> fase.last().motivo }
+
+        assertTrue(motivos[3], motivos[3].startsWith("CPU a 57,5% da frequência máxima"))
+        assertTrue(motivos[4], motivos[4].startsWith("Teto de frequência imposto a 85%"))
+        assertTrue(motivos[5], motivos[5].startsWith("Teto de frequência imposto a 80%"))
+        assertEquals("O Android reportou nível térmico 2.", motivos[6])
+        assertEquals("Temperatura da bateria inválida.", motivos[7])
+    }
+
+    @Test
+    fun faseDeSinaisAusentesMostraIndisponivelETemperaturaEmGrausCelsius() {
+        val viewModel = viewModelComDemonstracao()
+        viewModel.iniciarDemonstracao()
+        repeat(FonteDemonstracao.AMOSTRAS_POR_FASE) { viewModel.amostrar() }
+
+        val tela = mapearParaTela(viewModel.estado.value)
+
+        assertEquals(EstadoThrottlingTela.NORMAL, tela.estado)
+        assertEquals("${"%.1f".format(34.5)} °C", tela.temperaturaTexto)
+        assertNull(tela.frequenciaAtualMhz)
+        assertNull(tela.frequenciaMaximaMhz)
+        assertNull(tela.tetoFrequenciaMhz)
+        assertNull(tela.usoCpuPercentual)
+        assertNull(tela.statusTermico)
+        assertTrue(tela.motivo.endsWith(AVISO_TETO_INDISPONIVEL))
+    }
+
+    @Test
+    fun faseDeTemperaturaInvalidaMostraDadosInsuficientesComStatusAlto() {
+        val viewModel = viewModelComDemonstracao()
+        viewModel.iniciarDemonstracao()
+        repeat(FonteDemonstracao.TAMANHO_ROTEIRO - 1) { viewModel.amostrar() }
+
+        val tela = mapearParaTela(viewModel.estado.value)
+
+        assertEquals(EstadoThrottlingTela.DADOS_INSUFICIENTES, tela.estado)
+        assertEquals("Temperatura da bateria inválida.", tela.motivo)
+        assertEquals("Severo (3)", tela.statusTermico)
     }
 
     @Test
@@ -85,6 +133,7 @@ class FonteDemonstracaoTest {
                 EstadoThrottlingTela.AQUECENDO,
                 EstadoThrottlingTela.THROTTLING_PROVAVEL,
                 EstadoThrottlingTela.THROTTLING_CONFIRMADO,
+                EstadoThrottlingTela.DADOS_INSUFICIENTES,
             ),
             telas.map { it.estado }.semRepeticoesSeguidas(),
         )
@@ -117,12 +166,15 @@ class FonteDemonstracaoTest {
         assertEquals(31.0, viewModel.estado.value.amostra?.temperaturaBateria?.celsius ?: 0.0, 0.0001)
     }
 
-    private fun estadosDoRoteiro(fonte: FonteDemonstracao): List<EstadoThrottling> {
+    private fun estadosDoRoteiro(fonte: FonteDemonstracao): List<EstadoThrottling> =
+        resultadosDoRoteiro(fonte).map { it.estado }
+
+    private fun resultadosDoRoteiro(fonte: FonteDemonstracao): List<ResultadoThrottling> {
         val detector = BaselineDetector()
         val classificador = ClassificadorThrottling()
         return List(FonteDemonstracao.TAMANHO_ROTEIRO) {
             val amostra = fonte.lerAtual()
-            classificador.classificar(amostra, detector.avaliar(amostra.temperaturaBateria)).estado
+            classificador.classificar(amostra, detector.avaliar(amostra.temperaturaBateria))
         }
     }
 
@@ -134,6 +186,19 @@ class FonteDemonstracaoTest {
 
     private fun <T> List<T>.semRepeticoesSeguidas(): List<T> =
         filterIndexed { indice, valor -> indice == 0 || this[indice - 1] != valor }
+
+    private companion object {
+        val ESTADOS_POR_FASE = listOf(
+            EstadoThrottling.NORMAL,
+            EstadoThrottling.NORMAL,
+            EstadoThrottling.AQUECENDO,
+            EstadoThrottling.THROTTLING_PROVAVEL,
+            EstadoThrottling.THROTTLING_PROVAVEL,
+            EstadoThrottling.THROTTLING_CONFIRMADO,
+            EstadoThrottling.THROTTLING_CONFIRMADO,
+            EstadoThrottling.INDETERMINADO,
+        )
+    }
 
     /** Fonte real falsa: sempre 30 °C, para distinguir dos dados da demonstração. */
     private object FonteRealFalsa : TelemetriaSource {

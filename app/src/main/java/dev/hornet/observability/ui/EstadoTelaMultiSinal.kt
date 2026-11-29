@@ -22,6 +22,10 @@ enum class EstadoThrottlingTela {
  * razaoFrequencia é a frequência atual dividida pela máxima, de 0 a 1. A tela limita a barra a
  * essa faixa, mas mostra o valor recebido no texto.
  *
+ * tetoFrequenciaMhz e razaoTeto vêm do scaling_max_freq do mesmo grupo de núcleos. Ficam null
+ * quando o aparelho não deixa ler o teto; nesse caso as regras de teto do classificador não se
+ * aplicam e a tela avisa.
+ *
  * statusTermico é o nome do nível térmico do Android, por exemplo "Moderado (2)".
  *
  * simulacao indica dados roteirizados do modo demonstração; a tela mostra o rótulo "Simulação".
@@ -31,6 +35,8 @@ data class EstadoTelaMultiSinal(
     val frequenciaAtualMhz: Long? = null,
     val frequenciaMaximaMhz: Long? = null,
     val razaoFrequencia: Double? = null,
+    val tetoFrequenciaMhz: Long? = null,
+    val razaoTeto: Double? = null,
     val usoCpuPercentual: Double? = null,
     val statusTermico: String? = null,
     val estado: EstadoThrottlingTela = EstadoThrottlingTela.DADOS_INSUFICIENTES,

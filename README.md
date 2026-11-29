@@ -36,7 +36,7 @@ flowchart LR
     US["UsoCpuSource (uso do processo, plano B)"]
     ST["StatusTermicoSource"]
     TA["TelemetriaAndroidSource (adaptador)"]
-    VM["TemperaturaViewModel"]
+    VM["TelemetriaViewModel"]
     UI["Tela e gráfico (Compose)"]
   end
   subgraph core["Módulo core (Kotlin puro)"]

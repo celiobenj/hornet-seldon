@@ -65,6 +65,17 @@ class TemperaturaViewModelTest {
         assertEquals(StatusLeitura.PICO, viewModel.estado.value.atual?.status)
     }
 
+    @Test
+    fun simularPicoRepetidoNaoAcumulaTemperatura() {
+        val viewModel = criarViewModel(fonte = FonteFalsa { Temperatura.deCelsius(36.0) })
+        viewModel.amostrar()
+
+        repeat(70) { viewModel.simularPico() }
+
+        assertEquals(60, viewModel.estado.value.historico.size)
+        assertEquals(42.0, viewModel.estado.value.atual?.temperatura?.celsius ?: 0.0, 0.0001)
+    }
+
     private fun criarViewModel(fonte: TemperatureSource): TemperaturaViewModel =
         TemperaturaViewModel(fonte, DetectorFalso())
 

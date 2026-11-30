@@ -1,6 +1,7 @@
 package dev.hornet.observability.core
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 class ClassificadorThrottling(
     private val configuracao: ConfiguracaoThrottling = ConfiguracaoThrottling(),
@@ -52,7 +53,7 @@ class ClassificadorThrottling(
             return ResultadoThrottling(
                 EstadoThrottling.THROTTLING_PROVAVEL,
                 "CPU a ${formatarRazao(razaoFrequencia)} da frequência máxima, " +
-                    "com ${formatarDecimal(usoCpu)}% de uso e bateria a ${formatarDecimal(celsius)} °C.",
+                    "com ${formatarDecimal(usoCpu)}% de uso do app e bateria a ${formatarDecimal(celsius)} °C.",
             )
         }
 
@@ -72,8 +73,14 @@ class ClassificadorThrottling(
         }
     }
 
-    private fun formatarDecimal(valor: Double): String = valor.toString().replace('.', ',')
+    private fun formatarDecimal(valor: Double): String =
+        BigDecimal.valueOf(valor).setScale(1, RoundingMode.HALF_UP).toPlainString().replace('.', ',')
 
     private fun formatarRazao(razao: Double): String =
-        BigDecimal.valueOf(razao).movePointRight(2).stripTrailingZeros().toPlainString().replace('.', ',') + "%"
+        BigDecimal.valueOf(razao)
+            .movePointRight(2)
+            .setScale(1, RoundingMode.HALF_UP)
+            .stripTrailingZeros()
+            .toPlainString()
+            .replace('.', ',') + "%"
 }

@@ -110,6 +110,29 @@ class TelemetriaViewModelTest {
         assertTrue(eventos.isEmpty())
     }
 
+    @Test
+    fun simularPicoRepetidoSemLeituraNormalNaoAcumulaTemperatura() {
+        val viewModel = criarViewModel { amostra(36.0, usoCpu = 40.0) }
+        viewModel.amostrar()
+
+        repeat(70) { viewModel.simularPico() }
+
+        val estado = viewModel.estado.value
+        assertEquals(42.0, estado.amostra?.temperaturaBateria?.celsius ?: 0.0, 0.0001)
+    }
+
+    @Test
+    fun simularPicoRepetidoAposLeituraNormalNaoAcumulaComHistoricoCheio() {
+        val viewModel = criarViewModel { amostra(30.0, usoCpu = 40.0) }
+        viewModel.amostrar()
+
+        repeat(70) { viewModel.simularPico() }
+
+        val estado = viewModel.estado.value
+        assertEquals(60, estado.historico.size)
+        assertEquals(36.0, estado.amostra?.temperaturaBateria?.celsius ?: 0.0, 0.0001)
+    }
+
     private fun criarViewModel(ler: () -> AmostraTelemetria?) = TelemetriaViewModel(
         fonte = object : TelemetriaSource {
             override fun lerAtual(): AmostraTelemetria? {

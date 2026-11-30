@@ -24,6 +24,8 @@ class TemperaturaViewModel(
     val estado: StateFlow<TemperaturaUiState> = _estado.asStateFlow()
 
     private var tarefaAmostragem: Job? = null
+    private var ultimaTemperaturaLida: Temperatura? = null
+    private var ultimaTemperaturaNormal: Temperatura? = null
 
     fun iniciar() {
         if (tarefaAmostragem?.isActive == true) return
@@ -39,20 +41,24 @@ class TemperaturaViewModel(
     fun amostrar() {
         val temperatura = fonte.lerAtual()
         if (temperatura == null) {
+            ultimaTemperaturaLida = null
             _estado.value = _estado.value.copy(atual = null, indisponivel = true)
             return
         }
 
-        registrar(detector.avaliar(temperatura))
+        val avaliacao = detector.avaliar(temperatura)
+        ultimaTemperaturaLida = temperatura
+        if (avaliacao.status == StatusLeitura.NORMAL) {
+            ultimaTemperaturaNormal = avaliacao.temperatura
+        }
+        registrar(avaliacao)
     }
 
     fun simularPico() {
-        val estadoAtual = _estado.value
-        val leituraBase = estadoAtual.historico.lastOrNull {
-            it.status == StatusLeitura.NORMAL
-        } ?: estadoAtual.atual ?: return
+        val leituraLida = ultimaTemperaturaLida ?: return
+        val temperaturaBase = ultimaTemperaturaNormal ?: leituraLida
         val temperaturaSimulada = Temperatura.deCelsius(
-            leituraBase.temperatura.celsius + AUMENTO_SIMULACAO_CELSIUS,
+            temperaturaBase.celsius + AUMENTO_SIMULACAO_CELSIUS,
         )
         registrar(detector.avaliar(temperaturaSimulada))
     }

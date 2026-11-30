@@ -60,6 +60,10 @@ class TelemetriaViewModel(
     // Fonte do modo demonstração; null quando a fonte real está em uso.
     private var fonteDemonstracao: TelemetriaSource? = null
 
+    // Última leitura vinda da fonte e última leitura normal dela; impede acumular +6 °C em picos repetidos.
+    private var ultimaAmostraLida: AmostraTelemetria? = null
+    private var ultimaTemperaturaNormal: Temperatura? = null
+
     /**
      * Liga o modo demonstração: zera o detector e os históricos, para os dados simulados não se
      * misturarem com os reais, e já mostra a primeira amostra do roteiro.
@@ -80,6 +84,8 @@ class TelemetriaViewModel(
 
     private fun recomecar(simulacao: Boolean) {
         detector.reiniciar()
+        ultimaAmostraLida = null
+        ultimaTemperaturaNormal = null
         _estado.value = TelemetriaUiState(simulacao = simulacao)
     }
 
@@ -112,6 +118,7 @@ class TelemetriaViewModel(
             null
         }
         if (amostra == null) {
+            ultimaAmostraLida = null
             _estado.value = _estado.value.copy(
                 amostra = null,
                 avaliacao = null,
@@ -122,6 +129,10 @@ class TelemetriaViewModel(
         }
 
         val avaliacao = detector.avaliar(amostra.temperaturaBateria)
+        ultimaAmostraLida = amostra
+        if (avaliacao.status == StatusLeitura.NORMAL) {
+            ultimaTemperaturaNormal = avaliacao.temperatura
+        }
         registrar(amostra, avaliacao)
     }
 
@@ -130,14 +141,11 @@ class TelemetriaViewModel(
      * demonstrar o detector e o classificador sem esquentar o aparelho.
      */
     fun simularPico() = synchronized(trava) {
-        val estadoAtual = _estado.value
-        val amostraBase = estadoAtual.amostra ?: return@synchronized
-        val leituraBase = estadoAtual.historico.lastOrNull {
-            it.status == StatusLeitura.NORMAL
-        } ?: estadoAtual.avaliacao ?: return@synchronized
+        val amostraBase = ultimaAmostraLida ?: return@synchronized
+        val temperaturaBase = ultimaTemperaturaNormal ?: amostraBase.temperaturaBateria
         val amostraSimulada = amostraBase.copy(
             temperaturaBateria = Temperatura.deCelsius(
-                leituraBase.temperatura.celsius + AUMENTO_SIMULACAO_CELSIUS,
+                temperaturaBase.celsius + AUMENTO_SIMULACAO_CELSIUS,
             ),
         )
         registrar(amostraSimulada, detector.avaliar(amostraSimulada.temperaturaBateria))

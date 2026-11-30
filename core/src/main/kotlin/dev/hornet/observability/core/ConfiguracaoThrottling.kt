@@ -1,6 +1,13 @@
 package dev.hornet.observability.core
 
-/** Limiares do classificador definidos em docs/classificador-throttling.md. */
+/**
+ * Limiares do classificador revisados na tarefa B3 com as medições de D1, M1 e M3.
+ *
+ * Os valores padrão foram mantidos após a validação no Moto G60 (D1), no emulador (M1)
+ * e no POCO X8 Pro (M3): o uso da CPU segue o plano B (próprio processo do app) e os
+ * demais limiares não tiveram throttling real observado. Detalhes em
+ * docs/classificador-throttling.md.
+ */
 data class ConfiguracaoThrottling(
     val temperaturaMinimaAquecimentoCelsius: Double = 38.0,
     val temperaturaMinimaConfirmacaoCelsius: Double = 40.0,

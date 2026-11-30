@@ -185,6 +185,54 @@ class ClassificadorThrottlingTest {
     }
 
     @Test
+    fun `repouso no poco x8 pro com razao abaixo de 0,70 e sem teto resulta em normal`() {
+        val amostra = amostra(37.3, atual = 1_000_000, maxima = 3_400_000, teto = null, uso = 0.0, status = 0)
+
+        assertEquals(NORMAL, classificar(amostra).estado)
+    }
+
+    @Test
+    fun `carga de 60 s no poco x8 pro com razao de 0,75 nao aciona regra 5`() {
+        val cargaFria = amostra(36.3, atual = 2_400_000, maxima = 3_200_000, teto = null, uso = 95.0, status = 0)
+        val cargaQuente = amostra(38.0, atual = 2_400_000, maxima = 3_200_000, teto = null, uso = 95.0, status = 0)
+
+        assertEquals(NORMAL, classificar(cargaFria).estado)
+        assertEquals(AQUECENDO, classificar(cargaQuente).estado)
+    }
+
+    @Test
+    fun `carga externa com uso do app zerado no plano b nao aciona regra 5`() {
+        val amostra = amostra(38.5, atual = 1_000_000, maxima = 3_400_000, teto = null, uso = 0.0, status = 0)
+
+        assertEquals(AQUECENDO, classificar(amostra).estado)
+    }
+
+    @Test
+    fun `sem teto disponivel confirmacao depende do status termico`() {
+        val semConfirmacao = amostra(41.0, atual = 2_400_000, maxima = 3_200_000, teto = null, uso = 0.0, status = 0)
+        val comStatusModerado = amostra(41.0, atual = 2_400_000, maxima = 3_200_000, teto = null, uso = 0.0, status = 2)
+
+        assertEquals(AQUECENDO, classificar(semConfirmacao).estado)
+        assertEquals(THROTTLING_CONFIRMADO, classificar(comStatusModerado).estado)
+    }
+
+    @Test
+    fun `regra 5 informa uso do app e formata razao real com uma casa decimal`() {
+        val amostra = amostra(38.0, atual = 1_800_000, maxima = 3_200_000, teto = null, uso = 91.16, status = 0)
+        val resultado = classificar(amostra)
+
+        assertEquals(THROTTLING_PROVAVEL, resultado.estado)
+        conferirMotivo(resultado, """56,3%""", """91,2%\s+de uso do app""", """38,0\s*°C""")
+    }
+
+    @Test
+    fun `carga no moto g60 com teto em 100 por cento e bateria a 34,3 graus resulta em normal`() {
+        val amostra = amostra(34.3, atual = 1_804_800, maxima = 1_804_800, teto = 1_804_800, uso = null, status = 0)
+
+        assertEquals(NORMAL, classificar(amostra).estado)
+    }
+
+    @Test
     fun `limiar de aquecimento personalizado muda o resultado de T-09`() {
         val configuracao = ConfiguracaoThrottling(temperaturaMinimaAquecimentoCelsius = 39.0)
         val classificadorPersonalizado = ClassificadorThrottling(configuracao)

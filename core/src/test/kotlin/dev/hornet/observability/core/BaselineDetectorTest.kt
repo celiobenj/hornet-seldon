@@ -142,6 +142,49 @@ class BaselineDetectorTest {
         assertEquals(StatusLeitura.INVALIDA, avaliar(12.1, detectorConfigurado).status)
     }
 
+    @Test
+    fun `variacao minima do pico mantem o comportamento da v1 quando e zero`() {
+        assertEquals(0.0, ConfiguracaoDetector().variacaoMinimaPicoCelsius, 0.0)
+    }
+
+    @Test
+    fun `salto de 1,4 grau da bateria nao vira pico com variacao minima de 2 graus`() {
+        val detectorDoApp = BaselineDetector(ConfiguracaoDetector(variacaoMinimaPicoCelsius = 2.0))
+        repeat(11) { avaliar(32.3, detectorDoApp) }
+
+        val salto = avaliar(33.7, detectorDoApp)
+
+        assertEquals(StatusLeitura.NORMAL, salto.status)
+        assertEquals(14.0, salto.zScore ?: 0.0, 1e-6)
+    }
+
+    @Test
+    fun `a leitura em degrau entra na janela e a base acompanha a bateria`() {
+        val detectorDoApp = BaselineDetector(ConfiguracaoDetector(variacaoMinimaPicoCelsius = 2.0))
+        repeat(11) { avaliar(32.3, detectorDoApp) }
+
+        avaliar(33.7, detectorDoApp)
+        val mediaAposSalto = avaliar(33.7, detectorDoApp).media ?: 0.0
+
+        assertEquals(32.3 + 1.4 / 10.0, mediaAposSalto, 1e-9)
+    }
+
+    @Test
+    fun `pico de seis graus continua detectado com variacao minima de 2 graus`() {
+        val detectorDoApp = BaselineDetector(ConfiguracaoDetector(variacaoMinimaPicoCelsius = 2.0))
+        repeat(11) { avaliar(30.0, detectorDoApp) }
+
+        assertEquals(StatusLeitura.PICO, avaliar(36.0, detectorDoApp).status)
+    }
+
+    @Test
+    fun `variacao exatamente igual ao minimo ainda e pico`() {
+        val detectorDoApp = BaselineDetector(ConfiguracaoDetector(variacaoMinimaPicoCelsius = 2.0))
+        repeat(11) { avaliar(30.0, detectorDoApp) }
+
+        assertEquals(StatusLeitura.PICO, avaliar(32.0, detectorDoApp).status)
+    }
+
     private fun avaliar(celsius: Double, detector: AnomalyDetector = this.detector): Avaliacao =
         detector.avaliar(Temperatura.deCelsius(celsius))
 

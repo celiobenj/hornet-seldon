@@ -27,6 +27,7 @@ import dev.hornet.observability.core.AmostraTelemetria
 import dev.hornet.observability.core.Avaliacao
 import dev.hornet.observability.core.BaselineDetector
 import dev.hornet.observability.core.ClassificadorThrottling
+import dev.hornet.observability.core.ConfiguracaoDetector
 import dev.hornet.observability.core.EstadoThrottling
 import dev.hornet.observability.core.ResultadoThrottling
 import dev.hornet.observability.core.StatusLeitura
@@ -52,6 +53,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Variação mínima acima da média para a leitura ser PICO no app (P3 do M3).
+ * A bateria do POCO X8 Pro atualiza em saltos de até 1,4 °C, que o piso do desvio de 0,1 °C
+ * tratava como pico. Valor provisório, a validar no aparelho e com o R1.
+ */
+private const val VARIACAO_MINIMA_PICO_CELSIUS = 2.0
+
 @Composable
 private fun TelaPrincipal(modifier: Modifier = Modifier) {
     val contexto = LocalContext.current.applicationContext
@@ -62,7 +70,9 @@ private fun TelaPrincipal(modifier: Modifier = Modifier) {
                 require(modelClass.isAssignableFrom(TelemetriaViewModel::class.java))
                 return TelemetriaViewModel(
                     fonte = TelemetriaAndroidSource.deContexto(contexto),
-                    detector = BaselineDetector(),
+                    detector = BaselineDetector(
+                        ConfiguracaoDetector(variacaoMinimaPicoCelsius = VARIACAO_MINIMA_PICO_CELSIUS),
+                    ),
                     classificador = ClassificadorThrottling(),
                 ) as T
             }

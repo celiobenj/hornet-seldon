@@ -84,7 +84,11 @@ data class Avaliacao(
 ```kotlin
 package dev.hornet.observability.core
 
-/** Parâmetros do detector. Os valores padrão são os do escopo (docs/escopo.md). */
+/**
+ * Parâmetros do detector. Os valores padrão são os do escopo (docs/escopo.md).
+ * variacaoMinimaPicoCelsius: além do z acima de k, a leitura precisa ficar pelo menos esse valor
+ * acima da média para ser PICO. O padrão 0,0 mantém o comportamento da v1.
+ */
 data class ConfiguracaoDetector(
     val janela: Int = 10,
     val k: Double = 3.0,
@@ -92,6 +96,7 @@ data class ConfiguracaoDetector(
     val limiarCelsius: Double = 45.0,
     val faixaMinimaCelsius: Double = 0.0,
     val faixaMaximaCelsius: Double = 60.0,
+    val variacaoMinimaPicoCelsius: Double = 0.0,
 ) {
     init {
         require(janela >= 2) { "A janela precisa ter pelo menos 2 leituras" }
@@ -99,6 +104,7 @@ data class ConfiguracaoDetector(
         require(pisoDesvioCelsius > 0.0) { "O piso do desvio precisa ser positivo" }
         require(faixaMinimaCelsius < limiarCelsius) { "O limiar precisa ser maior que o mínimo da faixa" }
         require(limiarCelsius <= faixaMaximaCelsius) { "O limiar não pode passar do máximo da faixa" }
+        require(variacaoMinimaPicoCelsius >= 0.0) { "A variação mínima do pico não pode ser negativa" }
     }
 }
 ```
@@ -136,8 +142,8 @@ Implementa `AnomalyDetector`, recebe um `ConfiguracaoDetector` (padrão: `Config
 2. Se `x >= limiarCelsius`: status LIMIAR_EXCEDIDO. Vale mesmo com a janela vazia. Não entra na janela.
 3. Se a janela tem menos de `janela` leituras: status SEM_BASE. A leitura entra na janela.
 4. Com a janela cheia: `media` = média da janela; `sigma` = desvio padrão populacional da janela (divide por N); `desvio` = max(`sigma`, `pisoDesvioCelsius`); `z` = (`x` - `media`) / `desvio`.
-   - Se `z > k` (estritamente maior): status PICO. Não entra na janela.
-   - Caso contrário: status NORMAL. Entra na janela e a leitura mais antiga sai.
+   - Se `z > k` (estritamente maior) e `x - media >= variacaoMinimaPicoCelsius`: status PICO. Não entra na janela. Com o padrão 0,0 a segunda condição sempre vale quando `z > k`. O app usa 2,0 °C para não tratar o salto de atualização da bateria como pico (P3 do M3).
+   - Caso contrário (inclusive `z > k` com variação menor que o mínimo): status NORMAL. Entra na janela e a leitura mais antiga sai.
 5. `Avaliacao.media`, `desvio` e `zScore` só são preenchidos em NORMAL e PICO. Nos demais status ficam nulos. O `desvio` informado é o efetivo, depois do piso.
 6. Só subidas contam: uma queda brusca dá z negativo e é NORMAL.
 7. `reiniciar()` esvazia a janela.
@@ -225,7 +231,7 @@ interface ThrottlingClassifier {
 - **Status térmico:** `statusTermicoValido()` devolve o código só se estiver de 0 a 6, inclusive. O código 0 é válido. Fora da faixa conta como ausente.
 
 ### Núcleos com máximos diferentes
-Em CPUs com grupos de núcleos de máximos diferentes, `frequenciaAtualKhz`, `frequenciaMaximaKhz` e `tetoFrequenciaKhz` pertencem ao mesmo grupo (`policy`): o adaptador escolhe o grupo de maior razão atual/máximo e informa os três valores desse grupo. Assim as razões ficam coerentes. Exemplo do Moto G60 em `docs/validacao/frequencia-e-status-termico.md`: `policy0` com máximo de 1804,8 MHz e `policy6` com 2304,0 MHz.
+Em CPUs com grupos de núcleos de máximos diferentes, `frequenciaAtualKhz`, `frequenciaMaximaKhz` e `tetoFrequenciaKhz` pertencem ao mesmo grupo (`policy`): o adaptador escolhe sempre o grupo de maior `frequenciaMaximaKhz` (cluster de maior desempenho, correção do P5 com base no R2) e informa os três valores desse grupo. Assim as razões ficam coerentes e o máximo exibido não alterna entre leituras. Entre grupos com o mesmo máximo, vale o de maior razão atual/máximo. Exemplo do Moto G60 em `docs/validacao/frequencia-e-status-termico.md`: `policy0` com máximo de 1804,8 MHz e `policy6` com 2304,0 MHz.
 
 ### Origem do uso da CPU
 `usoCpuPercentual` é o uso do sistema quando o aparelho permite lê-lo. Em aplicativos comuns, `/proc/stat` e `/proc/loadavg` falharam com `EACCES` na validação (`docs/validacao/uso-cpu.md`), então o plano B usa o uso do próprio processo, medido com `Process.getElapsedCpuTime()`. Esse valor só reflete a carga gerada pelo próprio app (por exemplo, o botão de gerar carga) e não a carga de outros aplicativos. O adaptador devolve `null` na primeira leitura, porque o cálculo precisa de duas amostras.

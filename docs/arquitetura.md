@@ -56,7 +56,7 @@ flowchart LR
 ## Fluxo de dados
 1. O sistema Android mantém a temperatura da bateria na intent ACTION_BATTERY_CHANGED (valor inteiro em décimos de °C).
 2. `BatteryTemperatureSource` lê esse inteiro e o converte com `Temperatura.deDecimosDeCelsius`.
-3. `FrequenciaCpuSource` lê no sysfs (`cpufreq`) a frequência atual, o teto e o máximo do mesmo grupo de núcleos, o de maior razão atual/máximo.
+3. `FrequenciaCpuSource` lê no sysfs (`cpufreq`) a frequência atual, o teto e o máximo do mesmo grupo de núcleos, o de maior frequência máxima (cluster de maior desempenho).
 4. `UsoCpuSource` calcula o uso da CPU do próprio processo entre duas leituras (plano B). Na primeira leitura devolve ausente.
 5. `StatusTermicoSource` lê `PowerManager.getCurrentThermalStatus()` no Android 10 ou superior e devolve ausente nas versões anteriores.
 6. `TelemetriaAndroidSource` junta tudo em uma `AmostraTelemetria`. Só a temperatura é obrigatória: sem ela, a leitura inteira é ausente. Os demais sinais ausentes ficam nulos.

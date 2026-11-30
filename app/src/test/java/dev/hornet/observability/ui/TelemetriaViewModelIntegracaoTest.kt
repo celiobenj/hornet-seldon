@@ -5,6 +5,11 @@ import dev.hornet.observability.core.BaselineDetector
 import dev.hornet.observability.core.ClassificadorThrottling
 import dev.hornet.observability.core.Temperatura
 import dev.hornet.observability.core.TelemetriaSource
+import dev.hornet.observability.data.BatteryTemperatureSource
+import dev.hornet.observability.data.FrequenciaCpuSource
+import dev.hornet.observability.data.StatusTermicoSource
+import dev.hornet.observability.data.TelemetriaAndroidSource
+import dev.hornet.observability.data.UsoCpuSource
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -47,6 +52,47 @@ class TelemetriaViewModelIntegracaoTest {
         val tela = telaApos(amostra(61.0, statusTermico = 6))
 
         assertEquals(EstadoThrottlingTela.DADOS_INSUFICIENTES, tela.estado)
+    }
+
+    @Test
+    fun temperaturaDe610DecimosMostraDadosInsuficientesSemExcecao() {
+        // P6 do M3: o valor que o adb entregou (610 décimos) percorre o caminho real do app.
+        val fonte = TelemetriaAndroidSource(
+            fonteTemperatura = BatteryTemperatureSource { 610 },
+            fonteFrequencia = FrequenciaCpuSource(lerTexto = { null }),
+            fonteUsoCpu = UsoCpuSource(
+                lerTempoCpuProcessoMs = { 0L },
+                lerTempoDecorridoMs = { 0L },
+                lerQuantidadeProcessadores = { 8 },
+            ),
+            fonteStatusTermico = StatusTermicoSource(versaoSdk = 36, lerStatus = { 0 }),
+        )
+        val viewModel = TelemetriaViewModel(fonte, BaselineDetector(), ClassificadorThrottling())
+
+        repeat(3) { viewModel.amostrar() }
+        val tela = mapearParaTela(viewModel.estado.value)
+
+        assertEquals(EstadoThrottlingTela.DADOS_INSUFICIENTES, tela.estado)
+        assertEquals("Temperatura da bateria inválida.", tela.motivo)
+        assertEquals("${"%.1f".format(61.0)} °C", tela.temperaturaTexto)
+        assertEquals(3, viewModel.estado.value.historico.size)
+    }
+
+    @Test
+    fun temperaturaValidaDepoisDaInvalidaVoltaAClassificar() {
+        val leituras = ArrayDeque(listOf(61.0, 36.2))
+        val viewModel = TelemetriaViewModel(
+            fonte = object : TelemetriaSource {
+                override fun lerAtual(): AmostraTelemetria = amostra(leituras.removeFirst())
+            },
+            detector = BaselineDetector(),
+            classificador = ClassificadorThrottling(),
+        )
+
+        viewModel.amostrar()
+        viewModel.amostrar()
+
+        assertEquals(EstadoThrottlingTela.NORMAL, mapearParaTela(viewModel.estado.value).estado)
     }
 
     private fun telaApos(amostra: AmostraTelemetria): EstadoTelaMultiSinal {

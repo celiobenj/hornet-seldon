@@ -23,12 +23,31 @@ fun analisarKhz(texto: String): Long? =
     texto.trim().toLongOrNull()?.takeIf { it > 0L }
 
 /**
- * Escolhe o grupo de nucleos representativo seguindo o contrato v2:
- * em CPUs com maximos diferentes, vence o grupo com maior razao atual/maximo
- * (desempatando pela maior frequencia atual), mantendo os tres valores do mesmo grupo.
+ * Escolhe o grupo de nucleos representativo (correcao do P5 do M3, com base no R2).
+ *
+ * Em CPUs com maximos diferentes entre os grupos, vence sempre o grupo de maior
+ * `cpuinfo_max_freq` (cluster de maior desempenho), que sofre a reducao termica primeiro.
+ * Assim o maximo exibido e a razao atual/maximo deixam de alternar entre grupos a cada
+ * leitura. Os tres valores continuam sendo do mesmo grupo. Entre grupos com o mesmo maximo
+ * ou sem nenhum maximo legivel, vale o criterio por sinais de [selecionarPorSinais].
  */
 internal fun selecionarGrupoFrequencia(grupos: List<LeituraFrequenciaCpu>): LeituraFrequenciaCpu {
-    val validos = grupos
+    val validos = normalizarGrupos(grupos)
+    if (validos.isEmpty()) {
+        return LeituraFrequenciaCpu()
+    }
+
+    val maiorMaximo = validos.mapNotNull { it.frequenciaMaximaKhz }.maxOrNull()
+    val candidatos = if (maiorMaximo == null) {
+        validos
+    } else {
+        validos.filter { it.frequenciaMaximaKhz == maiorMaximo }
+    }
+    return selecionarPorSinais(candidatos)
+}
+
+private fun normalizarGrupos(grupos: List<LeituraFrequenciaCpu>): List<LeituraFrequenciaCpu> =
+    grupos
         .map { grupo ->
             LeituraFrequenciaCpu(
                 frequenciaAtualKhz = grupo.frequenciaAtualKhz?.takeIf { it > 0L },
@@ -38,10 +57,12 @@ internal fun selecionarGrupoFrequencia(grupos: List<LeituraFrequenciaCpu>): Leit
         }
         .filter { it.possuiAlgumDado }
 
-    if (validos.isEmpty()) {
-        return LeituraFrequenciaCpu()
-    }
-
+/**
+ * Escolhe entre grupos ja normalizados e nao vazios pelos sinais disponiveis: maior razao
+ * atual/maximo (desempatando pela maior frequencia atual), depois maior frequencia atual,
+ * depois menor razao teto/maximo e, por fim, o maior teto ou maximo.
+ */
+private fun selecionarPorSinais(validos: List<LeituraFrequenciaCpu>): LeituraFrequenciaCpu {
     val comRazaoAtual = validos.filter {
         it.frequenciaAtualKhz != null && it.frequenciaMaximaKhz != null
     }

@@ -216,8 +216,20 @@ private fun CardFrequencia(estado: EstadoTelaMultiSinal) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            Text(
+                text = textoTeto(estado.tetoFrequenciaMhz, estado.razaoTeto),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
+}
+
+/** Linha do teto no card de frequência. Sem teto, avisa que as regras de teto não se aplicam. */
+internal fun textoTeto(tetoMhz: Long?, razaoTeto: Double?): String = when {
+    tetoMhz != null && razaoTeto != null ->
+        "Teto: $tetoMhz MHz (${"%.0f".format(razaoTeto * 100)} % do máximo)"
+    tetoMhz != null -> "Teto: $tetoMhz MHz"
+    else -> "Teto: $INDISPONIVEL. As regras de teto não se aplicam."
 }
 
 private fun textoEstado(estado: EstadoThrottlingTela): String = when (estado) {

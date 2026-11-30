@@ -99,7 +99,7 @@ class FrequenciaCpuSourceTest {
     }
 
     @Test
-    fun escolheGrupoComMaiorRazaoAtualSobreMaximoMantendoTresValoresDoMesmoGrupo() {
+    fun escolheGrupoDeMaiorMaximoMantendoTresValoresDoMesmoGrupo() {
         val policy0 = LeituraFrequenciaCpu(
             frequenciaAtualKhz = 1_804_800L,
             frequenciaMaximaKhz = 1_804_800L,
@@ -113,7 +113,49 @@ class FrequenciaCpuSourceTest {
 
         val escolhido = selecionarGrupoFrequencia(listOf(policy0, policy6))
 
-        assertEquals(policy0, escolhido)
+        assertEquals(policy6, escolhido)
+    }
+
+    @Test
+    fun mantemOMesmoGrupoQuandoAsRazoesAlternamEntreLeituras() {
+        // Tres grupos como no POCO X8 Pro (M3): 2200, 3200 e 3400 MHz.
+        fun grupo(atualKhz: Long, maximaKhz: Long) = LeituraFrequenciaCpu(
+            frequenciaAtualKhz = atualKhz,
+            frequenciaMaximaKhz = maximaKhz,
+            tetoFrequenciaKhz = maximaKhz,
+        )
+        val primeParado = grupo(atualKhz = 900_000L, maximaKhz = 3_400_000L)
+        val primeAtivo = grupo(atualKhz = 3_250_000L, maximaKhz = 3_400_000L)
+
+        val leituraEmRepouso = selecionarGrupoFrequencia(
+            listOf(grupo(2_200_000L, 2_200_000L), grupo(3_200_000L, 3_200_000L), primeParado),
+        )
+        val leituraComPrimeAtivo = selecionarGrupoFrequencia(
+            listOf(grupo(1_000_000L, 2_200_000L), grupo(1_100_000L, 3_200_000L), primeAtivo),
+        )
+
+        assertEquals(primeParado, leituraEmRepouso)
+        assertEquals(primeAtivo, leituraComPrimeAtivo)
+        assertEquals(3_400_000L, leituraEmRepouso.frequenciaMaximaKhz)
+        assertEquals(3_400_000L, leituraComPrimeAtivo.frequenciaMaximaKhz)
+    }
+
+    @Test
+    fun mantemGrupoDeMaiorMaximoMesmoSemFrequenciaAtualLegivel() {
+        val primeSemAtual = LeituraFrequenciaCpu(
+            frequenciaAtualKhz = null,
+            frequenciaMaximaKhz = 3_400_000L,
+            tetoFrequenciaKhz = null,
+        )
+        val medio = LeituraFrequenciaCpu(
+            frequenciaAtualKhz = 3_000_000L,
+            frequenciaMaximaKhz = 3_200_000L,
+            tetoFrequenciaKhz = 3_200_000L,
+        )
+
+        val escolhido = selecionarGrupoFrequencia(listOf(medio, primeSemAtual))
+
+        assertEquals(primeSemAtual, escolhido)
     }
 
     @Test
@@ -189,9 +231,9 @@ class FrequenciaCpuSourceTest {
         val fonte = FrequenciaCpuSource(diretorioCpu = dirCpu)
         val leitura = fonte.lerAtual()
 
-        assertEquals(1_804_800L, leitura.frequenciaAtualKhz)
-        assertEquals(1_804_800L, leitura.frequenciaMaximaKhz)
-        assertEquals(1_804_800L, leitura.tetoFrequenciaKhz)
+        assertEquals(2_169_600L, leitura.frequenciaAtualKhz)
+        assertEquals(2_304_000L, leitura.frequenciaMaximaKhz)
+        assertEquals(2_304_000L, leitura.tetoFrequenciaKhz)
     }
 
     @Test

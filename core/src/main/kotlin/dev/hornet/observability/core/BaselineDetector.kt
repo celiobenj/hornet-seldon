@@ -29,7 +29,13 @@ class BaselineDetector(
         val zScore = (temperatura.celsius - media) / desvio
         // A margem relativa absorve o arredondamento de Double na fronteira z = k.
         val tolerancia = configuracao.k * TOLERANCIA_RELATIVA_Z_SCORE
-        val status = if (zScore - configuracao.k > tolerancia) StatusLeitura.PICO else StatusLeitura.NORMAL
+        val acimaDoDesvio = zScore - configuracao.k > tolerancia
+        val variacao = temperatura.celsius - media
+        val status = if (acimaDoDesvio && variacao >= configuracao.variacaoMinimaPicoCelsius) {
+            StatusLeitura.PICO
+        } else {
+            StatusLeitura.NORMAL
+        }
 
         if (status == StatusLeitura.NORMAL) janela.adicionar(temperatura.celsius)
         return Avaliacao(temperatura, status, media, desvio, zScore)

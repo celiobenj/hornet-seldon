@@ -20,7 +20,7 @@ flowchart LR
     US["UsoCpuSource (uso do processo, plano B)"]
     ST["StatusTermicoSource"]
     TA["TelemetriaAndroidSource (adaptador)"]
-    VM["TemperaturaViewModel"]
+    VM["TelemetriaViewModel"]
     UI["Tela e gráfico (Compose)"]
   end
   subgraph core["Módulo core (Kotlin puro)"]
@@ -56,11 +56,11 @@ flowchart LR
 ## Fluxo de dados
 1. O sistema Android mantém a temperatura da bateria na intent ACTION_BATTERY_CHANGED (valor inteiro em décimos de °C).
 2. `BatteryTemperatureSource` lê esse inteiro e o converte com `Temperatura.deDecimosDeCelsius`.
-3. `FrequenciaCpuSource` lê no sysfs (`cpufreq`) a frequência atual, o teto e o máximo do mesmo grupo de núcleos, o de maior razão atual/máximo.
+3. `FrequenciaCpuSource` lê no sysfs (`cpufreq`) a frequência atual, o teto e o máximo do mesmo grupo de núcleos, o de maior frequência máxima (cluster de maior desempenho).
 4. `UsoCpuSource` calcula o uso da CPU do próprio processo entre duas leituras (plano B). Na primeira leitura devolve ausente.
 5. `StatusTermicoSource` lê `PowerManager.getCurrentThermalStatus()` no Android 10 ou superior e devolve ausente nas versões anteriores.
 6. `TelemetriaAndroidSource` junta tudo em uma `AmostraTelemetria`. Só a temperatura é obrigatória: sem ela, a leitura inteira é ausente. Os demais sinais ausentes ficam nulos.
-7. A cada 5 segundos o `TemperaturaViewModel` chama `lerAtual()` e entrega a temperatura da amostra ao `AnomalyDetector`, que devolve uma `Avaliacao`.
+7. A cada 5 segundos o `TelemetriaViewModel` chama `lerAtual()` e entrega a temperatura da amostra ao `AnomalyDetector`, que devolve uma `Avaliacao`.
 8. O ViewModel passa a amostra e a avaliação ao `ThrottlingClassifier`, que aplica as regras na ordem do documento do classificador e devolve um `ResultadoThrottling` (estado e motivo).
 9. O ViewModel guarda o histórico recente em um estado observável. A tela mostra o estado de throttling, o motivo, os sinais e o gráfico da temperatura. Sinal ausente aparece como "indisponível".
 
@@ -83,8 +83,9 @@ flowchart LR
 | `UsoCpuSource` | app | Adaptador: uso da CPU do próprio processo (plano B). |
 | `StatusTermicoSource` | app | Adaptador: status térmico do `PowerManager`. |
 | `TelemetriaAndroidSource` | app | Implementa `TelemetriaSource` compondo os adaptadores. |
-| `TemperaturaViewModel` | app | Orquestra leitura, avaliação, classificação, histórico e simulação. |
-| `TelaTemperatura`, `GraficoTemperatura` | app | Interface com Compose. |
+| `TelemetriaViewModel` | app | Orquestra leitura, avaliação, classificação, histórico, simulação de pico, carga e modo demonstração. |
+| `TelaMultiSinal`, `GraficoTemperatura`, `GraficoRazaoFrequencia` | app | Interface com Compose. `MapeadorTelaMultiSinal` converte o estado do ViewModel no modelo da tela. |
+| `FonteDemonstracao` | app | `TelemetriaSource` roteirizada do modo demonstração. |
 
 ## Decisões técnicas e justificativas
 - **Dois módulos e nenhum outro.** Evita módulos vazios e permite que Backend, Frontend e QA trabalhem em pastas diferentes, reduzindo conflitos de merge.

@@ -6,8 +6,8 @@ package dev.hornet.observability.core
  * Sinal que o aparelho não fornece fica null. O classificador ignora as regras que dependem dele.
  *
  * frequenciaAtualKhz, frequenciaMaximaKhz e tetoFrequenciaKhz pertencem ao mesmo grupo de núcleos
- * (policy). O adaptador escolhe o grupo de maior razão atual/máximo, para que as razões fiquem
- * coerentes em CPUs com núcleos de máximos diferentes.
+ * (policy). Em CPUs com núcleos de máximos diferentes, o adaptador escolhe sempre o grupo de maior
+ * frequência máxima (cluster de maior desempenho), para que as razões fiquem coerentes e estáveis.
  *
  * usoCpuPercentual é o uso do sistema quando o aparelho permite lê-lo. Quando não permite, é o uso
  * do próprio processo (plano B de docs/validacao/uso-cpu.md), que só reflete a carga gerada pelo app.

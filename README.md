@@ -139,6 +139,32 @@ No Windows use `.\gradlew.bat` no lugar de `./gradlew`. O APK de depuração fic
 
 A pasta [docs/pesquisa/](docs/pesquisa/) reúne a pesquisa sobre o estado da arte, com os PDFs de acesso aberto das fontes em `docs/pesquisa/fontes/`. Estão publicados o [R2, sobre CPU, DVFS e gerenciamento térmico](docs/pesquisa/R2-cpu-termico.md), e o [R3, sobre soluções existentes e experiência de uso](docs/pesquisa/R3-solucoes-existentes.md). A pesquisa continua em andamento, e as partes interpretativas do R3 foram redigidas com apoio de IA e aguardam a conferência do autor, como o próprio documento declara.
 
+## Limitações
+
+O que cada sinal exige e o que acontece quando ele não existe. Os resultados vêm de dois aparelhos físicos (Moto G60 com Android 12 e POCO X8 Pro com Android 16) e de um emulador (API 37). Outros fabricantes e versões do Android podem se comportar de outra forma.
+
+| Sinal | De que depende | O que foi observado | Quando falta |
+|---|---|---|---|
+| Temperatura da bateria | Aviso `ACTION_BATTERY_CHANGED`, em décimos de °C | No POCO X8 Pro a temperatura atualiza em saltos (P2) | Fora de 0 a 60 °C a leitura é inválida e o estado é INDETERMINADO ("Dados insuficientes") |
+| Frequência atual e máxima | `cpufreq` no sysfs, sem root | Legível no Moto G60 e no POCO X8 Pro | O campo fica "indisponível" e as regras de frequência são ignoradas |
+| Teto de frequência | `scaling_max_freq` | Legível no Moto G60. No POCO X8 Pro devolve `Permission denied` (P1) | A tela mostra "Teto: indisponível" e avisa que as regras de teto não se aplicam. A confirmação passa a depender do status térmico |
+| Uso da CPU | `/proc/stat` falhou com `EACCES` no emulador e no POCO X8 Pro. O app usa o uso do próprio processo | Mede só o Hornet. A primeira amostra é "indisponível" | Sem uso, a regra de frequência baixa com uso alto não aciona |
+| Status térmico do Android | `PowerManager`, Android 10 (API 29) ou superior | Código 0 (Nenhum) em todas as amostras reais do Moto G60 e do POCO X8 Pro | Em Android 9 ou inferior o sinal é "indisponível" |
+
+Em todos os casos, o classificador usa os sinais que existem e não lança exceção. O cenário com vários sinais ausentes ao mesmo tempo está no modo demonstração e ainda não foi verificado no aparelho (CT-48 parcial).
+
+Outras limitações:
+
+- O throttling real não foi provocado em nenhum teste controlado (P8). O status térmico 2 só aparece em uma captura em `docs/evidencias/app/`. Por isso os limiares são provisórios e não foram calibrados com dados rotulados.
+- O uso da CPU é só o do app. Se outro aplicativo, como um jogo, gerar a carga, a regra de frequência baixa com uso alto não aciona. Nesse caso a detecção depende do status térmico, do teto (quando legível) e da temperatura.
+- A temperatura da bateria é um indicador indireto: a bateria pode esquentar sem throttling e o contrário também.
+- A variação mínima de 2,0 °C para o PICO é um valor provisório, escolhido a partir de um salto de 1,4 °C observado no POCO X8 Pro e ainda não validado no aparelho.
+- A frequência parada na recuperação (P4) não foi investigada. Exige comparar a leitura do app com a leitura bruta pelo `adb`.
+- Definir 61 °C por `adb` no POCO X8 Pro encerrou o app e derrubou a conexão (P6). A causa no app foi descartada, e a causa provável está no sistema, sem confirmação.
+- A frequência máxima mostrada é a do grupo de núcleos de maior desempenho. Em CPUs com mais de um grupo, a razão em repouso fica baixa, e a regra de frequência baixa só aciona com uso alto e 38 °C.
+
+Detalhes e evidências em [docs/evidencias/telemetria-aparelho.md](docs/evidencias/telemetria-aparelho.md), [docs/validacao/](docs/validacao/) e na seção 8 de [docs/escopo.md](docs/escopo.md) (limitações da linha de base de temperatura).
+
 ## Contribuições
 
 | Integrante | GitHub | Função | Resumo | Evidências |

@@ -1,6 +1,6 @@
 # Escopo do projeto Hornet
 
-Documento de referência. Escopo fechado pela equipe em 19/11/2026, com entrega e apresentação em 23/11/2026. Qualquer mudança deve ser combinada no grupo e registrada aqui.
+Documento de referência. Escopo da fase 1 fechado pela equipe em 19/11/2026, com entrega e apresentação em 23/11/2026. A fase 2, de 25/11/2026 em diante, ampliou o escopo para o classificador de throttling com vários sinais, com entrega e apresentação da POC em 04/12/2026. As seções 1 a 10 descrevem a fase 1 e continuam valendo para o detector de temperatura. As seções 11 a 16 descrevem a fase 2. Qualquer mudança deve ser combinada no grupo e registrada aqui.
 
 ## 1. Problema
 Aparelhos Android reduzem o desempenho (thermal throttling) quando esquentam. Em partidas longas de jogos o aquecimento é gradual e a pessoa só percebe a queda de fluidez quando o sistema já está limitando o aparelho. Falta, dentro do próprio app, uma forma simples de saber se a temperatura da bateria saiu do comportamento recente ou passou de um limite seguro.
@@ -27,6 +27,7 @@ Construir a **linha de base** de detecção de aquecimento anormal, sem modelo d
 - RNF-04: o processamento acontece no aparelho, sem envio de dados a terceiros e sem permissões especiais.
 
 ## 5. Limites (fora do escopo)
+Limites da fase 1. A fase 2 incluiu a frequência e o uso da CPU e o status térmico (seção 11), e mantém os demais limites (seção 14).
 - Modelo de IA ou aprendizado de máquina.
 - Temperatura de CPU, GPU ou ambiente.
 - Medir o throttling em si. A bateria é um indicador indireto do aquecimento do aparelho.
@@ -74,4 +75,45 @@ Um teste automatizado calcula as duas taxas e falha se a meta não for atingida.
 Observação: as fontes tratam da célula da bateria (carga e descarga), e não do throttling do sistema. Os valores 45 °C (limiar) e 0 a 60 °C (faixa) são escolhas de projeto fundamentadas nelas, não limites oficiais do Android.
 
 ## 10. Trabalho futuro
-Leitura direta do estado térmico do sistema (PowerManager.getCurrentThermalStatus, Android 10 ou superior), temperatura ambiente, taxa de variação (°C por minuto), modelos de aprendizado de máquina comparados à linha de base, persistência de histórico e notificações.
+A leitura do estado térmico do sistema (PowerManager.getCurrentThermalStatus, Android 10 ou superior) foi feita na fase 2 (seção 11). Seguem como trabalho futuro: temperatura ambiente, taxa de variação (°C por minuto), modelos de aprendizado de máquina comparados à linha de base, persistência de histórico e notificações.
+
+## 11. Fase 2: escopo (classificador com vários sinais)
+Objetivo: classificar o thermal throttling combinando quatro sinais do aparelho, ainda sem modelo de IA. O detector de temperatura da fase 1 continua sendo a fonte da avaliação da temperatura.
+
+**Funcionais**
+- RF-07: ler a cada 5 segundos, sem root e sem permissões adicionais, a frequência atual, o teto e o máximo da CPU (cpufreq no sysfs), o uso da CPU e o status térmico do Android (PowerManager, API 29 ou superior).
+- RF-08: classificar cada amostra como NORMAL, AQUECENDO, THROTTLING_PROVAVEL, THROTTLING_CONFIRMADO ou INDETERMINADO, com um motivo em português que identifica a regra aplicada (7 regras em ordem, em docs/classificador-throttling.md).
+- RF-09: mostrar o estado e o motivo, os quatro sinais em cards, os gráficos da temperatura e da frequência (% do máximo) e os botões "Simular pico" e "Gerar carga por 60 s".
+- RF-10: mostrar um sinal ausente como "indisponível" e ignorar as regras que dependem dele, sem lançar exceção.
+- RF-11: oferecer um modo demonstração, com roteiro de 8 fases e faixa "Simulação", para mostrar os estados sem depender de aquecimento real.
+
+**Não funcionais.** Valem RNF-01 a RNF-04. O core continua sem dependência de Android, e as razões de frequência são calculadas em kHz, sem arredondar.
+
+## 12. Fase 2: decisões fechadas
+| ID | Decisão |
+|---|---|
+| D-14 | Quatro sinais e cinco estados. A primeira regra satisfeita decide, na ordem de docs/classificador-throttling.md. |
+| D-15 | Contrato v2 no core: `AmostraTelemetria`, `EstadoThrottling`, `ResultadoThrottling` e as portas `TelemetriaSource` e `ThrottlingClassifier` (docs/contrato-core.md). |
+| D-16 | Uso da CPU do próprio processo (`Process.getElapsedCpuTime()`), porque `/proc/stat` e `/proc/loadavg` falharam com `EACCES`. Decisão "go com plano B" em docs/validacao/uso-cpu.md. |
+| D-17 | Em CPUs com grupos de máximos diferentes, o app usa o grupo de maior frequência máxima, e os três valores de frequência vêm do mesmo grupo. |
+| D-18 | Limiares provisórios mantidos na revisão da B3: 38 °C (aquecimento), 40 °C (confirmação), razão do teto abaixo de 0,90, razão de frequência abaixo de 0,70, uso de 70% e status térmico 2. Nenhum throttling real foi provocado para calibrá-los. |
+| D-19 | O app configura o detector com variação mínima de 2,0 °C acima da média para um PICO, para que os saltos de atualização da bateria não virem pico. Valor provisório, ainda sem validação no aparelho. O padrão do core permanece 0,0, que mantém o comportamento da fase 1. |
+
+## 13. Fase 2: o que entra e o que não entra
+- Entram: os quatro sinais, o classificador, a tela multi-sinal, o modo demonstração, os testes unitários e manuais e a validação em aparelho.
+- Pesquisa de estado da arte em docs/pesquisa/, incluindo a viabilidade de previsão de vida útil da bateria. Previsão de vida útil não entra como funcionalidade nesta fase.
+
+## 14. Fase 2: limites (fora do escopo)
+- Modelo de IA ou aprendizado de máquina.
+- Root, uso global da CPU e qualquer permissão especial.
+- Temperatura de GPU ou ambiente, e `getThermalHeadroom` (retornou NaN no Moto G60).
+- Persistência de histórico, notificações, serviço em segundo plano e testes instrumentados.
+- Medir throttling real em campo com dados rotulados.
+
+## 15. Fase 2: validação
+- Frequência e status térmico no Moto G60 com Android 12 (docs/validacao/frequencia-e-status-termico.md).
+- Uso da CPU no emulador com API 37 (docs/validacao/uso-cpu.md).
+- Tela multi-sinal e casos CT-42 a CT-48 no Xiaomi POCO X8 Pro com Android 16 (docs/evidencias/telemetria-aparelho.md). Os problemas P1 a P8 e o tratamento de cada um estão na seção 11 desse documento.
+
+## 16. Fase 2: trabalho futuro
+Teste de campo longo, com CPU e GPU ou jogo real e sem carregador, para provocar e observar throttling real. Calibração dos limiares com dados rotulados. Confirmar no aparelho os valores provisórios (D-18 e D-19). Estudo de viabilidade da previsão de vida útil da bateria.

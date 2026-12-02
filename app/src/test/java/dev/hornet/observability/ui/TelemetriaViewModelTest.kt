@@ -228,6 +228,85 @@ class TelemetriaViewModelTest {
         assertEquals(2, viewModel.estado.value.historico.size)
     }
 
+    @Test
+    fun gerarCargaEPararCargaControlamEstadoCargaAtiva() {
+        val viewModel = criarViewModel { amostra(31.0, instanteMs = 1_000L) }
+        assertFalse(viewModel.cargaAtiva.value)
+
+        try {
+            viewModel.gerarCarga()
+            assertTrue(viewModel.cargaAtiva.value)
+
+            // Chamada repetida enquanto ativa mantem a carga ligada.
+            viewModel.gerarCarga()
+            assertTrue(viewModel.cargaAtiva.value)
+
+            viewModel.pararCarga()
+            assertFalse(viewModel.cargaAtiva.value)
+
+            viewModel.gerarCarga()
+            assertTrue(viewModel.cargaAtiva.value)
+        } finally {
+            viewModel.pararCarga()
+        }
+
+        assertFalse(viewModel.cargaAtiva.value)
+    }
+
+    @Test
+    fun exportarCsvRefleteMudancaDeModoDemonstracaoAoIniciarEParar() {
+        val viewModel = TelemetriaViewModel(
+            fonte = object : TelemetriaSource {
+                override fun lerAtual(): AmostraTelemetria = amostra(31.0, instanteMs = 1_000L)
+            },
+            detector = detector,
+            classificador = classificador,
+            criarFonteDemonstracao = {
+                object : TelemetriaSource {
+                    override fun lerAtual(): AmostraTelemetria = amostra(39.0, instanteMs = 2_000L)
+                }
+            },
+        )
+
+        viewModel.amostrar()
+        val linhasReais = viewModel.exportarCsv().trimEnd('\n').split("\n")
+        assertEquals(2, linhasReais.size)
+        val indiceModo = linhasReais.first().split(",").indexOf("modo_demonstracao")
+        assertEquals("false", linhasReais[1].split(",")[indiceModo])
+
+        viewModel.iniciarDemonstracao()
+        val linhasDemonstracao = viewModel.exportarCsv().trimEnd('\n').split("\n")
+        assertEquals(2, linhasDemonstracao.size)
+        assertEquals("true", linhasDemonstracao[1].split(",")[indiceModo])
+
+        viewModel.pararDemonstracao()
+        assertEquals(1, viewModel.exportarCsv().trimEnd('\n').split("\n").size)
+
+        viewModel.amostrar()
+        val linhasAposParar = viewModel.exportarCsv().trimEnd('\n').split("\n")
+        assertEquals(2, linhasAposParar.size)
+        assertEquals("false", linhasAposParar[1].split(",")[indiceModo])
+    }
+
+    @Test
+    fun historicoDeExportacaoRespeitaLimitePadraoDeDezMilAmostras() {
+        var instante = 0L
+        val viewModel = criarViewModel {
+            instante += 1_000L
+            amostra(31.0, instanteMs = instante)
+        }
+
+        repeat(10_005) { viewModel.amostrar() }
+
+        val registros = viewModel.obterRegistrosExportacao()
+        assertEquals(10_000, viewModel.estado.value.quantidadeAmostrasExportacao)
+        assertEquals(10_000, registros.size)
+        assertEquals(6_000L, registros.first().amostra.instanteMs)
+        assertEquals(10_005_000L, registros.last().amostra.instanteMs)
+        val linhasCsv = viewModel.exportarCsv().trimEnd('\n').split("\n")
+        assertEquals(10_001, linhasCsv.size)
+    }
+
     private fun criarViewModel(
         limiteRegistrosExportacao: Int = 10_000,
         ler: () -> AmostraTelemetria?,

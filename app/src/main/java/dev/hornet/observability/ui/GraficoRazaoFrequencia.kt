@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -42,6 +41,10 @@ fun GraficoRazaoFrequencia(
         }
     }
 
+    // Cores do tema: mesmo azul do gráfico de temperatura e linha de 50 % em cinza.
+    val corFrequencia = MaterialTheme.colorScheme.primary
+    val corReferencia = MaterialTheme.colorScheme.onSurfaceVariant
+
     Column(modifier = modifier) {
         Text(
             text = "100 %",
@@ -56,7 +59,7 @@ fun GraficoRazaoFrequencia(
         ) {
             val yMetade = size.height / 2f
             drawLine(
-                color = Color(0xFF757575),
+                color = corReferencia,
                 start = Offset(0f, yMetade),
                 end = Offset(size.width, yMetade),
                 strokeWidth = 1.dp.toPx(),
@@ -75,9 +78,9 @@ fun GraficoRazaoFrequencia(
                 val y = size.height * (1f - razao.toFloat())
                 if (emTrecho) caminho.lineTo(x, y) else caminho.moveTo(x, y)
                 emTrecho = true
-                drawCircle(color = COR_FREQUENCIA, radius = 3.dp.toPx(), center = Offset(x, y))
+                drawCircle(color = corFrequencia, radius = 3.dp.toPx(), center = Offset(x, y))
             }
-            drawPath(path = caminho, color = COR_FREQUENCIA, style = Stroke(width = 2.5.dp.toPx()))
+            drawPath(path = caminho, color = corFrequencia, style = Stroke(width = 2.5.dp.toPx()))
         }
         Text(
             text = "0 %",
@@ -87,7 +90,6 @@ fun GraficoRazaoFrequencia(
 }
 
 private const val LIMITE_LEITURAS = 60
-private val COR_FREQUENCIA = Color(0xFF6A1B9A)
 
 @Preview(showBackground = true)
 @Composable

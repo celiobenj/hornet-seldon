@@ -6,11 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +28,7 @@ import dev.hornet.observability.core.ResultadoThrottling
 import dev.hornet.observability.core.StatusLeitura
 import dev.hornet.observability.core.Temperatura
 import dev.hornet.observability.data.TelemetriaAndroidSource
+import dev.hornet.observability.ui.AcoesTela
 import dev.hornet.observability.ui.TelaMultiSinal
 import dev.hornet.observability.ui.TelemetriaUiState
 import dev.hornet.observability.ui.TelemetriaViewModel
@@ -116,49 +112,15 @@ private fun ConteudoPrincipal(
         historicoRazaoFrequencia = estado.historicoRazaoFrequencia,
         modifier = modifier,
         acoes = {
-            Button(
-                onClick = onSimularPico,
-                modifier = Modifier.padding(top = 8.dp),
-            ) {
-                Text(
-                    text = "Simular pico",
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            if (cargaAtiva) {
-                OutlinedButton(onClick = onPararCarga) {
-                    Text(
-                        text = "Parar carga",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-                Text(
-                    text = "Carga ativa: a CPU está ocupada de propósito por até 60 s.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                Button(onClick = onGerarCarga) {
-                    Text(
-                        text = "Gerar carga por 60 s",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-            if (estado.simulacao) {
-                OutlinedButton(onClick = onPararDemonstracao) {
-                    Text(
-                        text = "Sair do modo demonstração",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            } else {
-                Button(onClick = onIniciarDemonstracao) {
-                    Text(
-                        text = "Modo demonstração",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
+            AcoesTela(
+                cargaAtiva = cargaAtiva,
+                simulacao = estado.simulacao,
+                onSimularPico = onSimularPico,
+                onGerarCarga = onGerarCarga,
+                onPararCarga = onPararCarga,
+                onIniciarDemonstracao = onIniciarDemonstracao,
+                onPararDemonstracao = onPararDemonstracao,
+            )
         },
     )
 }

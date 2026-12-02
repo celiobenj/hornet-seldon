@@ -14,6 +14,7 @@ class AmostraTelemetriaTest {
         teto: Long? = null,
         uso: Double? = null,
         status: Int? = null,
+        carregando: Boolean? = null,
     ) = AmostraTelemetria(
         instanteMs = 0L,
         temperaturaBateria = Temperatura.deCelsius(35.0),
@@ -22,6 +23,7 @@ class AmostraTelemetriaTest {
         tetoFrequenciaKhz = teto,
         usoCpuPercentual = uso,
         statusTermico = status,
+        carregando = carregando,
     )
 
     @Test
@@ -118,5 +120,20 @@ class AmostraTelemetriaTest {
         assertNull(a.razaoTeto())
         assertNull(a.usoCpuValido())
         assertNull(a.statusTermicoValido())
+        assertNull(a.carregando)
+    }
+
+    @Test
+    fun `carregando tem nulo como padrao e preserva verdadeiro ou falso`() {
+        val padrao = AmostraTelemetria(
+            instanteMs = 0L,
+            temperaturaBateria = Temperatura.deCelsius(35.0),
+        )
+        val conectada = amostra(carregando = true)
+        val desconectada = amostra(carregando = false)
+
+        assertNull(padrao.carregando)
+        assertEquals(true, conectada.carregando)
+        assertEquals(false, desconectada.carregando)
     }
 }

@@ -27,7 +27,7 @@ object ExportadorTelemetriaCsv {
         "timestamp_epoch_ms",
         "timestamp_iso",
         "modo_demonstracao",
-        // Fase 2 (apos merge da #78): inserir coluna "carregando" logo apos modo_demonstracao.
+        "carregando",
         "temperatura_celsius",
         "avaliacao_temperatura",
         "media_movel_celsius",
@@ -76,7 +76,7 @@ object ExportadorTelemetriaCsv {
             amostra.instanteMs.toString(),
             Instant.ofEpochMilli(amostra.instanteMs).toString(),
             registro.modoDemonstracao.toString(),
-            // Fase 2 (apos merge da #78): formatarBooleanoOpcional(amostra.carregando)
+            amostra.carregando?.toString().orEmpty(),
             formatarDecimal(amostra.temperaturaBateria.celsius, CASAS_TEMPERATURA),
             avaliacao.status.name,
             formatarDecimal(avaliacao.media, CASAS_ESTATISTICA),

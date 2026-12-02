@@ -50,11 +50,24 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
+ * Piso do desvio padrao populacional no app (issue #78, pesquisa R1).
+ * Evita z-scores artificiais em janelas constantes sem alterar o padrao de 0,1 °C do modulo core.
+ */
+private const val PISO_DESVIO_APP_CELSIUS = 0.5
+
+/**
  * Variação mínima acima da média para a leitura ser PICO no app (P3 do M3).
  * A bateria do POCO X8 Pro atualiza em saltos de até 1,4 °C, que o piso do desvio de 0,1 °C
  * tratava como pico. Valor provisório, a validar no aparelho e com o R1.
  */
 private const val VARIACAO_MINIMA_PICO_CELSIUS = 2.0
+
+internal fun criarConfiguracaoDetectorApp(): ConfiguracaoDetector = ConfiguracaoDetector(
+    pisoDesvioCelsius = PISO_DESVIO_APP_CELSIUS,
+    variacaoMinimaPicoCelsius = VARIACAO_MINIMA_PICO_CELSIUS,
+)
+
+internal fun criarDetectorApp(): BaselineDetector = BaselineDetector(criarConfiguracaoDetectorApp())
 
 @Composable
 private fun TelaPrincipal(modifier: Modifier = Modifier) {
@@ -66,9 +79,7 @@ private fun TelaPrincipal(modifier: Modifier = Modifier) {
                 require(modelClass.isAssignableFrom(TelemetriaViewModel::class.java))
                 return TelemetriaViewModel(
                     fonte = TelemetriaAndroidSource.deContexto(contexto),
-                    detector = BaselineDetector(
-                        ConfiguracaoDetector(variacaoMinimaPicoCelsius = VARIACAO_MINIMA_PICO_CELSIUS),
-                    ),
+                    detector = criarDetectorApp(),
                     classificador = ClassificadorThrottling(),
                 ) as T
             }

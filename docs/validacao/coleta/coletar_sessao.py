@@ -51,6 +51,7 @@ COLUNAS = [
     "simulacao",
     "sys_frequencias_khz",
     "sys_maximos_khz",
+    "sys_tetos_khz",
     "sys_bateria_decimos",
     "sys_carregando",
     "sys_status_termico",
@@ -141,20 +142,23 @@ def ler_sistema(serial):
     """Leituras brutas do sistema pelo adb, no mesmo segundo da leitura da tela."""
     comando = (
         "for p in /sys/devices/system/cpu/cpufreq/policy*; do "
-        "echo $(basename $p) $(cat $p/scaling_cur_freq 2>/dev/null) $(cat $p/cpuinfo_max_freq 2>/dev/null); done"
+        "echo $(basename $p) $(cat $p/scaling_cur_freq 2>/dev/null || echo -) "
+        "$(cat $p/cpuinfo_max_freq 2>/dev/null || echo -) $(cat $p/scaling_max_freq 2>/dev/null || echo -); done"
     )
-    frequencias, maximos = [], []
+    frequencias, maximos, tetos = [], [], []
     for linha in adb("shell", comando, serial=serial).splitlines():
         partes = linha.split()
-        if len(partes) >= 2:
-            frequencias.append(f"{partes[0]}={partes[1]}")
-        if len(partes) >= 3:
-            maximos.append(f"{partes[0]}={partes[2]}")
+        if len(partes) != 4:
+            continue
+        frequencias.append(f"{partes[0]}={partes[1]}")
+        maximos.append(f"{partes[0]}={partes[2]}")
+        tetos.append(f"{partes[0]}={partes[3]}")
     bateria = adb("shell", "dumpsys", "battery", serial=serial)
     termico = adb("shell", "dumpsys", "thermalservice", serial=serial)
     return {
         "sys_frequencias_khz": " ".join(frequencias),
         "sys_maximos_khz": " ".join(maximos),
+        "sys_tetos_khz": " ".join(tetos),
         "sys_bateria_decimos": primeiro_grupo(r"temperature: (\d+)", bateria),
         "sys_carregando": carregando(bateria),
         "sys_status_termico": primeiro_grupo(r"Thermal Status: (\d+)", termico),

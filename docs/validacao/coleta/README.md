@@ -46,6 +46,7 @@ Não use `adb shell dumpsys battery set temp 610` (problema P6).
 | `estado`, `motivo`, `temperatura`, `frequencia`, `percentual_maximo`, `uso_cpu`, `status_termico`, `simulacao` | Textos da tela do app |
 | `sys_frequencias_khz` | `scaling_cur_freq` de cada `policy` |
 | `sys_maximos_khz` | `cpuinfo_max_freq` de cada `policy` |
+| `sys_tetos_khz` | `scaling_max_freq` de cada `policy`; `-` quando a leitura é negada, como no POCO X8 Pro (P1) |
 | `sys_bateria_decimos` | `dumpsys battery`, temperatura em décimos de °C |
 | `sys_carregando` | `dumpsys battery`, `sim` se alguma fonte de energia estiver ligada |
 | `sys_status_termico` | `dumpsys thermalservice` |

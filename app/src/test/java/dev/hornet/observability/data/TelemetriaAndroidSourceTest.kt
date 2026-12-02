@@ -272,4 +272,68 @@ class TelemetriaAndroidSourceTest {
             )!!,
         )
     }
+
+    @Test
+    fun cobreCasosDeBordaDeStatusEPluggedNoCarregamento() {
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_FULL,
+                plugged = 0,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = BatteryManager.BATTERY_PLUGGED_WIRELESS,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_UNKNOWN,
+                plugged = BatteryManager.BATTERY_PLUGGED_WIRELESS,
+            )!!,
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = 0,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = BatteryManager.BATTERY_PLUGGED_USB,
+            )!!,
+        )
+        assertNull(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_UNKNOWN,
+                plugged = null,
+            ),
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_UNKNOWN,
+                plugged = 0,
+            )!!,
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_DISCHARGING,
+                plugged = null,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_CHARGING,
+                plugged = 0,
+            )!!,
+        )
+        assertNull(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_FULL,
+                plugged = -1,
+            ),
+        )
+    }
 }

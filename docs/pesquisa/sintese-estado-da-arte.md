@@ -2,9 +2,9 @@
 
 Issue #69. Responsável: Célio. Revisor: David. Guia da pesquisa: #63. Guia da fase 3: #84.
 
-**Situação:** rascunho de 01/12/2026, feito com R1 a R4 em `develop`. A hipótese H7 depende do R5 (#68), e os resultados de campo dependem da validação V1 (#79). As duas lacunas estão marcadas como pendentes no texto.
+**Situação:** rascunho de 02/12/2026, feito com R1 a R5 em `develop`. A hipótese H7 foi preenchida com o veredito do R5 (#68). Os resultados de campo dependem da validação V1 (#79) e estão marcados como pendentes no texto.
 
-**Uso de IA:** o rascunho foi redigido com apoio do Claude a partir dos documentos R1 a R4. Nenhuma fonte nova foi incluída: todo número e todo veredito vêm de um documento de pesquisa ou de evidência do repositório, indicado na própria linha. A conferência e a interpretação final são do responsável.
+**Uso de IA:** o rascunho foi redigido com apoio do Claude a partir dos documentos R1 a R5. Nenhuma fonte nova foi incluída: todo número e todo veredito vêm de um documento de pesquisa ou de evidência do repositório, indicado na própria linha. A conferência e a interpretação final são do responsável.
 
 ## 1. Objetivo e método da síntese
 
@@ -13,19 +13,19 @@ Esta síntese responde a três perguntas para a POC de 04/12:
 2. Como a nossa solução e os nossos resultados se comparam com outros trabalhos e soluções.
 3. O que muda na POC até sexta, e o que fica para depois.
 
-Método: os vereditos e as recomendações de R1 (`R1-anomalia-limiares.md`), R2 (`R2-cpu-termico.md`), R3 (`R3-solucoes-existentes.md`) e R4 (`R4-avaliacao-validacao.md`) foram cruzados por hipótese. Quando dois documentos divergem, a síntese registra a divergência e adota o veredito que tem fonte lida e verificada, com a ressalva do outro documento (seção 6). As referências completas, em ABNT, estão na seção de referências de cada documento R1 a R4. As fontes citadas aqui seguem o formato autor-data e indicam o documento de origem entre colchetes, por exemplo [R2].
+Método: os vereditos e as recomendações de R1 (`R1-anomalia-limiares.md`), R2 (`R2-cpu-termico.md`), R3 (`R3-solucoes-existentes.md`) R4 (`R4-avaliacao-validacao.md`) e R5 (`R5-vida-util-bateria.md`) foram cruzados por hipótese. Quando dois documentos divergem, a síntese registra a divergência e adota o veredito que tem fonte lida e verificada, com a ressalva do outro documento (seção 6). As referências completas, em ABNT, estão na seção de referências de cada documento R1 a R4. As fontes citadas aqui seguem o formato autor-data e indicam o documento de origem entre colchetes, por exemplo [R2].
 
 ## 2. Vereditos consolidados
 
-| Hipótese | R1 | R2 | R3 | R4 | Veredito consolidado |
-|---|---|---|---|---|---|
-| H1. A temperatura da bateria sozinha não basta para detectar throttling | Apoiada | | Apoiada | | **Apoiada** |
-| H2. O status térmico do Android serve como confirmação de throttling | | Parcialmente apoiada | Usado como confirmação | Sem evidência como verdade de referência | **Parcialmente apoiada** |
-| H3. Frequência ou teto reduzidos, com uso alto e bateria quente, indicam throttling | | Parcialmente apoiada | | | **Parcialmente apoiada** |
-| H4. Z-score com janela de 10, k = 3 e piso de 0,1 °C é uma linha de base razoável | Parcialmente apoiada | | | | **Parcialmente apoiada** |
-| H5. O uso de CPU do próprio processo é um proxy aceitável da carga | | Refutada para apps externos | Limitação registrada | | **Refutada** para o público-alvo |
-| H6. Os limiares atuais têm base na literatura | Parcialmente apoiada | | | Sem evidência | **Parcialmente apoiada** |
-| H7. Dá para prever a vida útil da bateria sem root | | | | | **Pendente (R5, #68)** |
+| Hipótese | R1 | R2 | R3 | R4 | R5 | Veredito consolidado |
+|---|---|---|---|---|---|---|
+| H1. A temperatura da bateria sozinha não basta para detectar throttling | Apoiada | | Apoiada | | | **Apoiada** |
+| H2. O status térmico do Android serve como confirmação de throttling | | Parcialmente apoiada | Usado como confirmação | Sem evidência como verdade de referência | | **Parcialmente apoiada** |
+| H3. Frequência ou teto reduzidos, com uso alto e bateria quente, indicam throttling | | Parcialmente apoiada | | | | **Parcialmente apoiada** |
+| H4. Z-score com janela de 10, k = 3 e piso de 0,1 °C é uma linha de base razoável | Parcialmente apoiada | | | | | **Parcialmente apoiada** |
+| H5. O uso de CPU do próprio processo é um proxy aceitável da carga | | Refutada para apps externos | Limitação registrada | | | **Refutada** para o público-alvo |
+| H6. Os limiares atuais têm base na literatura | Parcialmente apoiada | | | Sem evidência | | **Parcialmente apoiada** |
+| H7. Dá para prever a vida útil da bateria sem root | | | | | Parcialmente apoiada, como trabalho futuro | **Parcialmente apoiada** |
 
 ### Justificativas
 
@@ -41,7 +41,7 @@ Método: os vereditos e as recomendações de R1 (`R1-anomalia-limiares.md`), R2
 
 **H6, parcialmente apoiada.** O limiar de 45 °C e a faixa de 0 a 60 °C têm respaldo como limites de estresse da bateria de íon-lítio e de conforto ao toque (ALAWI et al., 2025; MA et al., 2018; IEC, 2023) [R1]. Os limiares de 38 e 40 °C, a razão do teto de 0,90, a razão de frequência de 0,70 e o uso de 70% não têm base como constantes universais: o Android calibra o throttling por fabricante, e a temperatura ambiente e o carregamento deslocam o patamar da bateria (ANDROID OPEN SOURCE PROJECT, [s.d.]; PU; WU, 2023) [R1]. O R4 não encontrou fonte com valores numéricos aplicáveis e recomenda manter os parâmetros até haver calibração [R4]. Esses valores devem ser apresentados como heurísticas provisórias.
 
-**H7, pendente.** Depende do R5 (#68), com entrega prevista para 02/12 às 12h.
+**H7, parcialmente apoiada, como trabalho futuro.** Há método publicado que estima o estado de saúde (SoH) de baterias de aparelhos Android comerciais só com a tensão de relaxamento, com erro menor que 6% (HE et al., 2017) [R5]. O protocolo, porém, exige longo período em 100% e em repouso, treinamento por modelo e capacidade medida por testador externo, e foi validado em aparelhos de 2017 [R5]. A previsão da vida útil restante (RUL) com erro conhecido foi demonstrada em células de laboratório (SEVERSON et al., 2019), não em smartphones [R5]. O Android não entrega percentual de SoH nem capacidade de projeto a um app comum: `EXTRA_HEALTH` é categórico, e o campo de capacidade de projeto existe no AOSP, mas não na API pública (ANDROID DEVELOPERS, [s.d.]; ANDROID OPEN SOURCE PROJECT, [s.d.]) [R5]. O app atual lê só a temperatura, não persiste histórico e não tem referência de capacidade, então não estima SoH nem RUL [R5]. O bloqueio não é a falta de root, e sim a falta de sinais, de histórico e de rótulos de capacidade [R5]. Consequência: a POC de 04/12 não apresenta SoH nem RUL, e o tema entra como trabalho futuro no artigo e na apresentação. O veredito é preliminar, como o próprio R5 declara, e a disponibilidade de ciclos, corrente e contador de carga no POCO X8 Pro não foi testada.
 
 ## 3. Comparação com outras soluções
 
@@ -71,6 +71,8 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 | Pires e Vasconcelos (2026) [R1] | Detectar anomalias em séries de temperatura | Z-score, Hampel e Isolation Forest em séries de IoT | Sem aparelho móvel | Z-score com recall de 1,000 e F1 de 0,933 no cenário S1; 3,20 ms contra 1007,11 ms do Isolation Forest | Valida o z-score como linha de base leve e mostra o custo de modelos mais pesados |
 | Sahin e Coskun (2016) [R1] | Relacionar conforto térmico e controle de frequência | Temperatura de superfície e frequência | Nexus 5 | Conforto entre 34 e 43 °C na superfície; degraus de redução de CPU a 40, 42 e 44 °C | Mostra que os limiares de throttling se referem à superfície e ao SoC, não à bateria (H6) |
 | Bantock, Al-Hashimi e Merrett (2021) [R3, R4] | Reduzir a degradação interativa causada pelo throttling | Frequência, temperatura de superfície, defeitos de taxa de quadros | Smartphone moderno | Compara limite de frequência com escalonamento por utilização (detalhes só no texto fechado) | Reforça que o efeito percebido do throttling está no desempenho |
+| He et al. (2017) [R5] | Estimar o SoH de baterias de aparelhos móveis | Tensão de relaxamento após a carga (V-BASH) | 19 baterias em 26 testes de ciclagem e 7 usuários em campo, em Android comercial, sem root | Erro menor que 6% na estimativa de SoH | Mostra que o obstáculo é o protocolo e a referência de capacidade, não o root. O Hornet não lê tensão nem capacidade |
+| Severson et al. (2019) [R5] | Prever a vida útil em ciclos antes da degradação | Curvas de tensão dos primeiros ciclos, com regressão | 124 células LFP em laboratório | Erro de 9,1% com 100 ciclos, valor do resumo publicado (a versão aceita traz cerca de 8%) | Contexto de laboratório, com fim de vida conhecido. Não se compara com o smartphone |
 
 ### 4.2 Nossos resultados diante da literatura
 
@@ -112,6 +114,7 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 | 10 | Apresentar 45 °C como limite de estresse da bateria, e 38 e 40 °C como heurísticas provisórias | R1 (H6) | Médio | Baixo | #81, #82, #83 | Até 04/12 |
 | 11 | Apresentar o Hornet como monitor para o usuário final, sem root nem USB, e não como medidor de taxa de quadros | R3 | Médio | Baixo | #81, #82, #83 | Até 04/12 |
 | 12 | Conferir com o TalkBack o anúncio da mudança de estado | R3 | Baixo | Baixo | #80 (se houver tempo) | Opcional |
+| 13 | Declarar que SoH e RUL não foram implementados e tratar a previsão da vida útil como trabalho futuro | R5 (H7) | Médio | Baixo | #81, #82, #83 | Até 04/12 |
 
 ### 5.3 Trabalho futuro
 
@@ -119,7 +122,7 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 - Folga térmica (`getThermalHeadroom`, Android 11 ou superior) como aviso antecipado, onde o fabricante a implementa [R2, R3].
 - Indicação de quantos sinais estavam disponíveis na decisão, como medida simples de incerteza [R3].
 - Coleta rotulada em vários aparelhos para calibrar os limiares e, depois, comparar um modelo leve de ML com a linha de base [R1].
-- Previsão de vida útil da bateria, conforme o veredito de H7 [R5, pendente].
+- Previsão de vida útil da bateria, que exige leitura de tensão, corrente, contador de carga e ciclos, persistência do histórico, referência de capacidade e meses de uso em vários aparelhos [R5]. O número de aparelhos e de meses é proposta do R5, não requisito da literatura.
 
 ## 6. Divergências entre os documentos
 
@@ -130,6 +133,8 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 | R4, seção 5 | O documento declara que os vereditos finais não foram emitidos, o que o guia #63 exige | Vereditos consolidados aqui; o ajuste no R4 está na #79 |
 | Bantock et al. | Citado como 2020 no texto do R3 e como 2021 na referência do R3 e no R4 | Publicado on-line em 2020 e no volume de 2021. Usar 2021, como nas referências |
 | R3 | As partes interpretativas foram redigidas com apoio de IA e aguardam a conferência do autor, como o documento declara | Os vereditos do R3 usados aqui coincidem com os do R1 e do R2 |
+| R5, seções 7 e 13 | O R5 descreve o P6 como encerramento do app pelo `dumpsys battery set temp 610`. A seção 11 de `telemetria-aparelho.md`, atualizada no #74, descarta a causa no app e aponta o sistema como causa provável | Prevalece a seção 11 da evidência. O ajuste no R5 está pedido ao Marcelo |
+| R5, veredito | O próprio documento chama o veredito de preliminar | H7 consolidada como parcialmente apoiada, com a ressalva de que não foi testada no aparelho |
 
 ## 7. Limitações e ameaças à validade
 
@@ -138,7 +143,8 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 - **Condições de medição.** O M3 foi feito com o aparelho no cabo USB, carregando, e com a bateria morna no início. Ambiente, carregador e capa mudam o regime térmico [R4].
 - **Acesso às fontes.** Parte das fontes é fechada e foi conferida só pelo resumo e pelos metadados, como os próprios documentos declaram [R1, R3, R4].
 - **Comparação indireta.** Os números da literatura vêm de outras séries, aparelhos e objetivos. A comparação da seção 4 é qualitativa.
-- **Rascunho.** H7 e os resultados de campo da V1 serão incluídos depois de #68 e #79.
+- **H7 sem teste no aparelho.** A disponibilidade de ciclos, corrente e contador de carga no POCO X8 Pro não foi testada. O método de He et al. (2017) lê a tensão por arquivo do sistema, e esse acesso não foi testado no Android 16 [R5].
+- **Rascunho.** Os resultados de campo da V1 serão incluídos depois da #79.
 
 ## 8. Documentos de origem
 
@@ -146,7 +152,7 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 - R2: `docs/pesquisa/R2-cpu-termico.md` (David, PR #71)
 - R3: `docs/pesquisa/R3-solucoes-existentes.md` (Eduardo, PR #72)
 - R4: `docs/pesquisa/R4-avaliacao-validacao.md` (Marcelo, PR #77)
-- R5: `docs/pesquisa/R5-vida-util-bateria.md` (Marcelo, #68, pendente)
+- R5: `docs/pesquisa/R5-vida-util-bateria.md` (Marcelo, PR #88)
 - Evidências: `docs/evidencias/metrica-sintetica.md`, `docs/evidencias/telemetria-aparelho.md`, `docs/validacao/` e `docs/evidencias/app/`
 
 As referências em ABNT (NBR 6023) de cada fonte citada estão na seção de referências do documento de origem indicado entre colchetes.

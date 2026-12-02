@@ -1,8 +1,6 @@
 package dev.hornet.observability.ui.theme
 
-import android.app.Activity
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -11,33 +9,41 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
+/** Tema escuro do Hornet: fundo quase preto, cartões cinza azulado e azul como destaque. */
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = DestaqueHornet,
+    onPrimary = FundoHornet,
+    secondary = DestaqueHornet,
+    onSecondary = FundoHornet,
+    tertiary = DestaqueHornet,
+    onTertiary = FundoHornet,
+    tertiaryContainer = SimulacaoHornet,
+    onTertiaryContainer = TextoHornet,
+    background = FundoHornet,
+    onBackground = TextoHornet,
+    surface = CartaoHornet,
+    onSurface = TextoHornet,
+    surfaceVariant = FundoHornet,
+    onSurfaceVariant = TextoSecundarioHornet,
+    surfaceContainerHighest = CartaoHornet,
+    outline = DestaqueHornet,
+    outlineVariant = TextoSecundarioHornet,
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = Purple40,
     secondary = PurpleGrey40,
     tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
 )
 
+/**
+ * O app usa sempre o tema escuro do Hornet, sem cores dinâmicas do sistema, para a tela
+ * ficar igual ao design em qualquer aparelho. Os parâmetros continuam para as previews.
+ */
 @Composable
 fun HornetDesafio01Theme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

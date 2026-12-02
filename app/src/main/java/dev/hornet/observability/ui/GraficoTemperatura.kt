@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,6 +46,11 @@ fun GraficoTemperatura(
         append(" $quantidadeAnomalias $rotuloAnomalias.")
     }
 
+    // Cores do tema: azul na série, vermelho só nas anomalias e cinza na linha do limiar.
+    val corSerie = MaterialTheme.colorScheme.primary
+    val corAnomalia = MaterialTheme.colorScheme.error
+    val corLimiar = MaterialTheme.colorScheme.onSurfaceVariant
+
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
@@ -68,7 +72,7 @@ fun GraficoTemperatura(
         ) {
             val yLimiar = size.height * ((maximo - limiarCelsius) / amplitude).toFloat()
             drawLine(
-                color = Color(0xFF757575),
+                color = corLimiar,
                 start = Offset(0f, yLimiar),
                 end = Offset(size.width, yLimiar),
                 strokeWidth = 1.dp.toPx(),
@@ -93,7 +97,7 @@ fun GraficoTemperatura(
             if (iniciouCaminho) {
                 drawPath(
                     path = caminho,
-                    color = COR_SERIE,
+                    color = corSerie,
                     style = Stroke(width = 2.5.dp.toPx()),
                 )
             }
@@ -112,10 +116,10 @@ fun GraficoTemperatura(
                             lineTo(x - raio, y)
                             close()
                         }
-                        drawPath(path = losango, color = COR_ANOMALIA)
+                        drawPath(path = losango, color = corAnomalia)
                     } else {
                         drawCircle(
-                            color = COR_SERIE,
+                            color = corSerie,
                             radius = 3.dp.toPx(),
                             center = Offset(x, y),
                         )
@@ -138,8 +142,6 @@ private const val LIMITE_LEITURAS = 60
 private const val MINIMO_PADRAO_CELSIUS = 25.0
 private const val LIMIAR_PADRAO_CELSIUS = 45.0
 private const val MARGEM_SUPERIOR_CELSIUS = 2.0
-private val COR_SERIE = Color(0xFF1565C0)
-private val COR_ANOMALIA = Color(0xFFC62828)
 
 @Preview(showBackground = true)
 @Composable

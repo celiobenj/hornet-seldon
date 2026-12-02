@@ -185,6 +185,39 @@ class BaselineDetectorTest {
         assertEquals(StatusLeitura.PICO, avaliar(32.0, detectorDoApp).status)
     }
 
+    @Test
+    fun `perfil do app com piso 0,5 e variacao minima 2,0 absorve P3 e detecta pico de 2 graus`() {
+        val configuracaoApp = ConfiguracaoDetector(
+            pisoDesvioCelsius = 0.5,
+            variacaoMinimaPicoCelsius = 2.0,
+        )
+        fun novoDetectorCalibrado(): BaselineDetector = BaselineDetector(configuracaoApp).also { det ->
+            repeat(11) { avaliar(32.3, det) }
+        }
+
+        val detectorSaltoP3 = novoDetectorCalibrado()
+        val saltoP3 = avaliar(33.7, detectorSaltoP3)
+        conferirEstatisticas(saltoP3, StatusLeitura.NORMAL, 32.3, 0.5, 2.8)
+
+        val detectorZAltoAbaixoDaVariacao = novoDetectorCalibrado()
+        val leituraAbaixoDaVariacao = avaliar(33.9, detectorZAltoAbaixoDaVariacao)
+        conferirEstatisticas(leituraAbaixoDaVariacao, StatusLeitura.NORMAL, 32.3, 0.5, 3.2)
+
+        val detectorLimiteVariacao = BaselineDetector(configuracaoApp).also { det ->
+            repeat(11) { avaliar(30.0, det) }
+        }
+        val picoLimite = avaliar(32.0, detectorLimiteVariacao)
+        conferirEstatisticas(picoLimite, StatusLeitura.PICO, 30.0, 0.5, 4.0)
+
+        val detectorAcimaDaVariacao = novoDetectorCalibrado()
+        val picoAcimaDaVariacao = avaliar(34.4, detectorAcimaDaVariacao)
+        conferirEstatisticas(picoAcimaDaVariacao, StatusLeitura.PICO, 32.3, 0.5, 4.2)
+
+        val detectorPicoSeisGraus = novoDetectorCalibrado()
+        val picoSeisGraus = avaliar(38.3, detectorPicoSeisGraus)
+        conferirEstatisticas(picoSeisGraus, StatusLeitura.PICO, 32.3, 0.5, 12.0)
+    }
+
     private fun avaliar(celsius: Double, detector: AnomalyDetector = this.detector): Avaliacao =
         detector.avaliar(Temperatura.deCelsius(celsius))
 

@@ -29,6 +29,8 @@ enum class EstadoThrottlingTela {
  * statusTermico é o nome do nível térmico do Android, por exemplo "Moderado (2)".
  *
  * simulacao indica dados roteirizados do modo demonstração; a tela mostra o rótulo "Simulação".
+ *
+ * quantidadeAmostrasExportacao informa quantas amostras ja estao acumuladas para exportacao CSV.
  */
 data class EstadoTelaMultiSinal(
     val temperaturaTexto: String? = null,
@@ -42,4 +44,5 @@ data class EstadoTelaMultiSinal(
     val estado: EstadoThrottlingTela = EstadoThrottlingTela.DADOS_INSUFICIENTES,
     val motivo: String = "",
     val simulacao: Boolean = false,
+    val quantidadeAmostrasExportacao: Int = 0,
 )

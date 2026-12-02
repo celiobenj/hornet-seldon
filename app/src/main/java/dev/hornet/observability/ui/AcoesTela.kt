@@ -23,10 +23,10 @@ import androidx.compose.ui.unit.dp
 import dev.hornet.observability.ui.theme.HornetDesafio01Theme
 
 /**
- * Botões de teste no fim da tela: "Simular pico" e a carga lado a lado, e o modo
- * demonstração embaixo, em largura total, porque ele troca a fonte de dados.
+ * Botões de teste e coleta no fim da tela: "Simular pico" e a carga lado a lado, o modo
+ * demonstração embaixo, em largura total, e a exportação dos dados acumulados em CSV.
  *
- * Só apresentação: cada botão chama a mesma ação de antes.
+ * Só apresentação: cada botão chama a ação informada pelo ViewModel ou Activity.
  */
 @Composable
 fun AcoesTela(
@@ -38,6 +38,8 @@ fun AcoesTela(
     onIniciarDemonstracao: () -> Unit,
     onPararDemonstracao: () -> Unit,
     modifier: Modifier = Modifier,
+    quantidadeAmostrasExportacao: Int = 0,
+    onExportarCsv: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -95,7 +97,20 @@ fun AcoesTela(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        BotaoHornet(
+            texto = textoBotaoExportacao(quantidadeAmostrasExportacao),
+            onClick = { onExportarCsv?.invoke() },
+            habilitado = quantidadeAmostrasExportacao > 0 && onExportarCsv != null,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
+}
+
+/** Rótulo do botão de exportação CSV conforme a quantidade de amostras acumuladas. */
+internal fun textoBotaoExportacao(quantidadeAmostras: Int): String = when {
+    quantidadeAmostras <= 0 -> "Exportar CSV (sem amostras)"
+    quantidadeAmostras == 1 -> "Exportar CSV (1 amostra)"
+    else -> "Exportar CSV ($quantidadeAmostras amostras)"
 }
 
 // Espaço que não quebra linha: o "s" de "60 s" nunca fica sozinho na linha de baixo.
@@ -107,16 +122,24 @@ private fun BotaoHornet(
     texto: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    habilitado: Boolean = true,
 ) {
+    val corBorda = if (habilitado) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+    }
     OutlinedButton(
         onClick = onClick,
+        enabled = habilitado,
         modifier = modifier.heightIn(min = 48.dp),
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+        border = BorderStroke(1.dp, corBorda),
         // Margem lateral menor que a padrão (24 dp), para "Gerar carga por 60 s" caber numa linha.
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = MaterialTheme.colorScheme.onBackground,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
         ),
     ) {
         Text(
@@ -155,6 +178,8 @@ private fun AcoesTelaCargaEDemonstracaoPreview() {
             onPararCarga = {},
             onIniciarDemonstracao = {},
             onPararDemonstracao = {},
+            quantidadeAmostrasExportacao = 12,
+            onExportarCsv = {},
         )
     }
 }

@@ -37,6 +37,23 @@ class MapeadorTelaMultiSinalTest {
         assertEquals("Moderado (2)", tela.statusTermico)
         assertEquals(EstadoThrottlingTela.THROTTLING_PROVAVEL, tela.estado)
         assertEquals("Teto reduzido.", tela.motivo)
+        assertEquals(0, tela.quantidadeAmostrasExportacao)
+    }
+
+    @Test
+    fun preservaQuantidadeDeAmostrasParaExportacaoComESemAmostra() {
+        val semAmostra = mapearParaTela(TelemetriaUiState(quantidadeAmostrasExportacao = 4))
+        val comAmostra = mapearParaTela(
+            TelemetriaUiState(
+                amostra = AmostraTelemetria(instanteMs = 0L, temperaturaBateria = Temperatura.deCelsius(32.0)),
+                avaliacao = Avaliacao(Temperatura.deCelsius(32.0), StatusLeitura.NORMAL),
+                resultado = ResultadoThrottling(EstadoThrottling.NORMAL, "Normal."),
+                quantidadeAmostrasExportacao = 7,
+            ),
+        )
+
+        assertEquals(4, semAmostra.quantidadeAmostrasExportacao)
+        assertEquals(7, comAmostra.quantidadeAmostrasExportacao)
     }
 
     @Test

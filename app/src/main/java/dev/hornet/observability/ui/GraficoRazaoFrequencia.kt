@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -18,6 +17,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.hornet.observability.ui.theme.DestaqueHornet
+import dev.hornet.observability.ui.theme.TextoSecundarioHornet
 
 /**
  * Gráfico da frequência da CPU em percentual do máximo (0 a 100%), nas últimas 60 leituras.
@@ -56,7 +57,7 @@ fun GraficoRazaoFrequencia(
         ) {
             val yMetade = size.height / 2f
             drawLine(
-                color = Color(0xFF757575),
+                color = COR_REFERENCIA,
                 start = Offset(0f, yMetade),
                 end = Offset(size.width, yMetade),
                 strokeWidth = 1.dp.toPx(),
@@ -87,7 +88,9 @@ fun GraficoRazaoFrequencia(
 }
 
 private const val LIMITE_LEITURAS = 60
-private val COR_FREQUENCIA = Color(0xFF6A1B9A)
+// Mesmo azul do gráfico de temperatura; linha de 50 % em cinza (tema escuro do Hornet).
+private val COR_FREQUENCIA = DestaqueHornet
+private val COR_REFERENCIA = TextoSecundarioHornet
 
 @Preview(showBackground = true)
 @Composable

@@ -1,12 +1,18 @@
 package dev.hornet.observability.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -17,11 +23,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.hornet.observability.core.Avaliacao
@@ -30,9 +39,10 @@ import dev.hornet.observability.core.Temperatura
 import dev.hornet.observability.ui.theme.HornetDesafio01Theme
 
 /**
- * Tela da v2: um card por sinal, o destaque do estado do throttling e o gráfico de temperatura.
+ * Tela da v2: o destaque do estado do throttling, os sinais em caixas e os dois gráficos.
  *
- * O histórico do gráfico vem separado do modelo porque o GraficoTemperatura usa a Avaliacao do core.
+ * Visual (issue #80): fundo escuro, cartões neutros e a cor só no estado. O histórico do
+ * gráfico vem separado do modelo porque o GraficoTemperatura usa a Avaliacao do core.
  * acoes recebe os botões de teste (por exemplo "Simular pico"), mostrados no fim da tela.
  */
 @Composable
@@ -48,48 +58,122 @@ fun TelaMultiSinal(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Text(
+            text = "Hornet",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { heading() },
+        )
         if (estado.simulacao) {
             FaixaSimulacao()
         }
-        DestaqueEstado(estado = estado.estado, motivo = estado.motivo)
-        CardSinal(
-            titulo = "Temperatura da bateria",
-            valor = estado.temperaturaTexto ?: INDISPONIVEL,
-        )
-        CardFrequencia(estado = estado)
-        CardSinal(
-            titulo = "Uso da CPU",
-            valor = estado.usoCpuPercentual?.let { "${"%.0f".format(it)} %" } ?: INDISPONIVEL,
-            // Sem acesso ao uso do sistema, o adaptador mede só este app (docs/validacao/uso-cpu.md).
-            observacao = "Em muitos aparelhos, mede só o uso deste app.",
-        )
-        CardSinal(
-            titulo = "Status térmico do Android",
-            valor = estado.statusTermico ?: INDISPONIVEL,
-        )
-        Text(
-            text = "Histórico da temperatura",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        GraficoTemperatura(
-            leituras = historico,
-            limiarCelsius = limiarCelsius,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            text = "Frequência da CPU (% do máximo)",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        GraficoRazaoFrequencia(
-            razoes = historicoRazaoFrequencia,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        CartaoHornet {
+            DestaqueEstado(estado = estado.estado, motivo = estado.motivo)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CaixaSinal(
+                    titulo = "Temperatura da bateria",
+                    valor = estado.temperaturaTexto ?: INDISPONIVEL,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+                CaixaSinal(
+                    titulo = "Uso da CPU deste app",
+                    valor = estado.usoCpuPercentual?.let { "${"%.0f".format(it)} %" } ?: INDISPONIVEL,
+                    // Sem acesso ao uso do sistema, o adaptador mede só este app (docs/validacao/uso-cpu.md).
+                    observacao = "Em muitos aparelhos, mede só o uso deste app.",
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            }
+            CaixaFrequencia(estado = estado)
+            CaixaSinal(
+                titulo = "Status térmico do Android",
+                valor = estado.statusTermico ?: INDISPONIVEL,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        CartaoHornet(titulo = "Histórico da temperatura") {
+            CaixaInterna(modifier = Modifier.fillMaxWidth()) {
+                GraficoTemperatura(
+                    leituras = historico,
+                    limiarCelsius = limiarCelsius,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        CartaoHornet(titulo = "Frequência da CPU (% do máximo)") {
+            CaixaInterna(modifier = Modifier.fillMaxWidth()) {
+                GraficoRazaoFrequencia(
+                    razoes = historicoRazaoFrequencia,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
         acoes()
+    }
+}
+
+/** Cartão neutro da tela, com título opcional. */
+@Composable
+private fun CartaoHornet(
+    titulo: String? = null,
+    conteudo: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (titulo != null) {
+                Text(
+                    text = titulo,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            conteudo()
+        }
+    }
+}
+
+/** Caixa mais escura dentro do cartão, usada nos sinais e na área dos gráficos. */
+@Composable
+private fun CaixaInterna(
+    modifier: Modifier = Modifier,
+    conteudo: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            content = conteudo,
+        )
     }
 }
 
@@ -102,6 +186,7 @@ private fun FaixaSimulacao() {
             .clearAndSetSemantics {
                 contentDescription = "Simulação. Os dados vêm do modo demonstração, não do aparelho."
             },
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -124,24 +209,28 @@ private fun FaixaSimulacao() {
 private fun DestaqueEstado(estado: EstadoThrottlingTela, motivo: String) {
     val cor = corEstado(estado)
     val descricao = descricaoEstado(estado, motivo)
-    // O leitor de tela lê o card inteiro como uma frase só e anuncia quando o estado muda.
-    Card(
+    // O leitor de tela lê a faixa inteira como uma frase só e anuncia quando o estado muda.
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .border(width = 1.dp, color = cor.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp))
             .clearAndSetSemantics {
                 contentDescription = descricao
                 liveRegion = LiveRegionMode.Polite
             },
-        colors = CardDefaults.cardColors(containerColor = cor.copy(alpha = 0.12f)),
+        shape = RoundedCornerShape(12.dp),
+        color = fundoEstado(estado),
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = textoEstado(estado),
                 color = cor,
                 style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
             )
             if (motivo.isNotBlank()) {
                 Text(
@@ -153,30 +242,57 @@ private fun DestaqueEstado(estado: EstadoThrottlingTela, motivo: String) {
     }
 }
 
+/** Rótulo cinza no topo de cada caixa de sinal. */
 @Composable
-private fun CardSinal(titulo: String, valor: String, observacao: String? = null) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+private fun RotuloSinal(texto: String) {
+    Text(
+        text = texto,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Texto de apoio cinza dentro de uma caixa de sinal. */
+@Composable
+private fun TextoApoio(texto: String) {
+    Text(
+        text = texto,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun CaixaSinal(
+    titulo: String,
+    valor: String,
+    modifier: Modifier = Modifier,
+    observacao: String? = null,
+) {
+    CaixaInterna(modifier = modifier) {
+        RotuloSinal(titulo)
+        Text(
+            text = valor,
+            // "indisponível" é longo para a caixa estreita; em fonte menor, não quebra no meio.
+            style = if (valor == INDISPONIVEL) {
+                MaterialTheme.typography.titleMedium
+            } else {
+                MaterialTheme.typography.headlineSmall
+            },
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (observacao != null) {
             Text(
-                text = titulo,
-                style = MaterialTheme.typography.titleMedium,
+                text = observacao,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                text = valor,
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            if (observacao != null) {
-                Text(
-                    text = observacao,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun CardFrequencia(estado: EstadoTelaMultiSinal) {
+private fun CaixaFrequencia(estado: EstadoTelaMultiSinal) {
     val atual = estado.frequenciaAtualMhz
     val maxima = estado.frequenciaMaximaMhz
     val razao = estado.razaoFrequencia
@@ -186,41 +302,28 @@ private fun CardFrequencia(estado: EstadoTelaMultiSinal) {
         else -> INDISPONIVEL
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = "Frequência da CPU",
-                style = MaterialTheme.typography.titleMedium,
+    CaixaInterna(modifier = Modifier.fillMaxWidth()) {
+        RotuloSinal("Frequência da CPU")
+        Text(
+            text = valor,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (razao != null && razao.isFinite()) {
+            LinearProgressIndicator(
+                progress = { razao.coerceIn(0.0, 1.0).toFloat() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .height(8.dp),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surface,
             )
-            Text(
-                text = valor,
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            if (razao != null && razao.isFinite()) {
-                LinearProgressIndicator(
-                    progress = { razao.coerceIn(0.0, 1.0).toFloat() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp),
-                )
-                Text(
-                    text = "${"%.0f".format(razao * 100)} % do máximo",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                Text(
-                    text = "Percentual do máximo $INDISPONIVEL",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            Text(
-                text = textoTeto(estado.tetoFrequenciaMhz, estado.razaoTeto),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            TextoApoio("${"%.0f".format(razao * 100)} % do máximo")
+        } else {
+            TextoApoio("Percentual do máximo $INDISPONIVEL")
         }
+        TextoApoio(textoTeto(estado.tetoFrequenciaMhz, estado.razaoTeto))
     }
 }
 
@@ -249,29 +352,24 @@ internal fun descricaoEstado(estado: EstadoThrottlingTela, motivo: String): Stri
 }
 
 /**
- * Cor do estado. No modo escuro usa tons claros, porque os tons escuros do modo claro
- * ficam com pouco contraste sobre fundo escuro.
+ * Cor do nome do estado, a única cor de alerta da tela. Contraste sobre o fundo da faixa,
+ * pela fórmula da WCAG: de 5,2:1 (Normal) a 9,5:1 (Aquecendo).
  */
-@Composable
-private fun corEstado(estado: EstadoThrottlingTela): Color {
-    val escuro = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return if (escuro) {
-        when (estado) {
-            EstadoThrottlingTela.NORMAL -> Color(0xFF81C784)
-            EstadoThrottlingTela.AQUECENDO -> Color(0xFFFFB74D)
-            EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFFFF8A65)
-            EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFFEF9A9A)
-            EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFFBDBDBD)
-        }
-    } else {
-        when (estado) {
-            EstadoThrottlingTela.NORMAL -> Color(0xFF2E7D32)
-            EstadoThrottlingTela.AQUECENDO -> Color(0xFF8A5300)
-            EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFFBF360C)
-            EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFFC62828)
-            EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF616161)
-        }
-    }
+private fun corEstado(estado: EstadoThrottlingTela): Color = when (estado) {
+    EstadoThrottlingTela.NORMAL -> Color(0xFF4ADE80)
+    EstadoThrottlingTela.AQUECENDO -> Color(0xFFFACC15)
+    EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFFFB923C)
+    EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFFF87171)
+    EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF94A3B8)
+}
+
+/** Fundo da faixa do estado: um tom escuro da mesma cor. */
+private fun fundoEstado(estado: EstadoThrottlingTela): Color = when (estado) {
+    EstadoThrottlingTela.NORMAL -> Color(0xFF14532D)
+    EstadoThrottlingTela.AQUECENDO -> Color(0xFF422006)
+    EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFF431407)
+    EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFF450A0A)
+    EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF1E293B)
 }
 
 private const val INDISPONIVEL = "indisponível"
@@ -288,146 +386,150 @@ private fun historicoFalso(vararg celsius: Double): List<Avaliacao> =
 
 private val HISTORICO_FRIO = historicoFalso(31.0, 31.2, 31.1, 31.4, 31.3, 31.5, 31.4, 31.6)
 private val HISTORICO_QUENTE = historicoFalso(34.0, 35.1, 36.0, 36.8, 37.5, 38.3, 39.2, 40.1)
+private val RAZOES_FALSAS = listOf(0.45, 0.52, 0.9, 1.0, 0.95, null, null, 0.7, 0.62, 0.58)
 
-@Preview(showBackground = true, heightDp = 1000)
+/** Aplica o tema do app nas previews, com o fundo da tela. */
 @Composable
-private fun TelaMultiSinalNormalPreview() {
-    TelaMultiSinal(
-        estado = EstadoTelaMultiSinal(
-            temperaturaTexto = "31,6 °C",
-            frequenciaAtualMhz = 1000,
-            frequenciaMaximaMhz = 2000,
-            razaoFrequencia = 0.5,
-            usoCpuPercentual = 12.0,
-            statusTermico = "Nenhum (0)",
-            estado = EstadoThrottlingTela.NORMAL,
-            motivo = "Nenhum sinal indica aquecimento ou limitação de frequência.",
-        ),
-        historico = HISTORICO_FRIO,
-    )
-}
-
-@Preview(showBackground = true, heightDp = 1000)
-@Composable
-private fun TelaMultiSinalAquecendoPreview() {
-    TelaMultiSinal(
-        estado = EstadoTelaMultiSinal(
-            temperaturaTexto = "38,3 °C",
-            frequenciaAtualMhz = 1800,
-            frequenciaMaximaMhz = 2000,
-            razaoFrequencia = 0.9,
-            usoCpuPercentual = 55.0,
-            statusTermico = "Leve (1)",
-            estado = EstadoThrottlingTela.AQUECENDO,
-            motivo = "A bateria atingiu 38,3 °C.",
-        ),
-        historico = HISTORICO_QUENTE.dropLast(2),
-    )
-}
-
-@Preview(showBackground = true, heightDp = 1000)
-@Composable
-private fun TelaMultiSinalThrottlingProvavelPreview() {
-    TelaMultiSinal(
-        estado = EstadoTelaMultiSinal(
-            temperaturaTexto = "38,3 °C",
-            frequenciaAtualMhz = 1380,
-            frequenciaMaximaMhz = 2000,
-            razaoFrequencia = 0.69,
-            usoCpuPercentual = 85.0,
-            statusTermico = "Nenhum (0)",
-            estado = EstadoThrottlingTela.THROTTLING_PROVAVEL,
-            motivo = "CPU com uso de 85 % em 69 % da frequência máxima e bateria a 38,3 °C.",
-        ),
-        historico = HISTORICO_QUENTE.dropLast(2),
-    )
-}
-
-@Preview(showBackground = true, heightDp = 1000)
-@Composable
-private fun TelaMultiSinalThrottlingConfirmadoPreview() {
-    TelaMultiSinal(
-        estado = EstadoTelaMultiSinal(
-            temperaturaTexto = "40,1 °C",
-            frequenciaAtualMhz = 1200,
-            frequenciaMaximaMhz = 2000,
-            razaoFrequencia = 0.6,
-            usoCpuPercentual = 92.0,
-            statusTermico = "Moderado (2)",
-            estado = EstadoThrottlingTela.THROTTLING_CONFIRMADO,
-            motivo = "O Android reportou nível térmico 2 (moderado).",
-        ),
-        historico = HISTORICO_QUENTE,
-    )
-}
-
-@Preview(showBackground = true, heightDp = 1000)
-@Composable
-private fun TelaMultiSinalDadosInsuficientesPreview() {
-    TelaMultiSinal(
-        estado = EstadoTelaMultiSinal(
-            estado = EstadoThrottlingTela.DADOS_INSUFICIENTES,
-            motivo = "Ainda não há temperatura válida para classificar.",
-        ),
-        historico = emptyList(),
-    )
-}
-
-@Preview(showBackground = true, heightDp = 1000)
-@Composable
-private fun TelaMultiSinalSinaisIndisponiveisPreview() {
-    TelaMultiSinal(
-        estado = EstadoTelaMultiSinal(
-            temperaturaTexto = "33,0 °C",
-            frequenciaAtualMhz = 1500,
-            frequenciaMaximaMhz = 2000,
-            razaoFrequencia = 0.75,
-            usoCpuPercentual = null,
-            statusTermico = null,
-            estado = EstadoThrottlingTela.NORMAL,
-            motivo = "Uso da CPU e status térmico indisponíveis neste aparelho.",
-        ),
-        historico = HISTORICO_FRIO,
-    )
-}
-
-@Preview(showBackground = true, heightDp = 1000, backgroundColor = 0xFF121212)
-@Composable
-private fun TelaMultiSinalModoEscuroPreview() {
-    HornetDesafio01Theme(darkTheme = true, dynamicColor = false) {
-        Surface {
-            TelaMultiSinal(
-                estado = EstadoTelaMultiSinal(
-                    temperaturaTexto = "38,3 °C",
-                    frequenciaAtualMhz = 1380,
-                    frequenciaMaximaMhz = 2000,
-                    razaoFrequencia = 0.69,
-                    usoCpuPercentual = 85.0,
-                    statusTermico = "Nenhum (0)",
-                    estado = EstadoThrottlingTela.THROTTLING_PROVAVEL,
-                    motivo = "CPU com uso de 85 % em 69 % da frequência máxima e bateria a 38,3 °C.",
-                ),
-                historico = HISTORICO_QUENTE.dropLast(2),
-            )
+private fun PreviewHornet(conteudo: @Composable () -> Unit) {
+    HornetDesafio01Theme {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            conteudo()
         }
     }
 }
 
-@Preview(showBackground = true, heightDp = 1100)
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun TelaMultiSinalNormalPreview() {
+    PreviewHornet {
+        TelaMultiSinal(
+            estado = EstadoTelaMultiSinal(
+                temperaturaTexto = "31,6 °C",
+                frequenciaAtualMhz = 1000,
+                frequenciaMaximaMhz = 2000,
+                razaoFrequencia = 0.5,
+                usoCpuPercentual = 12.0,
+                statusTermico = "Nenhum (0)",
+                estado = EstadoThrottlingTela.NORMAL,
+                motivo = "Nenhum sinal indica aquecimento ou limitação de frequência.",
+            ),
+            historico = HISTORICO_FRIO,
+            historicoRazaoFrequencia = RAZOES_FALSAS,
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun TelaMultiSinalAquecendoPreview() {
+    PreviewHornet {
+        TelaMultiSinal(
+            estado = EstadoTelaMultiSinal(
+                temperaturaTexto = "38,3 °C",
+                frequenciaAtualMhz = 1800,
+                frequenciaMaximaMhz = 2000,
+                razaoFrequencia = 0.9,
+                usoCpuPercentual = 55.0,
+                statusTermico = "Leve (1)",
+                estado = EstadoThrottlingTela.AQUECENDO,
+                motivo = "A bateria atingiu 38,3 °C.",
+            ),
+            historico = HISTORICO_QUENTE.dropLast(2),
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun TelaMultiSinalThrottlingProvavelPreview() {
+    PreviewHornet {
+        TelaMultiSinal(
+            estado = EstadoTelaMultiSinal(
+                temperaturaTexto = "38,3 °C",
+                frequenciaAtualMhz = 1380,
+                frequenciaMaximaMhz = 2000,
+                razaoFrequencia = 0.69,
+                usoCpuPercentual = 85.0,
+                statusTermico = "Nenhum (0)",
+                estado = EstadoThrottlingTela.THROTTLING_PROVAVEL,
+                motivo = "CPU com uso de 85 % em 69 % da frequência máxima e bateria a 38,3 °C.",
+            ),
+            historico = HISTORICO_QUENTE.dropLast(2),
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun TelaMultiSinalThrottlingConfirmadoPreview() {
+    PreviewHornet {
+        TelaMultiSinal(
+            estado = EstadoTelaMultiSinal(
+                temperaturaTexto = "40,1 °C",
+                frequenciaAtualMhz = 1200,
+                frequenciaMaximaMhz = 2000,
+                razaoFrequencia = 0.6,
+                usoCpuPercentual = 92.0,
+                statusTermico = "Moderado (2)",
+                estado = EstadoThrottlingTela.THROTTLING_CONFIRMADO,
+                motivo = "O Android reportou nível térmico 2 (moderado).",
+            ),
+            historico = HISTORICO_QUENTE,
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun TelaMultiSinalDadosInsuficientesPreview() {
+    PreviewHornet {
+        TelaMultiSinal(
+            estado = EstadoTelaMultiSinal(
+                estado = EstadoThrottlingTela.DADOS_INSUFICIENTES,
+                motivo = "Ainda não há temperatura válida para classificar.",
+            ),
+            historico = emptyList(),
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun TelaMultiSinalSinaisIndisponiveisPreview() {
+    PreviewHornet {
+        TelaMultiSinal(
+            estado = EstadoTelaMultiSinal(
+                temperaturaTexto = "33,0 °C",
+                frequenciaAtualMhz = 1500,
+                frequenciaMaximaMhz = 2000,
+                razaoFrequencia = 0.75,
+                usoCpuPercentual = null,
+                statusTermico = null,
+                estado = EstadoThrottlingTela.NORMAL,
+                motivo = "Uso da CPU e status térmico indisponíveis neste aparelho.",
+            ),
+            historico = HISTORICO_FRIO,
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1300)
 @Composable
 private fun TelaMultiSinalSimulacaoPreview() {
-    TelaMultiSinal(
-        estado = EstadoTelaMultiSinal(
-            temperaturaTexto = "41,0 °C",
-            frequenciaAtualMhz = 1200,
-            frequenciaMaximaMhz = 2000,
-            razaoFrequencia = 0.6,
-            usoCpuPercentual = 90.0,
-            statusTermico = "Moderado (2)",
-            estado = EstadoThrottlingTela.THROTTLING_CONFIRMADO,
-            motivo = "O Android reportou nível térmico 2.",
-            simulacao = true,
-        ),
-        historico = HISTORICO_QUENTE,
-    )
+    PreviewHornet {
+        TelaMultiSinal(
+            estado = EstadoTelaMultiSinal(
+                temperaturaTexto = "41,0 °C",
+                frequenciaAtualMhz = 1200,
+                frequenciaMaximaMhz = 2000,
+                razaoFrequencia = 0.6,
+                usoCpuPercentual = 90.0,
+                statusTermico = "Moderado (2)",
+                estado = EstadoThrottlingTela.THROTTLING_CONFIRMADO,
+                motivo = "O Android reportou nível térmico 2.",
+                simulacao = true,
+            ),
+            historico = HISTORICO_QUENTE,
+        )
+    }
 }

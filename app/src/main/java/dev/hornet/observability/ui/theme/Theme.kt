@@ -1,15 +1,16 @@
 package dev.hornet.observability.ui.theme
 
-import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-/** Tema escuro do Hornet: fundo quase preto, cartões cinza azulado e azul como destaque. */
+/**
+ * Tema escuro do Hornet: fundo quase preto, cartões cinza azulado e azul como destaque.
+ * background é usado no fundo da tela e nas caixas internas; surface nos cartões;
+ * error nos pontos de anomalia dos gráficos.
+ */
 private val DarkColorScheme = darkColorScheme(
     primary = DestaqueHornet,
     onPrimary = FundoHornet,
@@ -28,36 +29,42 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerHighest = CartaoHornet,
     outline = DestaqueHornet,
     outlineVariant = TextoSecundarioHornet,
+    error = AnomaliaHornet,
 )
 
+/** Tema claro do Hornet: fundo cinza claro, cartões brancos e azul escuro como destaque. */
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = DestaqueClaroHornet,
+    onPrimary = CartaoClaroHornet,
+    secondary = DestaqueClaroHornet,
+    onSecondary = CartaoClaroHornet,
+    tertiary = DestaqueClaroHornet,
+    onTertiary = CartaoClaroHornet,
+    tertiaryContainer = SimulacaoClaroHornet,
+    onTertiaryContainer = TextoClaroHornet,
+    background = CaixaClaroHornet,
+    onBackground = TextoClaroHornet,
+    surface = CartaoClaroHornet,
+    onSurface = TextoClaroHornet,
+    surfaceVariant = CaixaClaroHornet,
+    onSurfaceVariant = TextoSecundarioClaroHornet,
+    surfaceContainerHighest = CartaoClaroHornet,
+    outline = DestaqueClaroHornet,
+    outlineVariant = TextoSecundarioClaroHornet,
+    error = AnomaliaClaroHornet,
 )
 
 /**
- * O app usa sempre o tema escuro do Hornet, sem cores dinâmicas do sistema, para a tela
- * ficar igual ao design em qualquer aparelho. Os parâmetros continuam para as previews.
+ * Segue o tema do celular: claro ou escuro, trocando na hora em que o usuário muda.
+ * Não usa as cores dinâmicas do sistema, para a tela ficar igual ao design em qualquer aparelho.
  */
 @Composable
 fun HornetDesafio01Theme(
-    darkTheme: Boolean = true,
-    dynamicColor: Boolean = false,
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
         content = content
     )

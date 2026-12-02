@@ -21,9 +21,6 @@ import androidx.compose.ui.unit.dp
 import dev.hornet.observability.core.Avaliacao
 import dev.hornet.observability.core.StatusLeitura
 import dev.hornet.observability.core.Temperatura
-import dev.hornet.observability.ui.theme.AnomaliaHornet
-import dev.hornet.observability.ui.theme.DestaqueHornet
-import dev.hornet.observability.ui.theme.TextoSecundarioHornet
 
 @Composable
 fun GraficoTemperatura(
@@ -49,6 +46,11 @@ fun GraficoTemperatura(
         append(" $quantidadeAnomalias $rotuloAnomalias.")
     }
 
+    // Cores do tema: azul na série, vermelho só nas anomalias e cinza na linha do limiar.
+    val corSerie = MaterialTheme.colorScheme.primary
+    val corAnomalia = MaterialTheme.colorScheme.error
+    val corLimiar = MaterialTheme.colorScheme.onSurfaceVariant
+
     Column(modifier = modifier) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
@@ -70,7 +72,7 @@ fun GraficoTemperatura(
         ) {
             val yLimiar = size.height * ((maximo - limiarCelsius) / amplitude).toFloat()
             drawLine(
-                color = COR_LIMIAR,
+                color = corLimiar,
                 start = Offset(0f, yLimiar),
                 end = Offset(size.width, yLimiar),
                 strokeWidth = 1.dp.toPx(),
@@ -95,7 +97,7 @@ fun GraficoTemperatura(
             if (iniciouCaminho) {
                 drawPath(
                     path = caminho,
-                    color = COR_SERIE,
+                    color = corSerie,
                     style = Stroke(width = 2.5.dp.toPx()),
                 )
             }
@@ -114,10 +116,10 @@ fun GraficoTemperatura(
                             lineTo(x - raio, y)
                             close()
                         }
-                        drawPath(path = losango, color = COR_ANOMALIA)
+                        drawPath(path = losango, color = corAnomalia)
                     } else {
                         drawCircle(
-                            color = COR_SERIE,
+                            color = corSerie,
                             radius = 3.dp.toPx(),
                             center = Offset(x, y),
                         )
@@ -140,10 +142,6 @@ private const val LIMITE_LEITURAS = 60
 private const val MINIMO_PADRAO_CELSIUS = 25.0
 private const val LIMIAR_PADRAO_CELSIUS = 45.0
 private const val MARGEM_SUPERIOR_CELSIUS = 2.0
-// Azul na série, vermelho só nas anomalias e cinza na linha do limiar (tema escuro do Hornet).
-private val COR_SERIE = DestaqueHornet
-private val COR_ANOMALIA = AnomaliaHornet
-private val COR_LIMIAR = TextoSecundarioHornet
 
 @Preview(showBackground = true)
 @Composable

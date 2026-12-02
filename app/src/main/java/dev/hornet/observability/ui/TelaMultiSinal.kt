@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -207,7 +208,8 @@ private fun FaixaSimulacao() {
 
 @Composable
 private fun DestaqueEstado(estado: EstadoThrottlingTela, motivo: String) {
-    val cor = corEstado(estado)
+    val escuro = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val cor = corEstado(estado, escuro)
     val descricao = descricaoEstado(estado, motivo)
     // O leitor de tela lê a faixa inteira como uma frase só e anuncia quando o estado muda.
     Surface(
@@ -219,7 +221,7 @@ private fun DestaqueEstado(estado: EstadoThrottlingTela, motivo: String) {
                 liveRegion = LiveRegionMode.Polite
             },
         shape = RoundedCornerShape(12.dp),
-        color = fundoEstado(estado),
+        color = fundoEstado(estado, escuro),
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
@@ -353,23 +355,44 @@ internal fun descricaoEstado(estado: EstadoThrottlingTela, motivo: String): Stri
 
 /**
  * Cor do nome do estado, a única cor de alerta da tela. Contraste sobre o fundo da faixa,
- * pela fórmula da WCAG: de 5,2:1 (Normal) a 9,5:1 (Aquecendo).
+ * pela fórmula da WCAG: no tema escuro, de 5,2:1 (Normal) a 9,5:1 (Aquecendo); no claro,
+ * de 4,5:1 (Throttling provável) a 6,4:1 (Aquecendo).
  */
-private fun corEstado(estado: EstadoThrottlingTela): Color = when (estado) {
-    EstadoThrottlingTela.NORMAL -> Color(0xFF4ADE80)
-    EstadoThrottlingTela.AQUECENDO -> Color(0xFFFACC15)
-    EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFFFB923C)
-    EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFFF87171)
-    EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF94A3B8)
+private fun corEstado(estado: EstadoThrottlingTela, escuro: Boolean): Color = if (escuro) {
+    when (estado) {
+        EstadoThrottlingTela.NORMAL -> Color(0xFF4ADE80)
+        EstadoThrottlingTela.AQUECENDO -> Color(0xFFFACC15)
+        EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFFFB923C)
+        EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFFF87171)
+        EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF94A3B8)
+    }
+} else {
+    when (estado) {
+        EstadoThrottlingTela.NORMAL -> Color(0xFF15803D)
+        EstadoThrottlingTela.AQUECENDO -> Color(0xFF854D0E)
+        EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFFC2410C)
+        EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFFB91C1C)
+        EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF475569)
+    }
 }
 
-/** Fundo da faixa do estado: um tom escuro da mesma cor. */
-private fun fundoEstado(estado: EstadoThrottlingTela): Color = when (estado) {
-    EstadoThrottlingTela.NORMAL -> Color(0xFF14532D)
-    EstadoThrottlingTela.AQUECENDO -> Color(0xFF422006)
-    EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFF431407)
-    EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFF450A0A)
-    EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF1E293B)
+/** Fundo da faixa do estado: no tema escuro, um tom escuro da cor; no claro, um tom claro. */
+private fun fundoEstado(estado: EstadoThrottlingTela, escuro: Boolean): Color = if (escuro) {
+    when (estado) {
+        EstadoThrottlingTela.NORMAL -> Color(0xFF14532D)
+        EstadoThrottlingTela.AQUECENDO -> Color(0xFF422006)
+        EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFF431407)
+        EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFF450A0A)
+        EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFF1E293B)
+    }
+} else {
+    when (estado) {
+        EstadoThrottlingTela.NORMAL -> Color(0xFFDCFCE7)
+        EstadoThrottlingTela.AQUECENDO -> Color(0xFFFEF9C3)
+        EstadoThrottlingTela.THROTTLING_PROVAVEL -> Color(0xFFFFEDD5)
+        EstadoThrottlingTela.THROTTLING_CONFIRMADO -> Color(0xFFFEE2E2)
+        EstadoThrottlingTela.DADOS_INSUFICIENTES -> Color(0xFFE2E8F0)
+    }
 }
 
 private const val INDISPONIVEL = "indisponível"
@@ -388,10 +411,10 @@ private val HISTORICO_FRIO = historicoFalso(31.0, 31.2, 31.1, 31.4, 31.3, 31.5, 
 private val HISTORICO_QUENTE = historicoFalso(34.0, 35.1, 36.0, 36.8, 37.5, 38.3, 39.2, 40.1)
 private val RAZOES_FALSAS = listOf(0.45, 0.52, 0.9, 1.0, 0.95, null, null, 0.7, 0.62, 0.58)
 
-/** Aplica o tema do app nas previews, com o fundo da tela. */
+/** Aplica o tema escuro do app nas previews, com o fundo da tela. */
 @Composable
 private fun PreviewHornet(conteudo: @Composable () -> Unit) {
-    HornetDesafio01Theme {
+    HornetDesafio01Theme(darkTheme = true) {
         Surface(color = MaterialTheme.colorScheme.background) {
             conteudo()
         }
@@ -416,6 +439,29 @@ private fun TelaMultiSinalNormalPreview() {
             historico = HISTORICO_FRIO,
             historicoRazaoFrequencia = RAZOES_FALSAS,
         )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1200)
+@Composable
+private fun TelaMultiSinalTemaClaroPreview() {
+    HornetDesafio01Theme(darkTheme = false) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            TelaMultiSinal(
+                estado = EstadoTelaMultiSinal(
+                    temperaturaTexto = "38,3 °C",
+                    frequenciaAtualMhz = 1380,
+                    frequenciaMaximaMhz = 2000,
+                    razaoFrequencia = 0.69,
+                    usoCpuPercentual = 85.0,
+                    statusTermico = "Nenhum (0)",
+                    estado = EstadoThrottlingTela.THROTTLING_PROVAVEL,
+                    motivo = "CPU com uso de 85 % em 69 % da frequência máxima e bateria a 38,3 °C.",
+                ),
+                historico = HISTORICO_QUENTE,
+                historicoRazaoFrequencia = RAZOES_FALSAS,
+            )
+        }
     }
 }
 

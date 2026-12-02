@@ -17,8 +17,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.hornet.observability.ui.theme.DestaqueHornet
-import dev.hornet.observability.ui.theme.TextoSecundarioHornet
 
 /**
  * Gráfico da frequência da CPU em percentual do máximo (0 a 100%), nas últimas 60 leituras.
@@ -43,6 +41,10 @@ fun GraficoRazaoFrequencia(
         }
     }
 
+    // Cores do tema: mesmo azul do gráfico de temperatura e linha de 50 % em cinza.
+    val corFrequencia = MaterialTheme.colorScheme.primary
+    val corReferencia = MaterialTheme.colorScheme.onSurfaceVariant
+
     Column(modifier = modifier) {
         Text(
             text = "100 %",
@@ -57,7 +59,7 @@ fun GraficoRazaoFrequencia(
         ) {
             val yMetade = size.height / 2f
             drawLine(
-                color = COR_REFERENCIA,
+                color = corReferencia,
                 start = Offset(0f, yMetade),
                 end = Offset(size.width, yMetade),
                 strokeWidth = 1.dp.toPx(),
@@ -76,9 +78,9 @@ fun GraficoRazaoFrequencia(
                 val y = size.height * (1f - razao.toFloat())
                 if (emTrecho) caminho.lineTo(x, y) else caminho.moveTo(x, y)
                 emTrecho = true
-                drawCircle(color = COR_FREQUENCIA, radius = 3.dp.toPx(), center = Offset(x, y))
+                drawCircle(color = corFrequencia, radius = 3.dp.toPx(), center = Offset(x, y))
             }
-            drawPath(path = caminho, color = COR_FREQUENCIA, style = Stroke(width = 2.5.dp.toPx()))
+            drawPath(path = caminho, color = corFrequencia, style = Stroke(width = 2.5.dp.toPx()))
         }
         Text(
             text = "0 %",
@@ -88,9 +90,6 @@ fun GraficoRazaoFrequencia(
 }
 
 private const val LIMITE_LEITURAS = 60
-// Mesmo azul do gráfico de temperatura; linha de 50 % em cinza (tema escuro do Hornet).
-private val COR_FREQUENCIA = DestaqueHornet
-private val COR_REFERENCIA = TextoSecundarioHornet
 
 @Preview(showBackground = true)
 @Composable

@@ -101,11 +101,28 @@ fun TelaMultiSinal(
                 )
             }
             CaixaFrequencia(estado = estado)
-            CaixaSinal(
-                titulo = "Status térmico do Android",
-                valor = estado.statusTermico ?: INDISPONIVEL,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CaixaSinal(
+                    titulo = "Status térmico do Android",
+                    valor = estado.statusTermico ?: INDISPONIVEL,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+                CaixaSinal(
+                    titulo = "Bateria",
+                    valor = textoCarregamento(estado.carregando),
+                    observacao = observacaoCarregamento(estado.carregando),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            }
         }
         CartaoHornet(titulo = "Histórico da temperatura") {
             CaixaInterna(modifier = Modifier.fillMaxWidth()) {
@@ -396,6 +413,17 @@ private fun fundoEstado(estado: EstadoThrottlingTela, escuro: Boolean): Color = 
 }
 
 private const val INDISPONIVEL = "indisponível"
+
+/** Texto da caixa "Bateria": "Carregando", "Na bateria" ou "indisponível" (A1, #78). */
+internal fun textoCarregamento(carregando: Boolean?): String = when (carregando) {
+    true -> "Carregando"
+    false -> "Na bateria"
+    null -> INDISPONIVEL
+}
+
+/** Lembra que carregar também aquece a bateria, para o usuário não confundir com throttling. */
+internal fun observacaoCarregamento(carregando: Boolean?): String? =
+    if (carregando == true) "Carregar também aquece a bateria." else null
 
 // Dados falsos, usados só nas previews.
 

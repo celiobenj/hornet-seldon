@@ -1,10 +1,13 @@
 package dev.hornet.observability.data
 
+import android.os.BatteryManager
 import dev.hornet.observability.core.Temperatura
 import dev.hornet.observability.core.TemperatureSource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -37,6 +40,7 @@ class TelemetriaAndroidSourceTest {
             ),
             fonteStatusTermico = StatusTermicoSource(versaoSdk = 31, lerStatus = { 2 }),
             lerInstanteMs = { instanteAtual },
+            lerCarregando = { true },
         )
 
         val primeira = fonte.lerAtual()
@@ -48,6 +52,7 @@ class TelemetriaAndroidSourceTest {
         assertEquals(1_900_000L, primeira.tetoFrequenciaKhz)
         assertNull(primeira.usoCpuPercentual)
         assertEquals(2, primeira.statusTermico)
+        assertEquals(true, primeira.carregando)
 
         instanteAtual = 15_000L
         val segunda = fonte.lerAtual()
@@ -129,6 +134,7 @@ class TelemetriaAndroidSourceTest {
                 lerStatus = { throw SecurityException("Bloqueado") },
             ),
             lerInstanteMs = { 20_000L },
+            lerCarregando = { throw SecurityException("Sem acesso ao status da bateria") },
         )
 
         val amostra = fonte.lerAtual()
@@ -141,6 +147,7 @@ class TelemetriaAndroidSourceTest {
         assertNull(amostra.tetoFrequenciaKhz)
         assertNull(amostra.usoCpuPercentual)
         assertNull(amostra.statusTermico)
+        assertNull(amostra.carregando)
     }
 
     @Test
@@ -173,5 +180,160 @@ class TelemetriaAndroidSourceTest {
         assertNull(amostra.tetoFrequenciaKhz)
         assertNull(amostra.usoCpuPercentual)
         assertNull(amostra.statusTermico)
+        assertNull(amostra.carregando)
+    }
+
+    @Test
+    fun retornaCarregandoFalsoQuandoLeitorIndicaDescarregando() {
+        val fonte = TelemetriaAndroidSource(
+            fonteTemperatura = BatteryTemperatureSource { 340 },
+            fonteFrequencia = FrequenciaCpuSource(diretorioCpu = File(pastaTemporaria.root, "ausente")),
+            fonteUsoCpu = UsoCpuSource(
+                lerTempoCpuProcessoMs = { 100L },
+                lerTempoDecorridoMs = { 1_000L },
+                lerQuantidadeProcessadores = { 4 },
+            ),
+            fonteStatusTermico = StatusTermicoSource(versaoSdk = 31, lerStatus = { 0 }),
+            lerInstanteMs = { 40_000L },
+            lerCarregando = { false },
+        )
+
+        val amostra = fonte.lerAtual()
+
+        assertNotNull(amostra)
+        assertEquals(false, amostra!!.carregando)
+    }
+
+    @Test
+    fun interpretaEstadoCarregamentoPelosExtrasDaBateria() {
+        assertNull(TelemetriaAndroidSource.lerCarregamentoDaIntent(null))
+        assertNull(TelemetriaAndroidSource.interpretarEstadoCarregamento(status = null, plugged = null))
+        assertNull(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_UNKNOWN,
+                plugged = null,
+            ),
+        )
+        assertNull(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_FULL,
+                plugged = null,
+            ),
+        )
+        assertNull(TelemetriaAndroidSource.interpretarEstadoCarregamento(status = 99, plugged = -1))
+
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_CHARGING,
+                plugged = null,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_FULL,
+                plugged = BatteryManager.BATTERY_PLUGGED_AC,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = BatteryManager.BATTERY_PLUGGED_USB,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+                plugged = BatteryManager.BATTERY_PLUGGED_WIRELESS,
+            )!!,
+        )
+
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_DISCHARGING,
+                plugged = 0,
+            )!!,
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_NOT_CHARGING,
+                plugged = null,
+            )!!,
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_FULL,
+                plugged = 0,
+            )!!,
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = 0,
+            )!!,
+        )
+    }
+
+    @Test
+    fun cobreCasosDeBordaDeStatusEPluggedNoCarregamento() {
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_FULL,
+                plugged = 0,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = BatteryManager.BATTERY_PLUGGED_WIRELESS,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_UNKNOWN,
+                plugged = BatteryManager.BATTERY_PLUGGED_WIRELESS,
+            )!!,
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = 0,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = null,
+                plugged = BatteryManager.BATTERY_PLUGGED_USB,
+            )!!,
+        )
+        assertNull(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_UNKNOWN,
+                plugged = null,
+            ),
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_UNKNOWN,
+                plugged = 0,
+            )!!,
+        )
+        assertFalse(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_DISCHARGING,
+                plugged = null,
+            )!!,
+        )
+        assertTrue(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_CHARGING,
+                plugged = 0,
+            )!!,
+        )
+        assertNull(
+            TelemetriaAndroidSource.interpretarEstadoCarregamento(
+                status = BatteryManager.BATTERY_STATUS_FULL,
+                plugged = -1,
+            ),
+        )
     }
 }

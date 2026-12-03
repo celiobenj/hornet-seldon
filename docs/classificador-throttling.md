@@ -15,6 +15,7 @@ O classificador recebe uma `AmostraTelemetria` e a `Avaliacao` produzida pelo `B
 | `tetoFrequenciaKhz` | Teto de frequência em kHz, obtido de `scaling_max_freq`. |
 | `usoCpuPercentual` | Uso da CPU em percentual, de 0 a 100, inclusive. No Android sem privilégios (plano B, confirmado em M1 e M3), mede somente o processo do próprio app Hornet via `Process.getElapsedCpuTime()`. |
 | `statusTermico` | Código térmico do Android, de 0 (`NONE`) a 6 (`SHUTDOWN`), inclusive. |
+| `carregando` | Estado de carregamento da bateria (`Boolean? = null`, adicionado na issue #78): `true` se carregando ou conectado a uma fonte de energia, `false` fora da tomada e `null` se indisponível. É apenas metadado informativo da telemetria e não altera as regras do classificador. |
 | `avaliacaoTemperatura` | `Avaliacao` do detector da v1. `INVALIDA` indica uma temperatura inválida. `PICO` e `LIMIAR_EXCEDIDO` indicam anomalia térmica. |
 
 A razão de frequência é `frequenciaAtualKhz / frequenciaMaximaKhz`. A razão do teto é `tetoFrequenciaKhz / frequenciaMaximaKhz`. As duas divisões usam ponto flutuante. Uma razão de teto abaixo de `razaoTetoImposto` indica um teto imposto para fins da classificação. Use as razões sem arredondar antes da comparação.
@@ -37,6 +38,7 @@ A primeira regra cuja condição é satisfeita determina o estado e o motivo.
 - Uso da CPU fora de 0 a 100, NaN ou infinito é ausente. Um uso de 0% é válido. Status térmico fora de 0 a 6 é ausente. O código 0 é válido.
 - Uma regra que depende de um sinal ausente é ignorada, sem lançar exceção. Sem uso da CPU, uma frequência baixa não aciona a regra 5. Sem teto de frequência (como observado no POCO X8 Pro em M3), as regras 3 e 4 não acionam e a confirmação depende do status térmico.
 - Uma temperatura inválida é tratada pela regra 1. Uma avaliação `SEM_BASE` indica uma leitura válida durante a calibração e permite aplicar as regras que usam o valor absoluto em °C.
+- O campo opcional `carregando: Boolean? = null` (issue #78) em `AmostraTelemetria` é tratado apenas como metadado informativo da telemetria (lido pelo adaptador Android e incluído na exportação CSV). Ele é ignorado pelas regras 1 a 7 do classificador, independentemente de ser `true`, `false` ou `null`.
 
 ## Vetores de teste
 

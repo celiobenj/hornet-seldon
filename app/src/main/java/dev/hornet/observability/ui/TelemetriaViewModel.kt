@@ -12,6 +12,8 @@ import dev.hornet.observability.core.Temperatura
 import dev.hornet.observability.core.TelemetriaSource
 import dev.hornet.observability.core.ThrottlingClassifier
 import dev.hornet.observability.demonstracao.FonteDemonstracao
+import dev.hornet.observability.exportacao.ExportadorTelemetriaCsv
+import dev.hornet.observability.exportacao.RegistroTelemetria
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,6 +35,8 @@ data class TelemetriaUiState(
     val indisponivel: Boolean = false,
     /** Verdadeiro no modo demonstração: os dados são roteirizados, não lidos do aparelho. */
     val simulacao: Boolean = false,
+    /** Quantidade de amostras acumuladas na sessao atual prontas para exportacao em CSV. */
+    val quantidadeAmostrasExportacao: Int = 0,
 )
 
 /**
@@ -48,7 +52,14 @@ class TelemetriaViewModel(
     private val classificador: ThrottlingClassifier,
     private val despachanteIo: CoroutineDispatcher = Dispatchers.IO,
     private val criarFonteDemonstracao: () -> TelemetriaSource = { FonteDemonstracao() },
+    private val limiteRegistrosExportacao: Int = LIMITE_REGISTROS_EXPORTACAO,
 ) : ViewModel() {
+
+    init {
+        require(limiteRegistrosExportacao > 0) {
+            "limiteRegistrosExportacao deve ser maior que zero."
+        }
+    }
 
     private val _estado = MutableStateFlow(TelemetriaUiState())
     val estado: StateFlow<TelemetriaUiState> = _estado.asStateFlow()
@@ -56,6 +67,9 @@ class TelemetriaViewModel(
     // O detector guarda a janela de leituras, então só uma thread pode usá-lo por vez.
     private val trava = Any()
     private var tarefaAmostragem: Job? = null
+
+    // Historico completo da sessao (ate o limite configurado) para exportacao em CSV.
+    private val registrosExportacao = ArrayDeque<RegistroTelemetria>()
 
     // Fonte do modo demonstração; null quando a fonte real está em uso.
     private var fonteDemonstracao: TelemetriaSource? = null
@@ -86,7 +100,32 @@ class TelemetriaViewModel(
         detector.reiniciar()
         ultimaAmostraLida = null
         ultimaTemperaturaNormal = null
+        registrosExportacao.clear()
         _estado.value = TelemetriaUiState(simulacao = simulacao)
+    }
+
+    /** Exporta em CSV todas as amostras acumuladas na sessao atual. */
+    fun exportarCsv(): String = synchronized(trava) {
+        ExportadorTelemetriaCsv.exportar(registrosExportacao.toList())
+    }
+
+    /** Sugere o nome do arquivo CSV considerando o modo atual (real ou simulacao). */
+    fun sugerirNomeArquivoCsv(instanteMs: Long = System.currentTimeMillis()): String = synchronized(trava) {
+        ExportadorTelemetriaCsv.sugerirNomeArquivo(
+            instanteMs = instanteMs,
+            modoDemonstracao = _estado.value.simulacao,
+        )
+    }
+
+    /** Devolve uma copia imutavel dos registros acumulados para inspecao ou testes. */
+    fun obterRegistrosExportacao(): List<RegistroTelemetria> = synchronized(trava) {
+        registrosExportacao.toList()
+    }
+
+    /** Limpa o historico acumulado para exportacao sem reiniciar a janela do detector. */
+    fun limparHistoricoExportacao() = synchronized(trava) {
+        registrosExportacao.clear()
+        _estado.value = _estado.value.copy(quantidadeAmostrasExportacao = 0)
     }
 
     // Criado só quando usado. Como vive no viewModelScope, a carga para se o ViewModel for encerrado.
@@ -153,22 +192,36 @@ class TelemetriaViewModel(
 
     private fun registrar(amostra: AmostraTelemetria, avaliacao: Avaliacao) {
         val resultado = classificador.classificar(amostra, avaliacao)
-        val historico = (_estado.value.historico + avaliacao).takeLast(LIMITE_HISTORICO)
-        val historicoRazao = (_estado.value.historicoRazaoFrequencia + amostra.razaoFrequencia())
+        val estadoAtual = _estado.value
+        val historico = (estadoAtual.historico + avaliacao).takeLast(LIMITE_HISTORICO)
+        val historicoRazao = (estadoAtual.historicoRazaoFrequencia + amostra.razaoFrequencia())
             .takeLast(LIMITE_HISTORICO)
-        _estado.value = _estado.value.copy(
+        if (registrosExportacao.size >= limiteRegistrosExportacao) {
+            registrosExportacao.removeFirst()
+        }
+        registrosExportacao.addLast(
+            RegistroTelemetria(
+                amostra = amostra,
+                avaliacao = avaliacao,
+                resultado = resultado,
+                modoDemonstracao = estadoAtual.simulacao,
+            ),
+        )
+        _estado.value = estadoAtual.copy(
             amostra = amostra,
             avaliacao = avaliacao,
             resultado = resultado,
             historico = historico,
             historicoRazaoFrequencia = historicoRazao,
             indisponivel = false,
+            quantidadeAmostrasExportacao = registrosExportacao.size,
         )
     }
 
     private companion object {
         const val INTERVALO_AMOSTRAGEM_MS = 5_000L
         const val LIMITE_HISTORICO = 60
+        const val LIMITE_REGISTROS_EXPORTACAO = 10_000
         const val AUMENTO_SIMULACAO_CELSIUS = 6.0
     }
 }

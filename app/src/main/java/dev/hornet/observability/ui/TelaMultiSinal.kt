@@ -44,7 +44,7 @@ import dev.hornet.observability.ui.theme.HornetDesafio01Theme
  *
  * Visual (issue #80): fundo escuro, cartões neutros e a cor só no estado. O histórico do
  * gráfico vem separado do modelo porque o GraficoTemperatura usa a Avaliacao do core.
- * acoes recebe os botões de teste (por exemplo "Simular pico"), mostrados no fim da tela.
+ * acoes recebe os botões de teste e exportação CSV (por exemplo "Simular pico"), mostrados no fim da tela.
  */
 @Composable
 fun TelaMultiSinal(
@@ -574,8 +574,22 @@ private fun TelaMultiSinalSimulacaoPreview() {
                 estado = EstadoThrottlingTela.THROTTLING_CONFIRMADO,
                 motivo = "O Android reportou nível térmico 2.",
                 simulacao = true,
+                quantidadeAmostrasExportacao = 18,
             ),
             historico = HISTORICO_QUENTE,
+            acoes = {
+                AcoesTela(
+                    cargaAtiva = false,
+                    simulacao = true,
+                    onSimularPico = {},
+                    onGerarCarga = {},
+                    onPararCarga = {},
+                    onIniciarDemonstracao = {},
+                    onPararDemonstracao = {},
+                    quantidadeAmostrasExportacao = 18,
+                    onExportarCsv = {},
+                )
+            },
         )
     }
 }

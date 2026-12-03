@@ -22,6 +22,7 @@ fun mapearParaTela(estado: TelemetriaUiState): EstadoTelaMultiSinal {
                 "Aguardando a primeira leitura."
             },
             simulacao = estado.simulacao,
+            quantidadeAmostrasExportacao = estado.quantidadeAmostrasExportacao,
         )
     }
 
@@ -38,6 +39,7 @@ fun mapearParaTela(estado: TelemetriaUiState): EstadoTelaMultiSinal {
         estado = estadoDaTela(resultado.estado),
         motivo = motivoComAvisos(resultado, razaoTeto),
         simulacao = estado.simulacao,
+        quantidadeAmostrasExportacao = estado.quantidadeAmostrasExportacao,
     )
 }
 

@@ -198,6 +198,7 @@ data class AmostraTelemetria(
     val tetoFrequenciaKhz: Long? = null,    // scaling_max_freq (teto imposto pelo sistema)
     val usoCpuPercentual: Double? = null,   // 0 a 100
     val statusTermico: Int? = null,         // PowerManager: 0 (NONE) a 6 (SHUTDOWN)
+    val carregando: Boolean? = null,        // true se carregando/conectado, false fora da tomada, null se indisponível
 ) {
     fun razaoFrequencia(): Double?   // atual / máximo
     fun razaoTeto(): Double?         // teto / máximo
@@ -229,6 +230,7 @@ interface ThrottlingClassifier {
 - **Razões:** divisão em ponto flutuante, sem arredondar e sem limitar a 1. Um teto maior que o máximo dá razão acima de 1. Quem decide o que é "teto imposto" é o classificador, com `razaoTetoImposto`, e não o contrato.
 - **Uso da CPU:** `usoCpuValido()` devolve o valor só se for finito e estiver de 0 a 100, inclusive. 0% é válido. NaN, infinito e valores fora da faixa contam como ausentes.
 - **Status térmico:** `statusTermicoValido()` devolve o código só se estiver de 0 a 6, inclusive. O código 0 é válido. Fora da faixa conta como ausente.
+- **Estado de carregamento:** `carregando` indica `true` quando o aparelho está carregando ou conectado a uma fonte de energia, `false` quando está fora da tomada e `null` quando o sinal não está disponível. Campo informativo: não altera as regras do `ThrottlingClassifier`.
 
 ### Núcleos com máximos diferentes
 Em CPUs com grupos de núcleos de máximos diferentes, `frequenciaAtualKhz`, `frequenciaMaximaKhz` e `tetoFrequenciaKhz` pertencem ao mesmo grupo (`policy`): o adaptador escolhe sempre o grupo de maior `frequenciaMaximaKhz` (cluster de maior desempenho, correção do P5 com base no R2) e informa os três valores desse grupo. Assim as razões ficam coerentes e o máximo exibido não alterna entre leituras. Entre grupos com o mesmo máximo, vale o de maior razão atual/máximo. Exemplo do Moto G60 em `docs/validacao/frequencia-e-status-termico.md`: `policy0` com máximo de 1804,8 MHz e `policy6` com 2304,0 MHz.

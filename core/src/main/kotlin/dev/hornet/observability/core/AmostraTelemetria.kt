@@ -13,6 +13,10 @@ package dev.hornet.observability.core
  * do próprio processo (plano B de docs/validacao/uso-cpu.md), que só reflete a carga gerada pelo app.
  *
  * statusTermico segue as constantes do PowerManager: 0 (NONE) até 6 (SHUTDOWN).
+ *
+ * carregando indica se a bateria está carregando ou conectada a uma fonte de energia (true),
+ * descarregando fora da tomada (false) ou indisponível (null). Campo informativo da v2: não
+ * altera as regras do classificador de throttling.
  */
 data class AmostraTelemetria(
     val instanteMs: Long,
@@ -22,6 +26,7 @@ data class AmostraTelemetria(
     val tetoFrequenciaKhz: Long? = null,
     val usoCpuPercentual: Double? = null,
     val statusTermico: Int? = null,
+    val carregando: Boolean? = null,
 ) {
 
     /** Frequência atual dividida pelo máximo, sem arredondar e sem limitar a 1. Null se faltar dado. */

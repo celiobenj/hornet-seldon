@@ -30,6 +30,9 @@ enum class EstadoThrottlingTela {
  *
  * simulacao indica dados roteirizados do modo demonstração; a tela mostra o rótulo "Simulação".
  *
+ * carregando vem do campo do A1 (#78): true na tomada ou carregando, false na bateria e null
+ * quando o aparelho não informa.
+ *
  * quantidadeAmostrasExportacao informa quantas amostras ja estao acumuladas para exportacao CSV.
  */
 data class EstadoTelaMultiSinal(
@@ -45,4 +48,5 @@ data class EstadoTelaMultiSinal(
     val motivo: String = "",
     val simulacao: Boolean = false,
     val quantidadeAmostrasExportacao: Int = 0,
+    val carregando: Boolean? = null,
 )

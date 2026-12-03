@@ -40,6 +40,7 @@ fun mapearParaTela(estado: TelemetriaUiState): EstadoTelaMultiSinal {
         motivo = motivoComAvisos(resultado, razaoTeto),
         simulacao = estado.simulacao,
         quantidadeAmostrasExportacao = estado.quantidadeAmostrasExportacao,
+        carregando = amostra.carregando,
     )
 }
 

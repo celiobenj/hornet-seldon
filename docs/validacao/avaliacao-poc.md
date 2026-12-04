@@ -4,7 +4,7 @@
 **Responsáveis:** Marcelo (roteiro, análise e documento) e Bruno (coleta no aparelho físico)
 **Revisor:** Célio
 **Branch:** `feature/qa-validacao-poc`
-**Status:** estrutura e método definidos. Os valores dos cenários reais dependem da coleta no aparelho.
+**Status:** método definido e uma sessão real analisada (seção 5). A sessão não tem rótulo de cenário nem leituras `sys_*`, e o aparelho não é o POCO X8 Pro do M3. As lacunas estão nas seções 5.5 e 9.
 
 ## 1. Objetivo
 
@@ -26,9 +26,10 @@ Este documento segue o protocolo da seção 8 do R4 (`docs/pesquisa/R4-avaliacao
 | Aparelho | Xiaomi POCO X8 Pro, modelo `2511FPC34G`, codinome `klee` |
 | Android | 16 (API 36) |
 | Build do app | `develop` após o merge da #78 (A1) |
-| Commit do APK | preencher na coleta |
+| Commit do APK | não consta no CSV. Confirmar com o Bruno |
 | Pacote | `dev.hornet.observability` |
 | Conexão | USB com depuração ativada, salvo indicação contrária na planilha |
+| Aparelho da sessão de 03/12 | Não consta no CSV. Não é o POCO X8 Pro do M3: a frequência máxima é 3110 MHz (o POCO tem grupos de 2200, 3200 e 3400 MHz) e o teto de frequência é legível (no POCO a leitura é negada, P1). Modelo e versão do Android a confirmar com o Bruno |
 
 ## 4. Referências separadas
 
@@ -50,7 +51,70 @@ Quando possível, registrar também a frequência efetiva e um indicador de dese
 
 ## 5. Resultados
 
-As métricas a serem calculadas precisam de uma *ground truth*, não presente nos dados apresentados.
+Sigla usada nesta seção: VP, FP, FN e VN são as quatro contagens da matriz de confusão. VP é alerta do app com throttling na referência, FP é alerta sem throttling, FN é ausência de alerta com throttling e VN é ausência de alerta sem throttling. "Alerta do app" significa estado `THROTTLING_PROVAVEL` ou `THROTTLING_CONFIRMADO`.
+
+### 5.1 Sessão analisada
+
+| Item | Valor |
+|---|---|
+| Arquivo | `docs/evidencias/aparelho/hornet-telemetria-20261203-161331.csv`, exportado pelo botão "Exportar CSV" do app e enviado pelo Bruno |
+| Período | 03/12/2026, das 15:46:32 às 16:13:32 (UTC), 27 min |
+| Amostras | 324, uma a cada 5 s (mediana 5,01 s, sem lacunas) |
+| Modo demonstração | Desligado em todas as amostras |
+| Carregando | Sim em todas as amostras |
+| Cenário | Sem rótulo. O CSV do app não registra o cenário. É uma sessão contínua que já começa com status térmico 3 |
+
+### 5.2 O que a sessão registrou
+
+| Sinal | Resultado |
+|---|---|
+| Temperatura da bateria | 41,0 a 44,9 °C, média 43,64 °C. Nenhuma amostra chegou ao limiar de 45 °C |
+| Status térmico do Android | 3 (Severo) em 153 amostras (47,2%), 2 (Moderado) em 169 (52,2%) e 1 (Leve) em 2 (0,6%). Status 2 ou mais em 322 de 324 (99,4%) |
+| Estado do app | `THROTTLING_CONFIRMADO` em 322 amostras e `AQUECENDO` em 2 (as duas últimas, com status 1). Nenhuma amostra `NORMAL`, `THROTTLING_PROVAVEL` ou `INDETERMINADO` |
+| Detector estatístico | `SEM_BASE` em 10 (janela de 10 leituras), `NORMAL` em 314, nenhuma `PICO` e nenhuma `LIMIAR_EXCEDIDO`. Escore z entre -2,96 e +2,84, com 3 amostras acima de 2,5 e nenhuma acima de 3 |
+| Frequência máxima | 3110 MHz em todas as amostras |
+| Frequência atual | 20 valores distintos, de 672 a 3110 MHz. 672 MHz em 185 amostras (57,1%) |
+| Teto de frequência | Legível. Abaixo de 90% do máximo (teto reduzido) em 176 amostras (54,3%) |
+| Uso da CPU do app | Ausente na primeira amostra. Pelo menos 70% em 121 amostras (37,3%), máximo de 97,87% |
+
+### 5.3 Matrizes de confusão
+
+As referências são as da seção 4, com uma diferença: como o CSV do app não tem as colunas `sys_*`, A, B e C foram calculadas com as colunas do próprio app (`status_termico`, `teto_freq_mhz`, `freq_max_mhz`, `freq_atual_mhz` e `uso_cpu_pct`). Elas não são leituras independentes do app. A referência C é a frequência atual abaixo de 70% do máximo com uso da CPU de pelo menos 70%.
+
+| Comparação | VP | FP | FN | VN | Recall | Precisão | Taxa de FP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| App contra A (status térmico 2 ou mais) | 322 | 0 | 0 | 2 | 100% | 100% | 0% |
+| App contra B (teto reduzido) | 176 | 146 | 0 | 2 | 100% | 54,7% | 98,6% |
+| App contra C (frequência baixa com uso alto) | 44 | 278 | 0 | 2 | 100% | 13,7% | 99,3% |
+| Detector de temperatura sozinho contra A | 0 | 0 | 322 | 2 | 0% | indefinida | 0% |
+| Detector de temperatura sozinho contra B | 0 | 0 | 176 | 148 | 0% | indefinida | 0% |
+
+No detector de temperatura sozinho, o alerta é `PICO` ou `LIMIAR_EXCEDIDO`.
+
+Como ler a tabela:
+
+- **Contra A, o resultado é circular.** A regra do classificador confirma o throttling quando o status térmico é 2 ou mais, e o motivo registrado em todas as amostras confirmadas cita esse status. O recall e a precisão de 100% valem por construção e não são validação independente. O R4 já avisa que o status térmico não é verdade absoluta.
+- **A e B discordam em 146 de 322 amostras (45,3%).** Nelas o Android reportava status 2 ou 3 com o teto de frequência em 90% do máximo ou mais. Como o app confirma pelo status, essas amostras contam como falso positivo contra B. Isso é divergência entre referências, não prova de erro do app.
+- **Só há 2 amostras sem throttling (VN).** A taxa de falsos positivos não tem base estatística nesta sessão. Faltam repouso e recuperação.
+- **O detector de temperatura sozinho não detectou nada, e isso é esperado.** Ele procura pico (z acima de 3) ou 45 °C, e a bateria ficou entre 41,0 e 44,9 °C sem pico. O resultado mostra por que o app combina sinais: em 322 amostras o Android reportava throttling e a temperatura, isolada, respondia `NORMAL`.
+- **O tempo até o primeiro alerta não é mensurável.** A sessão começou em status 3 e o app confirmou na primeira amostra (0 s). Não há início de aquecimento observado.
+- **O estado `THROTTLING_PROVAVEL` e a regra de frequência baixa com uso alto não foram exercitados.** Com status 2 ou mais, a regra do status vem primeiro e esconde as demais.
+
+### 5.4 Situação de P3, P4, P5 e P8
+
+| Problema | Resultado observado | Situação |
+|---|---|---|
+| P3, falso positivo por salto da temperatura | A temperatura subiu 1,2 a 1,4 °C entre amostras consecutivas em 8 ocasiões, depois de trechos estáveis. O escore z máximo foi 2,84, abaixo de k = 3, e a maior subida (1,4 °C) ficou abaixo da variação mínima de 2,0 °C. Nenhum `PICO` foi gerado, e os dois `AQUECENDO` vieram da faixa de 38 °C, com 42,2 e 41,0 °C | Validado para saltos até 1,4 °C. Saltos de 2,0 °C ou mais não ocorreram na sessão |
+| P4, frequência parada na recuperação | O CSV do app não tem a leitura bruta do sistema (`sys_frequencias_khz`) para comparar com a tela, e a sessão não tem trecho de recuperação rotulado. A frequência atual não ficou parada: 20 valores distintos | Não confirmado nem refutado. Continua adiado |
+| P5, frequência máxima que muda | `freq_max_mhz` ficou em 3110 MHz nas 324 amostras | Validado em um aparelho |
+| P8, throttling real não provocado | O Android reportou status 2 ou 3 em 322 amostras (99,4%), com o aparelho carregando. O app confirmou o throttling com o motivo do status térmico | Parcial. O throttling real foi observado, mas não foi provocado em cenário controlado e não há medida de desempenho (quadros) |
+
+### 5.5 O que a sessão não cobre
+
+- Repouso, carga no app, jogo e recuperação não estão separados. Não há linha de base fria nem transição de Normal para throttling.
+- O aparelho estava carregando em todas as amostras, o que aumenta a temperatura e pode ter mantido o status térmico alto.
+- O CSV não tem as colunas `sys_*` nem a coluna de cenário que o script de `docs/validacao/coleta/` gera. A comparação com a leitura direta pelo `adb` não foi feita.
+- É uma sessão de um aparelho ainda não identificado.
 
 ## 6. CT-47 e CT-48
 
@@ -77,16 +141,16 @@ A ausência de captura arquivada é uma limitação de evidência, não uma conc
 
 | Critério | Situação |
 |---|---|
-| CSVs brutos em `docs/evidencias/aparelho/` | Disponíveis |
-| Documento com as métricas | Não disponível (necessário *ground truth*) |
-| Cada resultado indica sessão e cenário | o CSV tem `cenario`; a planilha da seção 4 liga sessão, cenário e condições |
-| P3, P4, P5 e P8 registrados | Necessita da avaliação das métricas |
+| CSVs brutos em `docs/evidencias/aparelho/` | Disponível: um CSV exportado pelo app, com 324 amostras |
+| Documento com as métricas | Atendido com ressalva: matrizes de confusão contra três referências na seção 5.3, com resultado circular contra A e sem tempo até o primeiro alerta |
+| Cada resultado indica sessão e cenário | Sessão indicada pelo nome do arquivo. Cenário não rotulado (seção 5.1) |
+| P3, P4, P5 e P8 registrados | Registrados na seção 5.4. P4 não pôde ser verificado |
 | CT-47 e CT-48 executados ou justificados | registrados em `docs/testes.md`, sem captura arquivada |
 | Contagem de testes atualizada | atualizada em `docs/evidencias/ci-e-testes.md` |
 
 ## 9. Limitações
 
-- As métricas só podem ser calculadas com dados que apresentem *ground truth*.
+- Não existe verdade de referência independente. As três referências da seção 4 são sinais do próprio sistema, e a métrica contra A é circular.
 - O CSV exportado pelo app, sozinho, não atende aos critérios da V1 porque não tem cenário nem leituras `sys_*`.
 - A referência por teto pode ficar indisponível no POCO X8 Pro, conforme P1 do M3.
 - O protocolo do R4 não define latência alvo, número mínimo de repetições nem tempo de estabilização térmica. Essas lacunas permanecem.

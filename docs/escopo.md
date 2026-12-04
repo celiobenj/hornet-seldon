@@ -113,7 +113,7 @@ Objetivo: classificar o thermal throttling combinando quatro sinais do aparelho,
 ## 15. Fase 2: validação
 - Frequência e status térmico no Moto G60 com Android 12 (docs/validacao/frequencia-e-status-termico.md).
 - Uso da CPU no emulador com API 37 (docs/validacao/uso-cpu.md).
-- Tela multi-sinal e casos CT-42 a CT-48 no Xiaomi POCO X8 Pro com Android 16 (docs/evidencias/telemetria-aparelho.md). Os problemas P1 a P8 e o tratamento de cada um estão na seção 11 desse documento.
+- Tela multi-sinal e casos CT-42 a CT-46 no Xiaomi POCO X8 Pro com Android 16 (docs/evidencias/telemetria-aparelho.md). Os problemas P1 a P8 e o tratamento de cada um estão na seção 11 desse documento. CT-47 e CT-48 constam como verificados manualmente em 03/12/2026 (docs/testes.md), sem captura ou log arquivado.
 
 ## 16. Fase 2: trabalho futuro
 Teste de campo longo, com CPU e GPU ou jogo real e sem carregador, para provocar e observar throttling real. Calibração dos limiares com dados rotulados. Confirmar no aparelho os valores provisórios (D-18 e D-19). Estudo de viabilidade da previsão de vida útil da bateria.
@@ -140,7 +140,7 @@ Objetivo: fechar a POC em 04/12/2026 com a pesquisa que fundamenta as decisões,
 ## 19. Fase 3: validação
 - Pesquisa R1 a R6 e vereditos de H1 a H7 em docs/pesquisa/.
 - Capturas do APK final em docs/evidencias/app/ (arquivos `apk-final-*`).
-- Validação da metodologia de avaliação no aparelho (V1, issue #79), com o script de docs/validacao/coleta/. Em andamento: os resultados entram em docs/validacao/avaliacao-poc.md quando forem mesclados.
+- Validação da metodologia de avaliação no aparelho (V1, issue #79), com o script de docs/validacao/coleta/. docs/validacao/avaliacao-poc.md define o método e as limitações. Traz também a análise de uma sessão real de 27 minutos (324 amostras, aparelho carregando), com resultados em parte circulares e sem rótulo de cenário. Cenários controlados e outros aparelhos ficam como trabalho futuro.
 
 ## 20. Fase 3: limites e trabalho futuro
 Os limites da seção 14 continuam valendo. Também ficam fora da POC a previsão de vida útil e o uso da exportação como histórico persistente.

@@ -84,7 +84,7 @@ Relatórios em `core/build/reports/tests/test/index.html` e `app/build/reports/t
 
 Dica para CT-20 a CT-22 em emulador ou aparelho com depuração USB: `adb shell dumpsys battery set temp 450` define a temperatura em décimos de °C (se o comando for aceito na versão do Android) e `adb shell dumpsys battery reset` restaura.
 
-CT-25 a CT-41 dependem de `ClassificadorThrottlingCenariosTest`. CT-42 a CT-48 foram executados em M3, em 28/11/2026, no POCO X8 Pro com Android 16. CT-42 a CT-46 foram verificados. CT-47 continua planejado, porque o modo demonstração não tem temperatura inválida e a temperatura de 61 °C definida por `adb` encerrou o app. CT-48 continua planejado, porque só parte dele foi conferida. Desde o R7 (#70), o modo demonstração tem os cenários de CT-45 a CT-48, inclusive a temperatura inválida e os sinais ausentes; falta executá-los no aparelho. Resultados e evidências em `docs/evidencias/telemetria-aparelho.md`.
+CT-25 a CT-41 dependem de `ClassificadorThrottlingCenariosTest`. CT-42 a CT-46 foram executados em M3, em 28/11/2026, no POCO X8 Pro com Android 16 e estão verificados. CT-47 e CT-48 foram registrados como verificados manualmente no commit `2a9a78a`, de 03/12/2026, depois que o modo demonstração passou a ter os cenários de temperatura inválida e de sinais ausentes. Não há captura ou log arquivado para CT-47 e CT-48; o registro disponível é este catálogo e a linha correspondente em `docs/evidencias/ci-e-testes.md`. Resultados e evidências de CT-42 a CT-46 em `docs/evidencias/telemetria-aparelho.md`.
 
 ## 4. Critérios de aceitação por tarefa
 Estão nas issues do GitHub (uma por tarefa, com os critérios de aceitação). O QA confere cada critério ao revisar o PR correspondente.

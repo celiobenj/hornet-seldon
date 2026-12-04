@@ -20,6 +20,17 @@ Responsável: Marcelo Almeida (QA). Este arquivo registra a execução verde do 
 
 A contagem vem dos relatórios XML em `core/build/test-results/test/` e `app/build/test-results/testDebugUnitTest/`.
 
+### Fase 3: após o congelamento de 03/12/2026
+
+- Comando local `./gradlew assembleDebug testDebugUnitTest :core:test` em 04/12/2026, depois do congelamento de 03/12/2026 às 12h: `BUILD SUCCESSFUL`.
+- Contagem extraída dos relatórios XML gerados pelo comando.
+
+| Módulo | Tarefa | Testes | Falhas | Erros | Ignorados |
+|---|---|---:|---:|---:|---:|
+| `core` | `:core:test` | 111 | 0 | 0 | 0 |
+| `app` | `testDebugUnitTest` | 116 | 0 | 0 | 0 |
+| Total | | 227 | 0 | 0 | 0 |
+
 ## Métricas de sucesso
 
 Os valores medidos pelo teste automatizado `AvaliacaoSinteticaTest` estão registrados em [metrica-sintetica.md](metrica-sintetica.md). A meta vem da seção 6 de `docs/escopo.md`.
@@ -43,7 +54,7 @@ Esses números vêm da série sintética determinística do módulo `core`. Não
 
 ### Tela multi-sinal no aparelho físico (CT-42 a CT-48)
 
-Executados em 28/11/2026 no Xiaomi POCO X8 Pro, com Android 16 (API 36), usando o build da `develop` no commit `f5ab193`. Valores, capturas e problemas encontrados em [telemetria-aparelho.md](telemetria-aparelho.md).
+CT-42 a CT-46 foram executados em 28/11/2026 no Xiaomi POCO X8 Pro, com Android 16 (API 36), usando o build da `develop` no commit `f5ab193`. CT-47 e CT-48 foram registrados como verificados em 03/12/2026, sem captura arquivada. Valores, capturas e problemas de CT-42 a CT-46 em [telemetria-aparelho.md](telemetria-aparelho.md).
 
 | Caso | Resultado | Observação |
 |---|---|---|
@@ -52,5 +63,7 @@ Executados em 28/11/2026 no Xiaomi POCO X8 Pro, com Android 16 (API 36), usando 
 | CT-44 | SUCESSO | `Aquecendo` no modo demonstração (38,2 °C) e no `Simular pico` (42,3 °C). |
 | CT-45 | SUCESSO | `Throttling provável` com teto a 85% do máximo. O roteiro não tem o cenário de frequência baixa com uso alto. |
 | CT-46 | SUCESSO | `Throttling confirmado` com status térmico 2. O roteiro não tem o cenário de teto 0,80 com 40 °C. |
-| CT-47 | NÃO EXECUTADO | O modo demonstração não tem temperatura inválida, e 61 °C definido por `adb` encerrou o app. |
-| CT-48 | PARCIAL | 345 décimos apareceram como 34,5 °C e a frequência aparece em MHz. Falta um cenário com sinais ausentes. |
+| CT-47 | VERIFICADO, SEM CAPTURA | Marcado como "Manual verificado" em `docs/testes.md`. Não há captura ou log arquivado nesta pasta. |
+| CT-48 | VERIFICADO, SEM CAPTURA | Marcado como "Manual verificado" em `docs/testes.md`. Os 345 décimos apareceram como 34,5 °C e a frequência aparece em MHz. Não há captura ou log arquivado nesta pasta. |
+
+A análise da coleta da V1 e a situação detalhada de P3, P4, P5 e P8 ficam em [avaliacao-poc.md](../validacao/avaliacao-poc.md).

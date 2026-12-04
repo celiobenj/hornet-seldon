@@ -1,6 +1,6 @@
 # Escopo do projeto Hornet
 
-Documento de referência. Escopo da fase 1 fechado pela equipe em 19/11/2026, com entrega e apresentação em 23/11/2026. A fase 2, de 25/11/2026 em diante, ampliou o escopo para o classificador de throttling com vários sinais, com entrega e apresentação da POC em 04/12/2026. As seções 1 a 10 descrevem a fase 1 e continuam valendo para o detector de temperatura. As seções 11 a 16 descrevem a fase 2. Qualquer mudança deve ser combinada no grupo e registrada aqui.
+Documento de referência. Escopo da fase 1 fechado pela equipe em 19/11/2026, com entrega e apresentação em 23/11/2026. A fase 2, de 25/11/2026 em diante, ampliou o escopo para o classificador de throttling com vários sinais, com entrega e apresentação da POC em 04/12/2026. As seções 1 a 10 descrevem a fase 1 e continuam valendo para o detector de temperatura. As seções 11 a 16 descrevem a fase 2, e as seções 17 a 20 descrevem o fechamento da POC (fase 3). Qualquer mudança deve ser combinada no grupo e registrada aqui.
 
 ## 1. Problema
 Aparelhos Android reduzem o desempenho (thermal throttling) quando esquentam. Em partidas longas de jogos o aquecimento é gradual e a pessoa só percebe a queda de fluidez quando o sistema já está limitando o aparelho. Falta, dentro do próprio app, uma forma simples de saber se a temperatura da bateria saiu do comportamento recente ou passou de um limite seguro.
@@ -117,3 +117,32 @@ Objetivo: classificar o thermal throttling combinando quatro sinais do aparelho,
 
 ## 16. Fase 2: trabalho futuro
 Teste de campo longo, com CPU e GPU ou jogo real e sem carregador, para provocar e observar throttling real. Calibração dos limiares com dados rotulados. Confirmar no aparelho os valores provisórios (D-18 e D-19). Estudo de viabilidade da previsão de vida útil da bateria.
+
+## 17. Fase 3: escopo (fechamento da POC)
+Objetivo: fechar a POC em 04/12/2026 com a pesquisa que fundamenta as decisões, os ajustes do detector e da telemetria, o novo visual, a ferramenta de coleta e a validação no aparelho. Continua sem modelo de IA.
+
+**Funcionais**
+- RF-12: mostrar se o aparelho está carregando, em um card "Bateria" ("Carregando", "Na bateria" ou "indisponível"), porque carregar também aquece a bateria.
+- RF-13: exportar a sessão em CSV pelo botão "Exportar CSV", com uma linha por amostra (avaliação, estado, motivo e sinais), para a análise da validação.
+- RF-14: seguir o tema claro ou escuro do celular, com o visual novo definido no Figma.
+
+**Pesquisa.** Seis documentos em docs/pesquisa/ (R1 a R6), com vereditos para as hipóteses H1 a H7 em docs/pesquisa/sintese-estado-da-arte.md.
+
+## 18. Fase 3: decisões fechadas
+| ID | Decisão |
+|---|---|
+| D-20 | Perfil do detector no app: piso do desvio de 0,5 °C e variação mínima de 2,0 °C para um PICO, definidos na `MainActivity`. O padrão do core permanece 0,1 °C e 0,0, o que mantém os vetores de teste da fase 1. Valores provisórios, ainda sem validação no aparelho. |
+| D-21 | O estado de carregamento é informativo: aparece na tela e no CSV e não entra nas regras do classificador. |
+| D-22 | A exportação em CSV guarda as amostras só em memória, durante a sessão. Não há persistência entre execuções do app. |
+| D-23 | Previsão de vida útil da bateria (SoH e RUL) fica fora da POC. A hipótese H7 foi considerada parcialmente apoiada, como trabalho futuro, porque exige tensão, corrente, histórico e uma referência de capacidade (docs/pesquisa/R5-vida-util-bateria.md). |
+| D-24 | Não há modelo de IA na POC. A linha de base estatística vem antes e é a referência para comparar um modelo no futuro, medindo falsos positivos (ADR-002 e docs/pesquisa/R1-anomalia-limiares.md). |
+
+## 19. Fase 3: validação
+- Pesquisa R1 a R6 e vereditos de H1 a H7 em docs/pesquisa/.
+- Capturas do APK final em docs/evidencias/app/ (arquivos `apk-final-*`).
+- Validação da metodologia de avaliação no aparelho (V1, issue #79), com o script de docs/validacao/coleta/. Em andamento: os resultados entram em docs/validacao/avaliacao-poc.md quando forem mesclados.
+
+## 20. Fase 3: limites e trabalho futuro
+Os limites da seção 14 continuam valendo. Também ficam fora da POC a previsão de vida útil e o uso da exportação como histórico persistente.
+
+Trabalho futuro, conforme docs/pesquisa/sintese-estado-da-arte.md: coleta rotulada em vários aparelhos para calibrar os limiares e, depois, comparar um modelo leve de aprendizado de máquina com a linha de base; mecanismo contra o travamento da janela em degraus permanentes e taxa de aquecimento em °C por minuto; folga térmica do Android (`getThermalHeadroom`); indicação de quantos sinais estavam disponíveis em cada decisão; e a previsão de vida útil da bateria.

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import type { SectionMeta } from '@/content/sections';
+import { stepNearestKeyboardGroup } from '@/lib/keyboardGroups';
 
 interface KeyboardNavProps {
   sections: SectionMeta[];
@@ -10,7 +11,7 @@ interface KeyboardNavProps {
 export function KeyboardNav({ sections }: KeyboardNavProps) {
   useEffect(() => {
     const getCurrentIndex = (): number => {
-      const offset = 96;
+      const offset = 120;
       let currentIndex = 0;
       for (let i = 0; i < sections.length; i += 1) {
         const el = document.getElementById(sections[i].id);
@@ -44,6 +45,21 @@ export function KeyboardNav({ sections }: KeyboardNavProps) {
       }
 
       const key = event.key;
+
+      if (key === 'ArrowLeft') {
+        if (stepNearestKeyboardGroup(-1)) {
+          event.preventDefault();
+        }
+        return;
+      }
+
+      if (key === 'ArrowRight') {
+        if (stepNearestKeyboardGroup(1)) {
+          event.preventDefault();
+        }
+        return;
+      }
+
       const currentIndex = getCurrentIndex();
 
       if (key === 'ArrowDown' || key === 'PageDown' || (key === ' ' && !event.shiftKey)) {

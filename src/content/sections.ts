@@ -2,8 +2,7 @@ export interface SectionMeta {
   id: string;
   navLabel: string;
   title: string;
-  presenter: string;
-  isReferenceOnly?: boolean;
+  lead?: string;
 }
 
 export const SECTIONS: SectionMeta[] = [
@@ -11,37 +10,30 @@ export const SECTIONS: SectionMeta[] = [
     id: 'abertura',
     navLabel: 'Início',
     title: 'Hornet',
-    presenter: 'Célio Benjamim',
   },
   {
     id: 'arquitetura',
     navLabel: 'Arquitetura',
-    title: 'Problema, arquitetura e metodologia',
-    presenter: 'Célio Benjamim',
+    title: 'Por que a temperatura sozinha engana e como o sistema foi organizado',
   },
   {
     id: 'como-funciona',
     navLabel: 'Como funciona',
-    title: 'Sinais do Android e motor de decisão',
-    presenter: 'David Israel e Bruno Bras',
+    title: 'Sinais lidos no aparelho e regras de decisão',
   },
   {
     id: 'aplicativo',
     navLabel: 'Aplicativo',
-    title: 'O aplicativo na prática',
-    presenter: 'Eduardo Negreiros',
+    title: 'O aplicativo em funcionamento',
   },
   {
     id: 'validacao',
     navLabel: 'Validação',
-    title: 'Validação e próximos passos',
-    presenter: 'Marcelo Almeida',
+    title: 'Testes, validação no aparelho e próximos passos',
   },
   {
     id: 'equipe',
     navLabel: 'Equipe',
-    title: 'Equipe e contribuições',
-    presenter: 'Referência de divisão do trabalho',
-    isReferenceOnly: true,
+    title: 'Quem construiu',
   },
 ];

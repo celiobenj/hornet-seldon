@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 interface SectionFrameProps {
   id: string;
   title: string;
-  presenter?: string;
+  lead?: string;
   tone: 'page' | 'surface';
-  sourceNote?: string;
   hideHeader?: boolean;
   children: ReactNode;
 }
@@ -13,9 +12,8 @@ interface SectionFrameProps {
 export function SectionFrame({
   id,
   title,
-  presenter,
+  lead,
   tone,
-  sourceNote,
   hideHeader = false,
   children,
 }: SectionFrameProps) {
@@ -29,15 +27,14 @@ export function SectionFrame({
     >
       <div className="section-container">
         {!hideHeader && (
-          <header className="section-header">
+          <header className="section-header-clean">
             <h2 id={headingId} className="section-title">
               {title}
             </h2>
-            {presenter && <p className="section-presenter">Apresentação: {presenter}</p>}
+            {lead && <p className="section-lead">{lead}</p>}
           </header>
         )}
         {children}
-        {sourceNote && <p className="section-source">Fonte no repositório: {sourceNote}</p>}
       </div>
     </section>
   );

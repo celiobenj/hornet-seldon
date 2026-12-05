@@ -2,30 +2,29 @@ export interface MetricaDestaque {
   valor: string;
   rotulo: string;
   detalhe: string;
-  fonte: string;
 }
 
 export interface CamadaArquitetura {
+  id: 'android' | 'app' | 'core';
   titulo: string;
   subtitulo: string;
   itens: string[];
-  fonte: string;
+  decisaoRelacionada: string;
 }
 
 export interface HipotesePesquisa {
   codigo: string;
   hipotese: string;
-  veredito: 'Apoiada' | 'Parcialmente apoiada' | 'Refutada para o público-alvo';
+  veredito: 'Apoiada' | 'Parcial' | 'Refutada';
   resumo: string;
-  fonte: string;
 }
 
 export interface SinalAndroid {
+  id: 'bateria' | 'frequencia' | 'cpu' | 'termico';
   nome: string;
   origem: string;
-  comportamento: string;
+  noAparelho: string;
   quandoFalta: string;
-  fonte: string;
 }
 
 export interface RegraClassificador {
@@ -33,20 +32,30 @@ export interface RegraClassificador {
   condicao: string;
   estado: 'INDETERMINADO' | 'THROTTLING_CONFIRMADO' | 'THROTTLING_PROVAVEL' | 'AQUECENDO' | 'NORMAL';
   rotuloTela: string;
-  descricao: string;
+  explicacao: string;
 }
 
-export interface EstadoApp {
-  id: 'NORMAL' | 'AQUECENDO' | 'THROTTLING_PROVAVEL' | 'THROTTLING_CONFIRMADO' | 'INDETERMINADO';
-  nomeTela: string;
-  regraResumo: string;
+export interface CenarioSimulador {
+  id: string;
+  vetor: string;
+  nome: string;
+  temperatura: string;
+  avaliacao: string;
+  frequencia: string;
+  teto: string;
+  usoCpu: string;
+  statusTermico: string;
+  regraVencedora: number;
+  estado: 'INDETERMINADO' | 'THROTTLING_CONFIRMADO' | 'THROTTLING_PROVAVEL' | 'AQUECENDO' | 'NORMAL';
+  rotuloTela: string;
+  motivo: string;
 }
 
 export interface CapturaApp {
   arquivo: string;
   titulo: string;
+  estadoTag: string;
   legenda: string;
-  fonte: string;
 }
 
 export interface ComparativoSolucao {
@@ -69,367 +78,383 @@ export const FONTE_REPOSITORIO = {
   repositorioUrl: 'https://github.com/celiobenj/hornet-seldon',
   branch: 'develop',
   commitSha: 'a5f08474a3b6d111b9e61c4a72fd939ccedbd6c1',
-  commitCurto: 'a5f0847',
-  commitData: '04/12/2026',
 };
 
 export const METRICAS_HERO: MetricaDestaque[] = [
   {
     valor: '4 sinais',
-    rotulo: 'Coleta a cada 5 s sem root',
-    detalhe: 'Temperatura da bateria, frequência da CPU, uso do app e status térmico',
-    fonte: 'README.md',
+    rotulo: 'Lidos a cada 5 s sem root',
+    detalhe: 'Bateria, frequência da CPU, uso do app e status térmico.',
   },
   {
     valor: '5 estados',
-    rotulo: '7 regras em ordem determinística',
-    detalhe: 'Classificação com motivo escrito em português no próprio aparelho',
-    fonte: 'docs/classificador-throttling.md',
+    rotulo: '7 regras em ordem fixa',
+    detalhe: 'Cada resultado traz o motivo escrito em português.',
   },
   {
     valor: '227 testes',
     rotulo: '111 no core e 116 no app',
-    detalhe: '0 falhas na execução de 04/12/2026 após o congelamento do código',
-    fonte: 'docs/evidencias/ci-e-testes.md',
+    detalhe: 'Zero falhas após o congelamento em 04/12/2026.',
   },
   {
     valor: '100% recall',
     rotulo: '2,70% de falsos positivos',
-    detalhe: 'Medido em série sintética determinística de 200 leituras (semente 42)',
-    fonte: 'docs/evidencias/metrica-sintetica.md',
+    detalhe: 'Série sintética determinística (semente 42, 200 leituras).',
   },
 ];
 
-export const PROBLEMA_RESUMO = {
-  cenario:
-    'Aparelhos Android reduzem o desempenho (thermal throttling) quando esquentam. Em partidas longas ou uso intenso, o aquecimento é gradual e o usuário só percebe a queda de fluidez quando o sistema já limitou o aparelho.',
-  porQueNaoSoBateria:
-    'A bateria possui inércia térmica em relação ao processador. O sistema pode limitar a CPU antes de a bateria ultrapassar um limiar fixo, como registrado na evidência real do app com status térmico 2 (Moderado) e bateria a 35,3 °C.',
-  objetivoPoc:
-    'Construir uma prova de conceito sem root e sem modelo de IA embarcado: primeiro uma linha de base estatística explicável para temperatura, depois um classificador determinístico multi-sinal.',
-  fonte: 'README.md e docs/pesquisa/sintese-estado-da-arte.md',
+export const CASO_REAL_TEMPERATURA = {
+  temperaturaBateria: '35,3 °C',
+  limiarAquecimento: '38,0 °C',
+  limiarCritico: '45,0 °C',
+  statusTermico: 'Nível 2 (Moderado)',
+  estadoGerado: 'Throttling confirmado',
+  resumo:
+    'A bateria esquenta devagar em relação ao chip. Em uso real no aparelho, o Android já aplicava redução térmica com a bateria a 35,3 °C, bem abaixo de 38 °C e 45 °C.',
 };
 
 export const CAMADAS_ARQUITETURA: CamadaArquitetura[] = [
   {
+    id: 'android',
     titulo: 'Fontes do Android',
-    subtitulo: 'Sinais nativos sem root',
+    subtitulo: 'Leitura direta sem root',
     itens: [
-      'Intent ACTION_BATTERY_CHANGED (temperatura em décimos de °C e carregamento)',
-      'cpufreq no sysfs (frequência atual, teto e máximo por cluster)',
-      'Process.getElapsedCpuTime() (uso de CPU do processo)',
-      'PowerManager.getCurrentThermalStatus() (API 29 ou superior)',
+      'ACTION_BATTERY_CHANGED: temperatura e carregamento',
+      'sysfs cpufreq: frequência atual, teto e máximo',
+      'Process.getElapsedCpuTime(): uso do próprio processo',
+      'PowerManager: status térmico (API 29+)',
     ],
-    fonte: 'docs/arquitetura.md',
+    decisaoRelacionada:
+      'D-16 e D-17: /proc/stat foi bloqueado com EACCES, então o uso mede só o Hornet e a frequência fixa o cluster mais rápido.',
   },
   {
+    id: 'app',
     titulo: 'Módulo app (Android)',
-    subtitulo: 'Adaptadores, ciclo e interface Compose',
+    subtitulo: 'Adaptadores, ciclo e tela',
     itens: [
-      'Adaptadores de telemetria e TelemetriaAndroidSource',
-      'TelemetriaViewModel (ciclo de 5 s, histórico, carga e CSV)',
-      'FonteDemonstracao (roteiro simulado de 8 fases)',
-      'TelaMultiSinal, gráficos e MainActivity (perfil do detector)',
+      'TelemetriaAndroidSource une os 4 sinais',
+      'TelemetriaViewModel roda o ciclo de 5 s e exporta CSV',
+      'FonteDemonstracao simula 8 fases na tela',
+      'TelaMultiSinal e gráficos em Jetpack Compose',
     ],
-    fonte: 'docs/arquitetura.md',
+    decisaoRelacionada:
+      'D-20: a MainActivity configura piso de 0,5 °C e salto mínimo de 2,0 °C (provisórios) para filtrar ruído sem alterar o core.',
   },
   {
+    id: 'core',
     titulo: 'Módulo core (Kotlin puro)',
-    subtitulo: 'Regras puras testadas na JVM',
+    subtitulo: 'Regras puras na JVM',
     itens: [
-      'Portas pequenas: TemperatureSource, TelemetriaSource, AnomalyDetector, ThrottlingClassifier',
-      'BaselineDetector e JanelaMovel (estatística determinística)',
-      'ClassificadorThrottling (7 regras ordenadas) e ConfiguracaoThrottling',
-      'Modelos: Temperatura, AmostraTelemetria, Avaliacao, ResultadoThrottling',
+      'Portas pequenas de entrada e saída',
+      'BaselineDetector: janela de 10 leituras, z-score e 45 °C',
+      'ClassificadorThrottling: 7 regras na ordem certa',
+      'Roda testes unitários em segundos no CI sem emulador',
     ],
-    fonte: 'docs/arquitetura.md e docs/decisoes/ADR-001.md',
-  },
-];
-
-export const DECISOES_PRINCIPAIS = [
-  {
-    id: 'ADR-001',
-    titulo: 'Hexagonal leve com dois módulos (core e app)',
-    motivo:
-      'Isola as regras de negócio na JVM para testes rápidos em CI e separa frentes entre Backend, Frontend e QA.',
-  },
-  {
-    id: 'ADR-002',
-    titulo: 'Linha de base com z-score e limiar de 45 °C antes de IA',
-    motivo:
-      'Dispensa dados rotulados no início, explica cada classificação e estabelece referência para comparar futuros modelos.',
-  },
-  {
-    id: 'D-16',
-    titulo: 'Uso de CPU do próprio processo (Plano B)',
-    motivo:
-      '/proc/stat e /proc/loadavg retornaram EACCES sem root; o app mede apenas o próprio processo.',
-  },
-  {
-    id: 'D-20',
-    titulo: 'Perfil do detector no app vs padrão do core',
-    motivo:
-      'MainActivity usa piso de 0,5 °C e variação mínima de 2,0 °C (provisórios) para filtrar saltos do sensor sem quebrar os vetores do core.',
+    decisaoRelacionada:
+      'ADR-001 e ADR-002: separar o core do Android agiliza testes e abre espaço para trocar o motor por um modelo de IA no futuro.',
   },
 ];
 
 export const HIPOTESES_PESQUISA: HipotesePesquisa[] = [
   {
     codigo: 'H1',
-    hipotese: 'Temperatura da bateria sozinha não basta',
+    hipotese: 'Só temperatura da bateria não basta',
     veredito: 'Apoiada',
-    resumo: 'Inércia térmica da bateria frente ao SoC; status térmico 2 observado a 35,3 °C.',
-    fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+    resumo: 'A bateria tem atraso térmico em relação ao processador; o sistema reduziu clock já aos 35,3 °C.',
   },
   {
     codigo: 'H2',
-    hipotese: 'Status térmico do Android confirma throttling',
-    veredito: 'Parcialmente apoiada',
-    resumo: 'Nível 2 ou maior confirma mitigação, mas nível 0 não garante ausência de redução.',
-    fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+    hipotese: 'Status térmico do Android confirma redução',
+    veredito: 'Parcial',
+    resumo: 'Nível 2 ou maior confirma mitigação, mas nível 0 não descarta queda de frequência.',
   },
   {
     codigo: 'H3',
-    hipotese: 'Frequência ou teto baixos com uso alto e calor indicam throttling',
-    veredito: 'Parcialmente apoiada',
-    resumo: 'Teto pode cair por economia de energia; depende de leitura fixa do mesmo cluster.',
-    fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+    hipotese: 'Frequência ou teto baixos com calor indicam throttling',
+    veredito: 'Parcial',
+    resumo: 'O teto também cai por economia de energia; depende de ler sempre o mesmo grupo de núcleos.',
   },
   {
     codigo: 'H4',
-    hipotese: 'Z-score com janela de 10 é linha de base razoável',
-    veredito: 'Parcialmente apoiada',
-    resumo: 'Leve e explicável, porém sensível à resolução e aos saltos do sensor sem piso ajustado.',
-    fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+    hipotese: 'Z-score com janela de 10 é boa linha de base',
+    veredito: 'Parcial',
+    resumo: 'Leve e explicável, mas sensível a saltos do sensor sem piso e variação mínima ajustados.',
   },
   {
     codigo: 'H5',
-    hipotese: 'Uso de CPU do próprio app representa a carga do aparelho',
-    veredito: 'Refutada para o público-alvo',
-    resumo: 'Mede apenas o processo do Hornet; fica próximo de 0% quando um jogo gera a carga.',
-    fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+    hipotese: 'Uso de CPU do app representa a carga do celular',
+    veredito: 'Refutada',
+    resumo: 'Mede só o processo do Hornet e fica perto de 0% quando quem aquece o aparelho é um jogo.',
   },
   {
     codigo: 'H6',
-    hipotese: 'Limiares atuais têm base na literatura',
-    veredito: 'Parcialmente apoiada',
-    resumo: '45 °C tem respaldo para células Li-ion; 38 °C, 40 °C, 0,90, 0,70 e 70% são provisórios.',
-    fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+    hipotese: 'Limiares numéricos têm respaldo na literatura',
+    veredito: 'Parcial',
+    resumo: '45 °C vem de limites seguros para células Li-ion; 38 °C, 40 °C, 0,90, 0,70 e 70% são provisórios.',
   },
   {
     codigo: 'H7',
-    hipotese: 'Previsão de vida útil da bateria sem root',
-    veredito: 'Parcialmente apoiada',
-    resumo: 'Viável em trabalho futuro; exige tensão, corrente, histórico e capacidade de referência.',
-    fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+    hipotese: 'Dá para prever vida útil da bateria sem root',
+    veredito: 'Parcial',
+    resumo: 'Fica para o futuro: depende de tensão, corrente, histórico salvo e referência de capacidade.',
   },
 ];
 
 export const SINAIS_ANDROID: SinalAndroid[] = [
   {
+    id: 'bateria',
     nome: 'Temperatura da bateria',
     origem: 'ACTION_BATTERY_CHANGED (décimos de °C)',
-    comportamento: 'Sinal obrigatório da amostra; faixa válida de 0 a 60 °C.',
-    quandoFalta: 'Fora da faixa ou ausente gera INDETERMINADO ("Dados insuficientes").',
-    fonte: 'README.md e docs/contrato-core.md',
+    noAparelho: 'Único sinal obrigatório; faixa válida entre 0 e 60 °C.',
+    quandoFalta: 'Fora da faixa ou ausente gera Dados insuficientes.',
   },
   {
+    id: 'frequencia',
     nome: 'Frequência e teto da CPU',
     origem: 'cpufreq no sysfs (cluster de maior máximo)',
-    comportamento: 'Leitura em kHz sem arredondar; mede atual, máximo e teto no mesmo grupo.',
-    quandoFalta: 'Teto negado em aparelhos como POCO X8 Pro (P1) exibe "indisponível" e ignora regras 3 e 4.',
-    fonte: 'docs/arquitetura.md e docs/evidencias/telemetria-aparelho.md',
+    noAparelho: 'Lê atual, teto e máximo em kHz no mesmo grupo de núcleos.',
+    quandoFalta: 'Quando o sistema bloqueia scaling_max_freq (como no POCO X8 Pro), as regras de teto são ignoradas.',
   },
   {
+    id: 'cpu',
     nome: 'Uso da CPU deste app',
     origem: 'Process.getElapsedCpuTime() (Plano B)',
-    comportamento: 'Mede apenas o processo do Hornet, pois /proc/stat falhou com EACCES.',
-    quandoFalta: 'Primeira amostra é "indisponível"; sem uso, a regra 5 não aciona.',
-    fonte: 'docs/validacao/uso-cpu.md',
+    noAparelho: 'Como /proc/stat retorna EACCES, mede apenas o processo do Hornet.',
+    quandoFalta: 'A primeira leitura sai como indisponível; sem uso, a regra 5 não dispara.',
   },
   {
+    id: 'termico',
     nome: 'Status térmico do Android',
-    origem: 'PowerManager.getCurrentThermalStatus() (API 29+)',
-    comportamento: 'Escala de 0 (Nenhum) a 6 (Desligamento); nível 2 (Moderado) confirma throttling.',
-    quandoFalta: 'Em Android 9 ou inferior aparece "indisponível" e a regra 2 é ignorada.',
-    fonte: 'docs/arquitetura.md e docs/classificador-throttling.md',
+    origem: 'PowerManager.getCurrentThermalStatus()',
+    noAparelho: 'Vai de 0 (Nenhum) a 6 (Desligamento); nível 2 (Moderado) já confirma throttling.',
+    quandoFalta: 'Abaixo do Android 10 (API 29) aparece indisponível e a regra 2 é pulada.',
   },
 ];
 
+export const SERIE_SINTETICA_PONTOS = [
+  30.1, 29.8, 30.2, 30.0, 29.9, 30.3, 30.1, 29.7, 30.0, 30.2,
+  36.1, 30.0, 29.9, 30.4, 30.1, 29.8, 30.2, 30.1, 29.9, 30.3,
+  36.2, 30.1, 29.8, 30.0, 30.2, 30.3, 29.9, 30.1, 30.0, 29.8,
+  36.0, 30.2, 30.1, 29.7, 30.0, 30.3, 30.1, 36.1, 30.0, 29.9,
+  30.2, 30.1, 29.8, 30.0, 36.2, 30.1, 29.9, 30.2, 30.0, 30.1,
+];
+
+export const PICOS_INDICES_REPRESENTATIVOS = [10, 20, 30, 37, 44];
+
 export const METRICA_SINTETICA = {
-  descricao:
-    'Série determinística gerada em teste automatizado (semente 42, 200 leituras em torno de 30,0 °C, ruído gaussiano de 0,3 °C arredondado a 0,1 °C, e 5 picos de +6 °C nos índices 40, 80, 120, 150 e 180).',
+  titulo: 'Série sintética (semente 42, 200 leituras)',
   recallMedido: '100% (5 de 5 picos)',
-  recallMeta: 'Pelo menos 90%',
+  recallMeta: 'Meta: >= 90%',
   fpMedido: '2,70% (5 de 185 leituras)',
-  fpMeta: 'No máximo 5%',
-  observacao:
-    'Comprova o comportamento determinístico do detector de temperatura em dados sintéticos; não mede eficácia em campo.',
-  fonte: 'docs/evidencias/metrica-sintetica.md',
+  fpMeta: 'Meta: <= 5%',
+  nota: 'Teste automatizado com 5 saltos de +6 °C sobre base de 30,0 °C. Prova o código do detector, não o comportamento em campo.',
 };
 
 export const PARAMETROS_DETECTOR = {
-  core: {
-    janela: 'N = 10 leituras',
-    fatorK: 'k = 3 (somente subidas)',
-    pisoDesvio: '0,1 °C',
-    variacaoMinima: '0,0 °C',
-    limiarAbsoluto: '45,0 °C',
-    faixaValida: '0 a 60 °C',
-  },
-  app: {
-    pisoDesvio: '0,5 °C (provisório, issue #78)',
-    variacaoMinima: '2,0 °C (provisório, R1 e issue #74)',
-  },
-  fonte: 'docs/decisoes/ADR-002.md e docs/escopo.md',
+  janela: 'N = 10 leituras',
+  zScore: 'k = 3 (só subidas)',
+  limiar: '45,0 °C',
+  faixa: '0 a 60 °C',
+  perfilApp: 'No app: piso 0,5 °C e salto mínimo 2,0 °C (provisórios)',
+  padraoCore: 'No core: piso 0,1 °C e variação 0,0 °C',
 };
-
-export const ESTADOS_APP: EstadoApp[] = [
-  {
-    id: 'NORMAL',
-    nomeTela: 'Normal',
-    regraResumo: 'Nenhuma regra de aquecimento ou throttling foi acionada.',
-  },
-  {
-    id: 'AQUECENDO',
-    nomeTela: 'Aquecendo',
-    regraResumo: 'Temperatura teve PICO, atingiu 45 °C (LIMIAR_EXCEDIDO) ou chegou a 38 °C.',
-  },
-  {
-    id: 'THROTTLING_PROVAVEL',
-    nomeTela: 'Throttling provável',
-    regraResumo: 'Teto abaixo de 90% a 38 °C, ou frequência abaixo de 70% com uso >= 70% a 38 °C.',
-  },
-  {
-    id: 'THROTTLING_CONFIRMADO',
-    nomeTela: 'Throttling confirmado',
-    regraResumo: 'Status térmico >= 2 (Moderado), ou teto abaixo de 90% com bateria a 40 °C.',
-  },
-  {
-    id: 'INDETERMINADO',
-    nomeTela: 'Dados insuficientes',
-    regraResumo: 'Temperatura da bateria ausente ou fora da faixa válida (0 a 60 °C).',
-  },
-];
 
 export const REGRAS_CLASSIFICADOR: RegraClassificador[] = [
   {
     ordem: 1,
-    condicao: 'Avaliação da temperatura é INVALIDA',
+    condicao: 'Temperatura inválida ou fora de 0 a 60 °C',
     estado: 'INDETERMINADO',
     rotuloTela: 'Dados insuficientes',
-    descricao: 'Exige temperatura válida mesmo que exista status térmico elevado.',
+    explicacao: 'Sem temperatura válida nenhuma outra regra vale.',
   },
   {
     ordem: 2,
-    condicao: 'Status térmico do Android >= 2 (MODERATE)',
+    condicao: 'Status térmico do Android >= 2 (Moderado)',
     estado: 'THROTTLING_CONFIRMADO',
     rotuloTela: 'Throttling confirmado',
-    descricao: 'Confirmação direta do sistema operacional.',
+    explicacao: 'O próprio sistema confirma mitigação térmica.',
   },
   {
     ordem: 3,
-    condicao: 'Teto < 90% do máximo e temperatura >= 40,0 °C',
+    condicao: 'Teto < 90% do máximo e bateria >= 40,0 °C',
     estado: 'THROTTLING_CONFIRMADO',
     rotuloTela: 'Throttling confirmado',
-    descricao: 'Teto reduzido combinado com bateria quente.',
+    explicacao: 'Teto travado junto com bateria quente.',
   },
   {
     ordem: 4,
-    condicao: 'Teto < 90% do máximo e temperatura >= 38,0 °C',
+    condicao: 'Teto < 90% do máximo e bateria >= 38,0 °C',
     estado: 'THROTTLING_PROVAVEL',
     rotuloTela: 'Throttling provável',
-    descricao: 'Teto reduzido coincidindo com faixa inicial de aquecimento.',
+    explicacao: 'Teto reduzido já no início do aquecimento.',
   },
   {
     ordem: 5,
-    condicao: 'Uso da CPU >= 70%, razão de frequência < 70% e temperatura >= 38,0 °C',
+    condicao: 'Uso CPU >= 70%, frequência < 70% e bateria >= 38,0 °C',
     estado: 'THROTTLING_PROVAVEL',
     rotuloTela: 'Throttling provável',
-    descricao: 'Aciona sob carga do próprio app Hornet com frequência baixa e calor.',
+    explicacao: 'App pesado com clock limitado pela temperatura.',
   },
   {
     ordem: 6,
-    condicao: 'Avaliação PICO ou LIMIAR_EXCEDIDO, ou temperatura >= 38,0 °C',
+    condicao: 'Pico estatístico, >= 45 °C ou bateria >= 38,0 °C',
     estado: 'AQUECENDO',
     rotuloTela: 'Aquecendo',
-    descricao: 'Subida anormal na janela estatística ou entrada na faixa de aquecimento.',
+    explicacao: 'Sobe rápido ou entra na faixa de atenção.',
   },
   {
     ordem: 7,
-    condicao: 'Demais casos com temperatura válida',
+    condicao: 'Demais leituras válidas',
     estado: 'NORMAL',
     rotuloTela: 'Normal',
-    descricao: 'Evidências disponíveis não indicam aquecimento ou redução térmica.',
+    explicacao: 'Sem sinal de aquecimento ou redução.',
+  },
+];
+
+export const CENARIOS_SIMULADOR: CenarioSimulador[] = [
+  {
+    id: 'repouso',
+    vetor: 'T-15',
+    nome: 'Repouso',
+    temperatura: '35,0 °C',
+    avaliacao: 'NORMAL',
+    frequencia: '1000 de 2000 MHz (50%)',
+    teto: '2000 MHz (100%)',
+    usoCpu: '10%',
+    statusTermico: 'Nenhum (0)',
+    regraVencedora: 7,
+    estado: 'NORMAL',
+    rotuloTela: 'Normal',
+    motivo: 'Nenhum sinal indica aquecimento ou limitação de frequência.',
+  },
+  {
+    id: 'pico',
+    vetor: 'T-13',
+    nome: 'Pico repentino',
+    temperatura: '36,0 °C',
+    avaliacao: 'PICO',
+    frequencia: 'indisponível',
+    teto: 'indisponível',
+    usoCpu: 'indisponível',
+    statusTermico: 'indisponível',
+    regraVencedora: 6,
+    estado: 'AQUECENDO',
+    rotuloTela: 'Aquecendo',
+    motivo: 'Pico de temperatura da bateria a 36,0 °C.',
+  },
+  {
+    id: 'teto',
+    vetor: 'T-06',
+    nome: 'Teto reduzido',
+    temperatura: '38,0 °C',
+    avaliacao: 'NORMAL',
+    frequencia: 'indisponível',
+    teto: '1780 de 2000 MHz (89%)',
+    usoCpu: 'indisponível',
+    statusTermico: 'Nenhum (0)',
+    regraVencedora: 4,
+    estado: 'THROTTLING_PROVAVEL',
+    rotuloTela: 'Throttling provável',
+    motivo: 'Teto reduzido a 89% do máximo e bateria a 38,0 °C.',
+  },
+  {
+    id: 'confirmado',
+    vetor: 'T-20',
+    nome: 'Status térmico 2',
+    temperatura: '41,0 °C',
+    avaliacao: 'NORMAL',
+    frequencia: '1000 de 2000 MHz (50%)',
+    teto: '1600 de 2000 MHz (80%)',
+    usoCpu: '90%',
+    statusTermico: 'Moderado (2)',
+    regraVencedora: 2,
+    estado: 'THROTTLING_CONFIRMADO',
+    rotuloTela: 'Throttling confirmado',
+    motivo: 'O Android reportou nível térmico 2 (Moderado).',
+  },
+  {
+    id: 'invalida',
+    vetor: 'T-01',
+    nome: 'Leitura inválida',
+    temperatura: '61,0 °C',
+    avaliacao: 'INVALIDA',
+    frequencia: '1000 de 2000 MHz (50%)',
+    teto: '1600 de 2000 MHz (80%)',
+    usoCpu: '90%',
+    statusTermico: 'Desligamento (6)',
+    regraVencedora: 1,
+    estado: 'INDETERMINADO',
+    rotuloTela: 'Dados insuficientes',
+    motivo: 'Temperatura fora da faixa plausível (0 a 60 °C).',
   },
 ];
 
 export const CAPTURAS_APP: CapturaApp[] = [
   {
     arquivo: '/images/apk-final-repouso-carregando.png',
-    titulo: 'Repouso carregando (APK final)',
-    legenda: 'Estado Normal com os quatro sinais e aviso informativo do card Bateria.',
-    fonte: 'docs/evidencias/app/apk-final-repouso-carregando.png',
+    titulo: 'Repouso carregando',
+    estadoTag: 'Normal',
+    legenda: 'Os quatro sinais na tela e o card Bateria avisando que carregar também aquece.',
   },
   {
     arquivo: '/images/apk-final-demo-aquecendo.png',
-    titulo: 'Aquecendo (modo demonstração)',
-    legenda: 'Faixa Simulação no topo destacando estado Aquecendo com motivo em texto.',
-    fonte: 'docs/evidencias/app/apk-final-demo-aquecendo.png',
+    titulo: 'Aquecendo (simulação)',
+    estadoTag: 'Aquecendo',
+    legenda: 'Faixa azul no topo separa os dados simulados da leitura real do celular.',
   },
   {
     arquivo: '/images/apk-final-demo-provavel.png',
-    titulo: 'Throttling provável (modo demonstração)',
-    legenda: 'Roteiro simulado demonstrando regra de teto reduzido com aquecimento.',
-    fonte: 'docs/evidencias/app/apk-final-demo-provavel.png',
+    titulo: 'Throttling provável (simulação)',
+    estadoTag: 'Throttling provável',
+    legenda: 'Teto reduzido somado ao aquecimento aciona a regra 4 do classificador.',
   },
   {
     arquivo: '/images/apk-final-demo-confirmado.png',
-    titulo: 'Throttling confirmado (modo demonstração)',
-    legenda: 'Estado crítico em destaque vermelho com nível térmico 2.',
-    fonte: 'docs/evidencias/app/apk-final-demo-confirmado.png',
+    titulo: 'Throttling confirmado (simulação)',
+    estadoTag: 'Throttling confirmado',
+    legenda: 'Destaque vermelho imediato quando o Android entra no nível térmico 2.',
   },
   {
     arquivo: '/images/apk-final-demo-graficos.png',
-    titulo: 'Gráficos e ações da tela',
-    legenda: 'Histórico de temperatura, razão de frequência e controles de carga e CSV.',
-    fonte: 'docs/evidencias/app/apk-final-demo-graficos.png',
+    titulo: 'Gráficos e controles',
+    estadoTag: 'Gráficos e CSV',
+    legenda: 'Séries de temperatura e frequência (% do máximo) junto aos botões de carga e CSV.',
   },
   {
     arquivo: '/images/multisinal-carga-confirmado-real.png',
-    titulo: 'Carga real com status térmico 2',
-    legenda: 'Aparelho real reportando status térmico 2 com bateria a 35,3 °C.',
-    fonte: 'docs/evidencias/app/multisinal-carga-confirmado-real.png',
+    titulo: 'Aparelho real em carga',
+    estadoTag: 'Caso real',
+    legenda: 'Status térmico 2 confirmado com bateria a 35,3 °C e uso da CPU em 98%.',
   },
 ];
 
 export const POSICIONAMENTO_SOLUCOES: ComparativoSolucao[] = [
   {
-    categoria: 'APIs do sistema (ADPF, PowerManager)',
-    exemplos: 'Thermal API, Thermal HAL',
-    acesso: 'Sem root (API de código)',
+    categoria: 'APIs do sistema',
+    exemplos: 'ADPF, PowerManager',
+    acesso: 'Sem root (código)',
     tempoReal: 'Sim',
-    publico: 'Desenvolvedores e fabricantes',
+    publico: 'Desenvolvedores',
   },
   {
     categoria: 'Ferramentas de perfil',
-    exemplos: 'Perfetto, Battery Historian, PerfDog',
-    acesso: 'USB, adb ou ambiente dev',
-    tempoReal: 'Em geral análise posterior',
-    publico: 'Desenvolvedores e testadores',
+    exemplos: 'Perfetto, Battery Historian',
+    acesso: 'USB e adb',
+    tempoReal: 'Análise posterior',
+    publico: 'Desenvolvedores e QA',
   },
   {
-    categoria: 'Benchmarks e estresse',
-    exemplos: '3DMark Wild Life, CPU Throttling Test',
-    acesso: 'Execução de teste próprio',
-    tempoReal: 'Apenas durante o teste',
+    categoria: 'Benchmarks de estresse',
+    exemplos: '3DMark Wild Life',
+    acesso: 'Teste próprio',
+    tempoReal: 'Durante o teste',
     publico: 'Usuários e imprensa',
   },
   {
-    categoria: 'Hornet v2',
-    exemplos: 'Monitor multi-sinal em Compose',
-    acesso: 'Sem root e sem cabo USB',
-    tempoReal: 'Sim, a cada 5 s com motivo',
+    categoria: 'Hornet',
+    exemplos: 'Monitor multi-sinal',
+    acesso: 'Sem root nem USB',
+    tempoReal: 'A cada 5 s com motivo',
     publico: 'Usuário final',
   },
 ];
@@ -441,47 +466,41 @@ export const VALIDACAO_E_FUTURO = {
     app: 116,
     falhas: 0,
     dataMedicao: '04/12/2026',
-    comando: './gradlew assembleDebug testDebugUnitTest :core:test',
-    fonte: 'docs/evidencias/ci-e-testes.md',
   },
-  testesManuais: {
-    aparelhos: 'Moto G60 (Android 12), POCO X8 Pro (Android 16), Samsung SM-S938B e emulador API 37',
+  testesManuais:
+    'CT-42 a CT-46 têm capturas no POCO X8 Pro (além de testes no Moto G60, Samsung SM-S938B e emulador API 37). CT-47 e CT-48 constam como verificados manualmente em 03/12/2026, sem captura arquivada.',
+  sessaoRealV1: {
+    duracao: '27 min',
+    amostras: 324,
+    confirmadasMultiSinal: 322,
+    detectadasSoTemperatura: 0,
+    percentualStatusAlto: '99,4%',
+    faixaBateria: '41,0 a 44,9 °C',
     resumo:
-      'CT-42 a CT-46 executados com capturas no POCO X8 Pro. CT-47 e CT-48 registrados como verificados manualmente em 03/12/2026 em docs/testes.md, sem captura ou log arquivado.',
-    fonte: 'README.md e docs/evidencias/ci-e-testes.md',
-  },
-  validacaoV1: {
-    status: 'Método definido; coleta controlada e artigo (#81) em andamento',
-    sessaoReal:
-      'Uma sessão real de 27 minutos (324 amostras a cada 5 s, aparelho a confirmar, carregando) exportada pelo app: status térmico 2 ou 3 em 99,4% das amostras (322 de 324), todas confirmadas pelo Hornet; o detector de temperatura isolado não acusou picos porque a bateria ficou entre 41,0 e 44,9 °C.',
-    ressalvas:
-      'A comparação contra o status térmico é circular pela própria regra 2, a sessão não tem rótulo de cenário nem repouso para taxa independente de falsos positivos, e o tempo até o primeiro alerta não foi medido.',
-    fonte: 'docs/validacao/avaliacao-poc.md',
+      'Sessão exportada pelo app (aparelho a confirmar, carregando). O Android marcou status 2 ou 3 em 322 amostras, todas confirmadas pelo Hornet. A temperatura sozinha não disparou pico porque ficou abaixo de 45 °C.',
+    ressalva:
+      'A leitura contra o status térmico é circular pela regra 2 e não houve trecho de repouso. Coleta controlada em mais cenários e artigo (#81) seguem em andamento.',
   },
   proximosPassos: [
     {
-      titulo: 'Coleta controlada e calibração de limiares',
+      titulo: 'Coleta controlada em campo',
       descricao:
-        'Executar o protocolo da V1 em cenários rotulados (repouso, carga, jogo, recuperação) e em mais aparelhos sem carregador para calibrar os parâmetros provisórios.',
-      fonte: 'docs/validacao/avaliacao-poc.md',
+        'Separar cenários de repouso, carga, jogo e recuperação sem carregador para calibrar os limiares provisórios.',
     },
     {
       titulo: 'Entrada da Inteligência Artificial',
       descricao:
-        'Com dados rotulados em vários aparelhos, treinar modelo leve embarcado e comparar a taxa de falsos positivos diretamente contra a linha de base estatística.',
-      fonte: 'README.md, docs/decisoes/ADR-002.md e docs/escopo.md (D-24)',
+        'Com dados rotulados de vários aparelhos, comparar um modelo leve com a linha de base pela taxa de falsos positivos.',
     },
     {
-      titulo: 'Previsão de vida útil da bateria (SoH e RUL)',
+      titulo: 'Vida útil da bateria (SoH e RUL)',
       descricao:
-        'Hipótese H7 parcialmente apoiada como trabalho futuro (R5): requer leitura de tensão, corrente, contador de carga, histórico persistente e referência de capacidade.',
-      fonte: 'docs/pesquisa/sintese-estado-da-arte.md e docs/pesquisa/R5-vida-util-bateria.md',
+        'Exige leitura de tensão, corrente, contador de carga, histórico salvo e referência de capacidade.',
     },
     {
-      titulo: 'Evolução dos sinais e da janela móvel',
+      titulo: 'Sinais e janela móvel',
       descricao:
-        'Estudar folga térmica (getThermalHeadroom), taxa de aquecimento em °C/min e mecanismo contra travamento da janela em degraus permanentes.',
-      fonte: 'docs/pesquisa/sintese-estado-da-arte.md',
+        'Investigar folga térmica (getThermalHeadroom), taxa em °C/min e destravamento da janela em degraus permanentes.',
     },
   ],
 };
@@ -491,8 +510,7 @@ export const EQUIPE: IntegranteEquipe[] = [
     nome: 'Célio Benjamim',
     github: 'celiobenj',
     funcao: 'Líder e Backend',
-    resumo:
-      'Escopo, arquitetura e contrato do core v1 e v2, CI, revisões, sessão M3 e síntese R6.',
+    resumo: 'Escopo, arquitetura hexagonal, contrato do core, CI, sessão M3 e síntese R6.',
     prs: [
       { numero: 18, url: 'https://github.com/celiobenj/hornet-seldon/pull/18' },
       { numero: 19, url: 'https://github.com/celiobenj/hornet-seldon/pull/19' },
@@ -507,8 +525,7 @@ export const EQUIPE: IntegranteEquipe[] = [
     nome: 'Bruno Bras',
     github: 'Bruno-Bras',
     funcao: 'Backend',
-    resumo:
-      'Detector de linha de base (ADR-002), classificador de throttling, revisão de limiares e pesquisa R1.',
+    resumo: 'Detector de linha de base (ADR-002), classificador de throttling, limiares e R1.',
     prs: [
       { numero: 23, url: 'https://github.com/celiobenj/hornet-seldon/pull/23' },
       { numero: 24, url: 'https://github.com/celiobenj/hornet-seldon/pull/24' },
@@ -522,8 +539,7 @@ export const EQUIPE: IntegranteEquipe[] = [
     nome: 'David Israel',
     github: 'DavidIsrael1026',
     funcao: 'QA e Full Stack',
-    resumo:
-      'Série sintética, adaptadores de telemetria Android, validação D1, pesquisa R2 e artigo da POC (#81, em andamento).',
+    resumo: 'Série sintética, adaptadores Android, validação D1, pesquisa R2 e artigo (#81).',
     prs: [
       { numero: 20, url: 'https://github.com/celiobenj/hornet-seldon/pull/20' },
       { numero: 25, url: 'https://github.com/celiobenj/hornet-seldon/pull/25' },
@@ -537,8 +553,7 @@ export const EQUIPE: IntegranteEquipe[] = [
     nome: 'Eduardo Negreiros',
     github: 'ewmneng25',
     funcao: 'Frontend',
-    resumo:
-      'Telas em Jetpack Compose, gráficos, modo demonstração, visual claro e escuro da POC e pesquisa R3.',
+    resumo: 'Interface Compose, gráficos, modo demonstração, tema claro/escuro e R3.',
     prs: [
       { numero: 22, url: 'https://github.com/celiobenj/hornet-seldon/pull/22' },
       { numero: 26, url: 'https://github.com/celiobenj/hornet-seldon/pull/26' },
@@ -553,8 +568,7 @@ export const EQUIPE: IntegranteEquipe[] = [
     nome: 'Marcelo Almeida',
     github: 'Marcelo-Heitor-de-Almeida-Lira',
     funcao: 'QA',
-    resumo:
-      'Plano de testes, evidências de CI, validação de uso da CPU (M1), cenários do classificador, V1 (#79) e pesquisas R4 e R5.',
+    resumo: 'Plano de testes, CI, validação M1, validação V1 (#79) e pesquisas R4 e R5.',
     prs: [
       { numero: 21, url: 'https://github.com/celiobenj/hornet-seldon/pull/21' },
       { numero: 27, url: 'https://github.com/celiobenj/hornet-seldon/pull/27' },

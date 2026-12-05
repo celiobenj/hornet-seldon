@@ -29,7 +29,12 @@ export const SECTIONS: SectionMeta[] = [
   {
     id: 'validacao',
     navLabel: 'Validação',
-    title: 'Testes, validação no aparelho e próximos passos',
+    title: 'Testes e validação no aparelho',
+  },
+  {
+    id: 'conclusao',
+    navLabel: 'Conclusão',
+    title: 'Conclusão e próximos passos',
   },
   {
     id: 'equipe',

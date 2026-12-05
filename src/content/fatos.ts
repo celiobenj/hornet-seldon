@@ -66,9 +66,15 @@ export interface ComparativoSolucao {
   publico: string;
 }
 
+export interface ConclusaoPonto {
+  titulo: string;
+  descricao: string;
+}
+
 export interface IntegranteEquipe {
   nome: string;
   github: string;
+  githubUrl: string;
   funcao: string;
   resumo: string;
   prs: { numero: number; url: string }[];
@@ -505,10 +511,29 @@ export const VALIDACAO_E_FUTURO = {
   ],
 };
 
+export const CONCLUSAO_PONTOS: ConclusaoPonto[] = [
+  {
+    titulo: 'Diagnóstico sem root no aparelho',
+    descricao:
+      'A prova de conceito entrega leitura contínua de quatro sinais a cada 5 s e explica os cinco estados em português direto na tela.',
+  },
+  {
+    titulo: 'Base determinística antes da IA',
+    descricao:
+      'A arquitetura hexagonal isola o motor na JVM e fixa uma linha de base estatística mensurável para comparar modelos futuros sem viés.',
+  },
+  {
+    titulo: 'Transparência sobre os limites',
+    descricao:
+      'O resultado sintético valida o detector (100% recall, 2,70% falsos positivos), enquanto a coleta controlada em múltiplos aparelhos e o artigo (#81) seguem em andamento.',
+  },
+];
+
 export const EQUIPE: IntegranteEquipe[] = [
   {
     nome: 'Célio Benjamim',
     github: 'celiobenj',
+    githubUrl: 'https://github.com/celiobenj',
     funcao: 'Líder e Backend',
     resumo: 'Escopo, arquitetura hexagonal, contrato do core, CI, sessão M3 e síntese R6.',
     prs: [
@@ -524,6 +549,7 @@ export const EQUIPE: IntegranteEquipe[] = [
   {
     nome: 'Bruno Bras',
     github: 'Bruno-Bras',
+    githubUrl: 'https://github.com/Bruno-Bras',
     funcao: 'Backend',
     resumo: 'Detector de linha de base (ADR-002), classificador de throttling, limiares e R1.',
     prs: [
@@ -538,6 +564,7 @@ export const EQUIPE: IntegranteEquipe[] = [
   {
     nome: 'David Israel',
     github: 'DavidIsrael1026',
+    githubUrl: 'https://github.com/DavidIsrael1026',
     funcao: 'QA e Full Stack',
     resumo: 'Série sintética, adaptadores Android, validação D1, pesquisa R2 e artigo (#81).',
     prs: [
@@ -552,6 +579,7 @@ export const EQUIPE: IntegranteEquipe[] = [
   {
     nome: 'Eduardo Negreiros',
     github: 'ewmneng25',
+    githubUrl: 'https://github.com/ewmneng25',
     funcao: 'Frontend',
     resumo: 'Interface Compose, gráficos, modo demonstração, tema claro/escuro e R3.',
     prs: [
@@ -567,6 +595,7 @@ export const EQUIPE: IntegranteEquipe[] = [
   {
     nome: 'Marcelo Almeida',
     github: 'Marcelo-Heitor-de-Almeida-Lira',
+    githubUrl: 'https://github.com/Marcelo-Heitor-de-Almeida-Lira',
     funcao: 'QA',
     resumo: 'Plano de testes, CI, validação M1, validação V1 (#79) e pesquisas R4 e R5.',
     prs: [

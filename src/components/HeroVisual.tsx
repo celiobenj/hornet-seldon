@@ -1,47 +1,30 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { TELAS_HERO_3D } from '@/content/fatos';
+import { assetPath } from '@/lib/paths';
+import { useKeyboardGroup } from '@/lib/keyboardGroups';
 
-function ThermalSvgFallback() {
-  const rows = [0, 1, 2, 3, 4, 5, 6];
-  return (
-    <svg
-      viewBox="0 0 420 280"
-      className="hero-3d-fallback"
-      role="img"
-      aria-label="Representação geométrica de superfície térmica"
-    >
-      {rows.map((row) => {
-        const baseY = 64 + row * 28;
-        const isPeak = row === 2 || row === 3;
-        const peakLift = row === 3 ? 34 : row === 2 ? 24 : 10;
-        const d = `M 24 ${baseY} Q 130 ${baseY - 8} 210 ${baseY - peakLift} T 396 ${baseY}`;
-        return (
-          <path
-            key={row}
-            d={d}
-            fill="none"
-            stroke={isPeak ? '#B91C1C' : '#1D4ED8'}
-            strokeWidth={isPeak ? '2.2' : '1.5'}
-          />
-        );
-      })}
-      <circle cx="210" cy="114" r="5" fill="#B91C1C" />
-    </svg>
-  );
-}
-
-const LazyHeroThermalScene = dynamic(
-  () => import('./HeroThermalScene').then((mod) => mod.HeroThermalScene),
+const LazyHeroPhoneScene = dynamic(
+  () => import('./HeroPhoneScene').then((mod) => mod.HeroPhoneScene),
   {
     ssr: false,
-    loading: () => <ThermalSvgFallback />,
   },
 );
 
 export function HeroVisual() {
+  const [activeIndex, setActiveIndex] = useState<number>(3);
   const [canRender3D, setCanRender3D] = useState<boolean>(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useKeyboardGroup(
+    'hero-phone',
+    containerRef,
+    TELAS_HERO_3D.length,
+    activeIndex,
+    setActiveIndex,
+  );
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,14 +42,48 @@ export function HeroVisual() {
     }
   }, []);
 
+  const current = TELAS_HERO_3D[activeIndex] ?? TELAS_HERO_3D[0];
+
   return (
-    <div className="hero-3d-frame">
-      <div className="hero-3d-canvas">
-        {canRender3D ? <LazyHeroThermalScene /> : <ThermalSvgFallback />}
+    <div className="hero-3d-frame" ref={containerRef}>
+      <div className="hero-phone-tabs" role="tablist" aria-label="Estados do aplicativo no celular">
+        {TELAS_HERO_3D.map((tela, idx) => {
+          const active = idx === activeIndex;
+          return (
+            <button
+              key={tela.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={`hero-phone-tab ${active ? 'is-selected' : ''}`}
+              onClick={() => setActiveIndex(idx)}
+            >
+              {tela.rotulo}
+            </button>
+          );
+        })}
       </div>
-      <div className="hero-3d-footer">
-        <span className="hero-3d-title">Superfície térmica</span>
-        <span className="mono hero-3d-meta">Mova o cursor sobre a malha</span>
+
+      <div className="hero-3d-canvas">
+        {canRender3D ? (
+          <LazyHeroPhoneScene screenUrl={assetPath(current.arquivo)} />
+        ) : (
+          <div className="hero-phone-2d-wrap">
+            <img
+              src={assetPath(current.arquivo)}
+              alt={`Tela real do aplicativo no estado ${current.estadoTag}`}
+              className="hero-phone-2d-img"
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="hero-3d-footer-col">
+        <div className="hero-3d-footer">
+          <span className="hero-3d-title">{current.estadoTag}</span>
+          <span className="mono hero-3d-meta">Tela real do app</span>
+        </div>
+        <p className="card-text">{current.resumo}</p>
       </div>
     </div>
   );

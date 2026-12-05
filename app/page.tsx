@@ -1,15 +1,16 @@
 import { Navbar } from '@/components/Navbar';
 import { KeyboardNav } from '@/components/KeyboardNav';
 import { SectionFrame } from '@/components/SectionFrame';
+import { HeroVisual } from '@/components/HeroVisual';
+import { IntroductionSection } from '@/components/IntroductionSection';
 import { ArchitectureDiagram } from '@/components/ArchitectureDiagram';
 import { SignalAndRulesLab } from '@/components/SignalAndRulesLab';
 import { AppShowcase } from '@/components/AppShowcase';
 import { ValidationVisuals } from '@/components/ValidationVisuals';
 import { ConclusionSection } from '@/components/ConclusionSection';
-import { HeroVisual } from '@/components/HeroVisual';
-import { AnimatedNumber, MotionProvider, Reveal } from '@/components/MotionPrimitives';
+import { MotionProvider, Reveal } from '@/components/MotionPrimitives';
 import { ExternalLinkIcon } from '@/components/Icons';
-import { EQUIPE, FONTE_REPOSITORIO, METRICAS_HERO } from '@/content/fatos';
+import { DESTAQUES_CAPA, EQUIPE, FONTE_REPOSITORIO } from '@/content/fatos';
 import { SECTIONS } from '@/content/sections';
 
 export default function HomePage() {
@@ -23,12 +24,12 @@ export default function HomePage() {
           <div className="hero-grid">
             <div>
               <h1 className="hero-title">
-                Detecção de thermal throttling no Android com a equipe{' '}
+                Entenda quando o celular reduz desempenho ao esquentar com o{' '}
                 <span className="hero-title-accent">Hornet</span>
               </h1>
               <p className="hero-lead">
-                Aplicativo sem root que lê quatro sinais do aparelho a cada 5 segundos e explica
-                na tela, em português, quando o celular está aquecendo ou limitando o desempenho.
+                Aplicativo Android sem root que acompanha quatro sinais do sistema em tempo real e
+                explica em português quando o aparelho está aquecendo ou sofrendo thermal throttling.
               </p>
               <div className="hero-actions">
                 <a
@@ -40,42 +41,17 @@ export default function HomePage() {
                   <span>Ver repositório no GitHub</span>
                   <ExternalLinkIcon size={15} />
                 </a>
-                <a href="#como-funciona" className="btn-secondary">
-                  Explorar regras e sinais
+                <a href="#introducao" className="btn-secondary">
+                  Entender o problema
                 </a>
               </div>
-              <div className="grid-2">
-                <div className="card-flat">
-                  <div className="metric-value">
-                    <AnimatedNumber value={4} /> sinais
+              <div className="grid-3">
+                {DESTAQUES_CAPA.map((item) => (
+                  <div key={item.titulo} className="card-flat">
+                    <div className="metric-label">{item.titulo}</div>
+                    <p className="card-text">{item.descricao}</p>
                   </div>
-                  <div className="metric-label">{METRICAS_HERO[0].rotulo}</div>
-                  <p className="card-text">{METRICAS_HERO[0].detalhe}</p>
-                </div>
-
-                <div className="card-flat">
-                  <div className="metric-value">
-                    <AnimatedNumber value={5} /> estados
-                  </div>
-                  <div className="metric-label">{METRICAS_HERO[1].rotulo}</div>
-                  <p className="card-text">{METRICAS_HERO[1].detalhe}</p>
-                </div>
-
-                <div className="card-flat">
-                  <div className="metric-value">
-                    <AnimatedNumber value={227} /> testes
-                  </div>
-                  <div className="metric-label">{METRICAS_HERO[2].rotulo}</div>
-                  <p className="card-text">{METRICAS_HERO[2].detalhe}</p>
-                </div>
-
-                <div className="card-flat">
-                  <div className="metric-value">
-                    <AnimatedNumber value={100} suffix="%" /> recall
-                  </div>
-                  <div className="metric-label">{METRICAS_HERO[3].rotulo}</div>
-                  <p className="card-text">{METRICAS_HERO[3].detalhe}</p>
-                </div>
+                ))}
               </div>
             </div>
 
@@ -84,10 +60,21 @@ export default function HomePage() {
         </SectionFrame>
 
         <SectionFrame
-          id="arquitetura"
+          id="introducao"
           title={SECTIONS[1].title}
-          lead="Quando a bateria ainda marca 35,3 °C, o chip pode já estar reduzindo a velocidade."
+          lead="O problema prático no uso diário, a demora da bateria em refletir o calor do chip e o recorte desta prova de conceito."
           tone="page"
+        >
+          <Reveal>
+            <IntroductionSection />
+          </Reveal>
+        </SectionFrame>
+
+        <SectionFrame
+          id="arquitetura"
+          title={SECTIONS[2].title}
+          lead="Separação em módulos, ajustes guiados pelos testes em aparelho físico e vereditos da pesquisa."
+          tone="surface"
         >
           <Reveal>
             <ArchitectureDiagram />
@@ -96,9 +83,9 @@ export default function HomePage() {
 
         <SectionFrame
           id="como-funciona"
-          title={SECTIONS[2].title}
-          lead="Quatro leituras do sistema combinadas com uma janela estatística e sete regras em ordem fixa."
-          tone="surface"
+          title={SECTIONS[3].title}
+          lead="Os quatro sinais lidos no Android, o detector na série sintética e o simulador manual das sete regras."
+          tone="page"
         >
           <Reveal>
             <SignalAndRulesLab />
@@ -107,9 +94,9 @@ export default function HomePage() {
 
         <SectionFrame
           id="aplicativo"
-          title={SECTIONS[3].title}
-          lead="Telas reais do aplicativo em Jetpack Compose e comparação com ferramentas existentes."
-          tone="page"
+          title={SECTIONS[4].title}
+          lead="Telas reais do aplicativo em Jetpack Compose e posicionamento frente às ferramentas existentes."
+          tone="surface"
         >
           <Reveal>
             <AppShowcase />
@@ -118,9 +105,9 @@ export default function HomePage() {
 
         <SectionFrame
           id="validacao"
-          title={SECTIONS[4].title}
-          lead="Resultados na suíte automatizada, em aparelhos físicos e estado atual da coleta em campo."
-          tone="surface"
+          title={SECTIONS[5].title}
+          lead="Resultados na suíte automatizada, em aparelhos físicos e os limites observados na sessão real."
+          tone="page"
         >
           <Reveal>
             <ValidationVisuals />
@@ -129,16 +116,16 @@ export default function HomePage() {
 
         <SectionFrame
           id="conclusao"
-          title={SECTIONS[5].title}
-          lead="Síntese da prova de conceito e caminho planejado para calibração, IA e bateria."
-          tone="page"
+          title={SECTIONS[6].title}
+          lead="Síntese do que a prova de conceito entrega hoje e os próximos passos planejados."
+          tone="surface"
         >
           <Reveal>
             <ConclusionSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame id="equipe" title={SECTIONS[6].title} tone="surface">
+        <SectionFrame id="equipe" title={SECTIONS[7].title} tone="page">
           <div className="grid-3">
             {EQUIPE.map((membro) => (
               <article key={membro.github} className="card-flat">

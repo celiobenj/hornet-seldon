@@ -12,9 +12,14 @@ export const SECTIONS: SectionMeta[] = [
     title: 'Hornet',
   },
   {
+    id: 'introducao',
+    navLabel: 'Introdução',
+    title: 'Por que monitorar o aquecimento no celular',
+  },
+  {
     id: 'arquitetura',
     navLabel: 'Arquitetura',
-    title: 'Por que a temperatura sozinha engana e como o sistema foi organizado',
+    title: 'Como a solução foi construída',
   },
   {
     id: 'como-funciona',

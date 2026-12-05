@@ -3,7 +3,7 @@ export interface DestaqueCapa {
   descricao: string;
 }
 
-export interface TelaHero3D {
+export interface TelaHeroMockup {
   id: string;
   rotulo: string;
   estadoTag: string;
@@ -15,6 +15,7 @@ export interface BlocoIntroducao {
   titulo: string;
   dadoChave: string;
   texto: string;
+  fonte: string;
 }
 
 export interface CamadaArquitetura {
@@ -92,6 +93,11 @@ export interface ConclusaoPonto {
   descricao: string;
 }
 
+export interface UsoIaBloco {
+  titulo: string;
+  descricao: string;
+}
+
 export interface IntegranteEquipe {
   nome: string;
   github: string;
@@ -110,46 +116,46 @@ export const FONTE_REPOSITORIO = {
 export const DESTAQUES_CAPA: DestaqueCapa[] = [
   {
     titulo: 'Sem root nem cabo USB',
-    descricao: 'Lê os sensores disponíveis para qualquer aplicativo comum no Android.',
+    descricao: 'Lê os sinais acessíveis a qualquer aplicativo comum no Android.',
   },
   {
     titulo: 'Acompanhamento a cada 5 s',
-    descricao: 'Combina temperatura, velocidade do processador, carga do app e alerta térmico.',
+    descricao: 'Combina temperatura, velocidade da CPU, carga do app e status térmico.',
   },
   {
-    titulo: 'Resposta direta em português',
-    descricao: 'Mostra o estado atual do aparelho e explica qual sinal motivou o aviso.',
+    titulo: 'Motivo claro na tela',
+    descricao: 'Traduz leituras técnicas do sistema em cinco estados fáceis de entender.',
   },
 ];
 
-export const TELAS_HERO_3D: TelaHero3D[] = [
+export const TELAS_HERO_MOCKUP: TelaHeroMockup[] = [
   {
     id: 'normal',
     rotulo: 'Normal',
     estadoTag: 'Normal',
     arquivo: '/images/apk-final-repouso-carregando.png',
-    resumo: 'Aparelho em repouso, com os quatro sinais estáveis e aviso de carregamento.',
+    resumo: 'Leitura em repouso no aparelho com sinais estáveis e aviso informativo de carregamento.',
   },
   {
     id: 'aquecendo',
     rotulo: 'Aquecendo',
     estadoTag: 'Aquecendo',
     arquivo: '/images/apk-final-demo-aquecendo.png',
-    resumo: 'Temperatura sobe rápido ou entra na faixa de atenção antes de limitar a CPU.',
+    resumo: 'Modo demonstração simulando entrada na faixa de atenção antes de reduzir a CPU.',
   },
   {
     id: 'provavel',
     rotulo: 'Provável',
     estadoTag: 'Throttling provável',
     arquivo: '/images/apk-final-demo-provavel.png',
-    resumo: 'Teto de frequência reduzido junto com a bateria quente indica provável limitação.',
+    resumo: 'Modo demonstração exibindo teto reduzido junto com bateria quente.',
   },
   {
     id: 'confirmado',
     rotulo: 'Confirmado',
     estadoTag: 'Throttling confirmado',
     arquivo: '/images/apk-final-demo-confirmado.png',
-    resumo: 'O sistema operacional entra em nível térmico Moderado e confirma a redução.',
+    resumo: 'Modo demonstração no nível térmico Moderado (2), confirmando a redução.',
   },
 ];
 
@@ -159,30 +165,34 @@ export const INTRODUCAO_BLOCOS: BlocoIntroducao[] = [
     dadoChave: 'Até 34% menos FPS',
     texto:
       'Quando o celular esquenta em jogos ou tarefas pesadas, o sistema reduz a velocidade do processador para proteger o aparelho. Estudos mostram throttling em mais de 80% dos dias de uso e quedas de até 34% na taxa de quadros.',
+    fonte: 'Srinivasa et al. (2021) e Bhat, Gumussoy e Ogras (2019)',
   },
   {
     titulo: 'Por que perceber só no fim',
     dadoChave: 'Atraso da bateria',
     texto:
-      'A pessoa sente o travamento quando a limitação já está ativa. A bateria esquenta mais devagar que o chip: em teste real no aparelho, o Android já reduzia desempenho com a bateria ainda em 35,3 °C.',
+      'A pessoa sente o travamento quando a limitação já está ativa. A bateria esquenta mais devagar que o chip: em ensaio físico realizado pela equipe com o app, o Android já reduzia desempenho com a bateria em 35,3 °C.',
+    fonte: 'He, Lee e Shin (2020), Kim et al. (2021) e ensaio em aparelho da POC',
   },
   {
     titulo: 'Por que construir este projeto',
     dadoChave: 'Sem root nem USB',
     texto:
       'Ferramentas precisas exigem cabo USB, root ou ambiente de desenvolvimento, e APIs do sistema não falam com o usuário comum. O Hornet leva essa observabilidade para uma tela simples no próprio celular.',
+    fonte: 'Levantamento de soluções existentes (docs/pesquisa/R3)',
   },
   {
     titulo: 'Recorte desta prova de conceito',
     dadoChave: 'Base antes da IA',
     texto:
       'A versão atual não roda modelo de aprendizado de máquina embarcado. Primeiro criamos uma linha de base estatística explicável e um classificador por regras para medir e comparar futuros modelos.',
+    fonte: 'Escopo do projeto (docs/escopo.md) e ADR-002',
   },
 ];
 
 export const ITENS_A_PREENCHER_INTRO: string[] = [
   'A PREENCHER / CONFIRMAR: síntese final e números consolidados do artigo da POC (em andamento).',
-  'A PREENCHER / CONFIRMAR: modelo e versão do Android do segundo aparelho físico usado na sessão de 03/12.',
+  'A PREENCHER / CONFIRMAR: modelo e versão do Android do segundo aparelho físico usado na coleta contínua.',
   'A PREENCHER / CONFIRMAR: resultados completos de coleta controlada em cenários rotulados sem carregador.',
 ];
 
@@ -193,7 +203,7 @@ export const CASO_REAL_TEMPERATURA = {
   statusTermico: 'Nível 2 (Moderado)',
   estadoGerado: 'Throttling confirmado',
   resumo:
-    'A bateria esquenta devagar em relação ao chip. Em uso real no aparelho, o Android já aplicava redução térmica com a bateria a 35,3 °C, bem abaixo de 38 °C e 45 °C.',
+    'Em um ensaio físico da equipe sob carga real no aparelho, o Android ativou o nível térmico Moderado (2) enquanto o sensor da bateria ainda marcava 35,3 °C, abaixo das faixas de aquecimento e limite.',
 };
 
 export const CAMADAS_ARQUITETURA: CamadaArquitetura[] = [
@@ -252,11 +262,11 @@ export const CORRECOES_HARDWARE: CorrecaoHardware[] = [
     id: 'saltos',
     titulo: 'Falso pico por atualização em saltos da bateria',
     problema:
-      'No aparelho real, a bateria ficou estável e depois saltou 1,4 °C (32,3 para 33,7 °C). Com piso de 0,1 °C, o z-score chegou a 14 e gerou falso Aquecendo.',
+      'Em testes físicos no aparelho, a bateria ficou estável e depois saltou 1,4 °C (32,3 para 33,7 °C). Com piso de 0,1 °C, o z-score chegou a 14 e gerou falso Aquecendo.',
     ajuste:
       'O app passou a exigir piso de desvio de 0,5 °C e variação mínima absoluta de 2,0 °C (provisórios) para classificar uma subida como pico.',
     verificacao:
-      'Na sessão de 324 amostras, 8 saltos entre 1,2 e 1,4 °C atingiram z máximo de 2,84 e geraram zero falsos picos.',
+      'Na sessão contínua detalhada na seção de Validação, 8 saltos entre 1,2 e 1,4 °C atingiram z máximo de 2,84 e geraram zero falsos picos.',
   },
   {
     id: 'cluster',
@@ -265,7 +275,7 @@ export const CORRECOES_HARDWARE: CorrecaoHardware[] = [
       'Em CPUs com três grupos (2200, 3200 e 3400 MHz), alternar entre o grupo vencedor fazia o teto máximo mostrado na tela mudar de leitura para leitura.',
     ajuste:
       'A leitura de cpufreq foi fixada no grupo de núcleos de maior frequência máxima de fábrica, mantendo atual, teto e máximo sempre do mesmo grupo.',
-    verificacao: 'Na sessão contínua de 324 amostras, o máximo permaneceu fixo em 3110 MHz.',
+    verificacao: 'Na sessão contínua da seção de Validação, o máximo permaneceu fixo em 3110 MHz.',
   },
   {
     id: 'demo',
@@ -356,11 +366,13 @@ export const SINAIS_ANDROID: SinalAndroid[] = [
 
 export const METRICA_SINTETICA = {
   titulo: 'Série sintética (semente 42, 200 leituras)',
+  introDetector:
+    'Antes dos sinais múltiplos, o BaselineDetector avalia a temperatura com janela móvel de 10 leituras, z-score (k = 3) e limiar absoluto de 45 °C.',
   recallMedido: '100% (5 de 5 picos)',
   recallMeta: 'Meta: >= 90%',
   fpMedido: '2,70% (5 de 185 leituras)',
   fpMeta: 'Meta: <= 5%',
-  nota: 'Série determinística com ruído de 0,3 °C sobre base de 30,0 °C e 5 saltos de +6 °C. Prova a lógica do detector, não o uso em campo.',
+  nota: 'Série determinística com ruído de 0,3 °C sobre base de 30,0 °C e 5 saltos de +6 °C. Comprova o algoritmo, não a eficácia em campo.',
 };
 
 export const PARAMETROS_DETECTOR = {
@@ -582,7 +594,6 @@ export const VALIDACAO_DETALHADA = {
       'Conversões de temperatura, janela móvel, detector estatístico, série sintética e os vetores do classificador de throttling.',
     coberturaApp:
       'Adaptadores de telemetria Android, mapeador da tela, ViewModel, gerador de carga, modo demonstração e exportação CSV.',
-    escopo: 'Testes unitários na JVM pós-congelamento (sem testes instrumentados de UI nesta POC).',
   },
   aparelhosTestados: [
     {
@@ -601,7 +612,7 @@ export const VALIDACAO_DETALHADA = {
       nome: 'Samsung SM-S938B e Emulador',
       sistema: 'APK final e API 37',
       resumo:
-        'Capturas finais do APK em repouso (na bateria e carregando), roteiro completo de 8 fases e validação inicial do Plano B de CPU.',
+        'Capturas finais do APK em repouso (na bateria e carregando), roteiro completo de 8 fases e validação inicial do uso de CPU do próprio processo.',
     },
   ],
   sessaoReal: {
@@ -612,8 +623,10 @@ export const VALIDACAO_DETALHADA = {
     percentualStatusAlto: '99,4%',
     faixaBateria: '41,0 a 44,9 °C',
     divergenciaTetoStatus: '45,3%',
+    introducaoSessao:
+      'Sessão de 27 minutos (324 amostras a cada 5 s) exportada pelo botão CSV do app em 03/12, com o aparelho carregando e modelo a confirmar.',
     resumo:
-      'Em 324 amostras contínuas (sem lacunas, aparelho carregando), o Android reportou status térmico 2 ou 3 em 99,4% delas (153 Severo e 169 Moderado). O teto caiu abaixo de 90% em 54,3% e a frequência foi a 672 MHz em 57,1%.',
+      'Sem lacunas na coleta: o Android reportou status térmico 2 ou 3 em 99,4% das amostras (153 Severo e 169 Moderado). O teto caiu abaixo de 90% em 54,3% e a frequência caiu a 672 MHz em 57,1%.',
     ressalvas: [
       'A concordância de 322/322 contra o status térmico é circular pela regra 2, não validação independente.',
       'Status térmico e teto de frequência divergiram em 146 de 322 amostras (45,3%), mostrando por que combinar sinais ajuda.',
@@ -658,7 +671,7 @@ export const CONCLUSAO_PONTOS: ConclusaoPonto[] = [
   {
     titulo: 'Diagnóstico sem root no aparelho',
     descricao:
-      'A prova de conceito entrega leitura contínua de quatro sinais a cada 5 s e explica os cinco estados em português direto na tela.',
+      'A prova de conceito entrega leitura contínua de quatro sinais a cada 5 s e traduz o resultado em cinco estados claros direto na tela.',
   },
   {
     titulo: 'Base determinística antes da IA',
@@ -669,6 +682,24 @@ export const CONCLUSAO_PONTOS: ConclusaoPonto[] = [
     titulo: 'Transparência sobre os limites',
     descricao:
       'O resultado sintético valida o detector (100% recall, 2,70% falsos positivos), enquanto a coleta controlada em múltiplos aparelhos e o artigo seguem em andamento.',
+  },
+];
+
+export const USO_DE_IA_BLOCOS: UsoIaBloco[] = [
+  {
+    titulo: 'Desenvolvimento e testes',
+    descricao:
+      'Ferramentas de IA generativa apoiaram a escrita de código, testes unitários e montagem desta página, sempre seguindo a arquitetura, os contratos e a posse de arquivos definidos pela equipe.',
+  },
+  {
+    titulo: 'Pesquisa e documentação',
+    descricao:
+      'Agentes auxiliaram na organização de fichamentos, tabelas comparativas e rascunhos da revisão de literatura, restritos a fontes abertas com DOI ou URL conferidos.',
+  },
+  {
+    titulo: 'Responsabilidade integral dos autores',
+    descricao:
+      'O aplicativo entregue não embarca modelo de IA na classificação. Toda decisão técnica, revisão de Pull Request, validação em aparelho físico e conteúdo final é de responsabilidade exclusiva da equipe Hornet.',
   },
 ];
 

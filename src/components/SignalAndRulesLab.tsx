@@ -158,8 +158,10 @@ export function SignalAndRulesLab() {
         <div className="card-flat">
           <div className="panel-head">
             <h3 className="card-title">{METRICA_SINTETICA.titulo}</h3>
-            <span className="panel-hint">Passe o cursor sobre a curva</span>
           </div>
+          <p className="card-text" style={{ marginBottom: '10px' }}>
+            {METRICA_SINTETICA.introDetector}
+          </p>
 
           <div className="chart-interactive-wrap">
             <svg
@@ -292,7 +294,6 @@ export function SignalAndRulesLab() {
       <div className="card-flat" ref={simRef}>
         <div className="panel-head">
           <h3 className="card-title">Simulador das 7 regras em ordem de decisão</h3>
-          <span className="panel-hint">Escolha um vetor de teste real do contrato</span>
         </div>
 
         <div className="scenario-tabs" role="tablist" aria-label="Cenários do classificador">

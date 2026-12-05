@@ -141,8 +141,11 @@ export function ValidationVisuals() {
               </div>
               <h3 className="card-title">Sessão contínua real no aparelho</h3>
             </div>
-            <span className="panel-hint">Passe o cursor na curva</span>
           </div>
+
+          <p className="card-text" style={{ marginBottom: '10px' }}>
+            {sessaoReal.introducaoSessao}
+          </p>
 
           <div className="chart-interactive-wrap" style={{ marginBottom: '12px' }}>
             <svg

@@ -54,17 +54,20 @@ export function IntroductionSection() {
     <div className="stack-lg">
       <div className="grid-2">
         {INTRODUCAO_BLOCOS.map((bloco) => (
-          <article key={bloco.titulo} className="card-flat">
-            <div className="mono intro-kpi">{bloco.dadoChave}</div>
-            <h3 className="card-title">{bloco.titulo}</h3>
-            <p className="card-text">{bloco.texto}</p>
+          <article key={bloco.titulo} className="card-flat intro-card">
+            <div>
+              <div className="mono intro-kpi">{bloco.dadoChave}</div>
+              <h3 className="card-title">{bloco.titulo}</h3>
+              <p className="card-text">{bloco.texto}</p>
+            </div>
+            <p className="intro-card-source mono">FONTE: {bloco.fonte}</p>
           </article>
         ))}
       </div>
 
       <div className="card-flat split-visual">
         <div>
-          <h3 className="card-title">Evidência do atraso térmico da bateria</h3>
+          <h3 className="card-title">Atraso térmico observado em ensaio físico da equipe</h3>
           <p className="card-text" style={{ marginBottom: '12px' }}>
             {CASO_REAL_TEMPERATURA.resumo}
           </p>
@@ -82,7 +85,7 @@ export function IntroductionSection() {
         <div className="bar-compare-list">
           <div className="bar-compare-row">
             <div className="bar-compare-head">
-              <span>Bateria medida no caso real (passe o cursor nos marcos)</span>
+              <span>Bateria medida no ensaio físico</span>
               <span className="mono">{CASO_REAL_TEMPERATURA.temperaturaBateria}</span>
             </div>
             <div className="bar-track">

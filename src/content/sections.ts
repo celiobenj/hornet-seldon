@@ -46,4 +46,9 @@ export const SECTIONS: SectionMeta[] = [
     navLabel: 'Equipe',
     title: 'Quem construiu',
   },
+  {
+    id: 'uso-de-ia',
+    navLabel: 'Uso de IA',
+    title: 'Uso de inteligência artificial no projeto',
+  },
 ];

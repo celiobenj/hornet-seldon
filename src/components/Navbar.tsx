@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { SectionMeta } from '@/content/sections';
+import { FONTE_REPOSITORIO } from '@/content/fatos';
 
 interface NavbarProps {
   sections: SectionMeta[];
@@ -12,46 +13,57 @@ export function Navbar({ sections }: NavbarProps) {
   const [progress, setProgress] = useState<number>(0);
 
   useEffect(() => {
-    const updateProgress = () => {
+    let rafId = 0;
+
+    const syncScrollState = () => {
+      const scrollTop = window.scrollY;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll <= 0) {
         setProgress(0);
+      } else {
+        const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+        setProgress(Math.round(ratio * 100));
+      }
+
+      if (scrollTop < 40) {
+        setActiveId(sections[0]?.id ?? 'abertura');
         return;
       }
-      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      setProgress(Math.round(ratio * 100));
+
+      if (window.innerHeight + scrollTop >= document.documentElement.scrollHeight - 24) {
+        setActiveId(sections[sections.length - 1]?.id ?? 'equipe');
+        return;
+      }
+
+      const triggerY = 180;
+      let current = sections[0]?.id ?? 'abertura';
+      for (const section of sections) {
+        const el = document.getElementById(section.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerY) {
+          current = section.id;
+        }
+      }
+      setActiveId(current);
     };
 
-    updateProgress();
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    window.addEventListener('resize', updateProgress, { passive: true });
+    const onScrollOrResize = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        syncScrollState();
+      });
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-35% 0px -50% 0px',
-        threshold: [0.1, 0.35, 0.6],
-      },
-    );
-
-    for (const section of sections) {
-      const el = document.getElementById(section.id);
-      if (el) {
-        observer.observe(el);
-      }
-    }
+    syncScrollState();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', updateProgress);
-      window.removeEventListener('resize', updateProgress);
-      observer.disconnect();
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
     };
   }, [sections]);
 
@@ -61,23 +73,39 @@ export function Navbar({ sections }: NavbarProps) {
         <div className="progress-bar" style={{ width: `${progress}%` }} />
       </div>
       <nav className="nav-inner" aria-label="Navegação principal">
-        <a href="#abertura" className="brand-link">
+        <a
+          href="#abertura"
+          className="brand-link"
+          onClick={() => setActiveId(sections[0]?.id ?? 'abertura')}
+        >
           <span>Hornet</span>
           <span className="brand-tag">Observabilidade térmica</span>
         </a>
-        <ul className="nav-links">
-          {sections.map((section) => (
-            <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                className="nav-link"
-                aria-current={activeId === section.id ? 'true' : undefined}
-              >
-                {section.navLabel}
-              </a>
-            </li>
-          ))}
-        </ul>
+
+        <div className="nav-right">
+          <ul className="nav-links">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className="nav-link"
+                  aria-current={activeId === section.id ? 'true' : undefined}
+                  onClick={() => setActiveId(section.id)}
+                >
+                  {section.navLabel}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={FONTE_REPOSITORIO.repositorioUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="nav-repo-btn"
+          >
+            GitHub
+          </a>
+        </div>
       </nav>
     </header>
   );

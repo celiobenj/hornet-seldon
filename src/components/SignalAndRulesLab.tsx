@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from 'framer-motion';
 import {
   CENARIOS_SIMULADOR,
   METRICA_SINTETICA,
@@ -10,6 +11,7 @@ import {
   SERIE_SINTETICA_PONTOS,
   SINAIS_ANDROID,
 } from '@/content/fatos';
+import { AnimatedNumber } from '@/components/MotionPrimitives';
 
 function pillClassForState(estado: string): string {
   switch (estado) {
@@ -65,13 +67,25 @@ function SignalIcon({ id }: { id: 'bateria' | 'frequencia' | 'cpu' | 'termico' }
 }
 
 export function SignalAndRulesLab() {
-  const [selectedSignalId, setSelectedSignalId] = useState<'bateria' | 'frequencia' | 'cpu' | 'termico'>('bateria');
-  const [selectedScenarioId, setSelectedScenarioId] = useState<string>('confirmado');
+  const [selectedIndex, setSelectedIndex] = useState<number>(3);
+  const [autoCycle, setAutoCycle] = useState<boolean>(true);
+  const prefersReduced = useReducedMotion();
+  const simRef = useRef<HTMLDivElement | null>(null);
+  const isSimInView = useInView(simRef, { amount: 0.25 });
 
-  const activeSignal =
-    SINAIS_ANDROID.find((item) => item.id === selectedSignalId) ?? SINAIS_ANDROID[0];
-  const activeScenario =
-    CENARIOS_SIMULADOR.find((item) => item.id === selectedScenarioId) ?? CENARIOS_SIMULADOR[0];
+  useEffect(() => {
+    if (!autoCycle || prefersReduced || !isSimInView) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setSelectedIndex((prev) => (prev + 1) % CENARIOS_SIMULADOR.length);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [autoCycle, isSimInView, prefersReduced]);
+
+  const activeScenario = CENARIOS_SIMULADOR[selectedIndex] ?? CENARIOS_SIMULADOR[0];
 
   const svgWidth = 440;
   const svgHeight = 150;
@@ -94,36 +108,23 @@ export function SignalAndRulesLab() {
         <div className="card-flat">
           <div className="panel-head">
             <h3 className="card-title">4 sinais lidos a cada 5 s</h3>
-            <span className="panel-hint">Clique em um sinal</span>
+            <span className="panel-hint">Sem root nem permissões extras</span>
           </div>
 
-          <div className="signal-tabs" role="tablist" aria-label="Sinais do Android">
-            {SINAIS_ANDROID.map((sinal) => {
-              const active = sinal.id === selectedSignalId;
-              return (
-                <button
-                  key={sinal.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`signal-tab ${active ? 'is-selected' : ''}`}
-                  onClick={() => setSelectedSignalId(sinal.id)}
-                >
-                  <SignalIcon id={sinal.id} />
-                  <span>{sinal.nome}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="signal-detail" role="tabpanel">
-            <div className="mono signal-origin">{activeSignal.origem}</div>
-            <p className="card-text" style={{ marginBottom: '6px' }}>
-              <strong>No aparelho:</strong> {activeSignal.noAparelho}
-            </p>
-            <p className="card-text">
-              <strong>Quando falta:</strong> {activeSignal.quandoFalta}
-            </p>
+          <div className="signals-all-grid">
+            {SINAIS_ANDROID.map((sinal) => (
+              <article key={sinal.id} className="signal-open-card">
+                <div className="signal-open-head">
+                  <span className="signal-icon-box">
+                    <SignalIcon id={sinal.id} />
+                  </span>
+                  <h4 className="signal-open-title">{sinal.nome}</h4>
+                </div>
+                <div className="mono signal-origin">{sinal.origem}</div>
+                <p className="card-text">{sinal.noAparelho}</p>
+                <p className="card-text signal-fallback">{sinal.quandoFalta}</p>
+              </article>
+            ))}
           </div>
         </div>
 
@@ -167,31 +168,48 @@ export function SignalAndRulesLab() {
             ))}
           </svg>
 
-          <div className="grid-2" style={{ marginTop: '12px' }}>
+          <div className="grid-2" style={{ marginTop: '14px' }}>
             <div>
-              <div className="metric-value">{METRICA_SINTETICA.recallMedido}</div>
+              <div className="metric-value">
+                <AnimatedNumber value={100} suffix="%" /> (5 de 5 picos)
+              </div>
               <div className="card-text">{METRICA_SINTETICA.recallMeta}</div>
             </div>
             <div>
-              <div className="metric-value">{METRICA_SINTETICA.fpMedido}</div>
+              <div className="metric-value">
+                <AnimatedNumber value={2.7} decimals={2} suffix="%" /> (5 de 185)
+              </div>
               <div className="card-text">{METRICA_SINTETICA.fpMeta}</div>
             </div>
           </div>
-          <p className="card-text" style={{ marginTop: '8px' }}>
+          <p className="card-text" style={{ marginTop: '10px' }}>
             {METRICA_SINTETICA.nota}
           </p>
         </div>
       </div>
 
-      <div className="card-flat">
+      <div className="card-flat" ref={simRef}>
         <div className="panel-head">
-          <h3 className="card-title">Simulador das 7 regras em ordem</h3>
-          <span className="panel-hint">Escolha um vetor de teste real do contrato</span>
+          <h3 className="card-title">As 7 regras em ordem de decisão</h3>
+          <div className="sim-controls-head">
+            <span className="panel-hint">
+              {autoCycle && !prefersReduced
+                ? 'Alternando vetores do contrato automaticamente'
+                : 'Modo manual'}
+            </span>
+            <button
+              type="button"
+              className="cycle-toggle-btn"
+              onClick={() => setAutoCycle((prev) => !prev)}
+            >
+              {autoCycle ? 'Pausar ciclo' : 'Retomar ciclo'}
+            </button>
+          </div>
         </div>
 
         <div className="scenario-tabs" role="tablist" aria-label="Cenários do classificador">
-          {CENARIOS_SIMULADOR.map((cenario) => {
-            const active = cenario.id === selectedScenarioId;
+          {CENARIOS_SIMULADOR.map((cenario, idx) => {
+            const active = idx === selectedIndex;
             return (
               <button
                 key={cenario.id}
@@ -199,7 +217,10 @@ export function SignalAndRulesLab() {
                 role="tab"
                 aria-selected={active}
                 className={`scenario-tab ${active ? 'is-selected' : ''}`}
-                onClick={() => setSelectedScenarioId(cenario.id)}
+                onClick={() => {
+                  setSelectedIndex(idx);
+                  setAutoCycle(false);
+                }}
               >
                 <span className="mono">{cenario.vetor}</span> {cenario.nome}
               </button>

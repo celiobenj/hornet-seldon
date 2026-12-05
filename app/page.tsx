@@ -5,20 +5,16 @@ import { ArchitectureDiagram } from '@/components/ArchitectureDiagram';
 import { SignalAndRulesLab } from '@/components/SignalAndRulesLab';
 import { AppShowcase } from '@/components/AppShowcase';
 import { ValidationVisuals } from '@/components/ValidationVisuals';
-import {
-  CAPTURAS_APP,
-  EQUIPE,
-  FONTE_REPOSITORIO,
-  METRICAS_HERO,
-} from '@/content/fatos';
+import { ConclusionSection } from '@/components/ConclusionSection';
+import { HeroVisual } from '@/components/HeroVisual';
+import { AnimatedNumber, MotionProvider, Reveal } from '@/components/MotionPrimitives';
+import { ExternalLinkIcon } from '@/components/Icons';
+import { EQUIPE, FONTE_REPOSITORIO, METRICAS_HERO } from '@/content/fatos';
 import { SECTIONS } from '@/content/sections';
-import { assetPath } from '@/lib/paths';
 
 export default function HomePage() {
-  const capturaDestaque = CAPTURAS_APP[3];
-
   return (
-    <>
+    <MotionProvider>
       <Navbar sections={SECTIONS} />
       <KeyboardNav sections={SECTIONS} />
 
@@ -41,34 +37,49 @@ export default function HomePage() {
                   rel="noreferrer"
                   className="btn-primary"
                 >
-                  Ver repositório no GitHub
+                  <span>Ver repositório no GitHub</span>
+                  <ExternalLinkIcon size={15} />
                 </a>
                 <a href="#como-funciona" className="btn-secondary">
                   Explorar regras e sinais
                 </a>
               </div>
               <div className="grid-2">
-                {METRICAS_HERO.map((metrica) => (
-                  <div key={metrica.valor} className="card-flat">
-                    <div className="metric-value">{metrica.valor}</div>
-                    <div className="metric-label">{metrica.rotulo}</div>
-                    <p className="card-text">{metrica.detalhe}</p>
+                <div className="card-flat">
+                  <div className="metric-value">
+                    <AnimatedNumber value={4} /> sinais
                   </div>
-                ))}
+                  <div className="metric-label">{METRICAS_HERO[0].rotulo}</div>
+                  <p className="card-text">{METRICAS_HERO[0].detalhe}</p>
+                </div>
+
+                <div className="card-flat">
+                  <div className="metric-value">
+                    <AnimatedNumber value={5} /> estados
+                  </div>
+                  <div className="metric-label">{METRICAS_HERO[1].rotulo}</div>
+                  <p className="card-text">{METRICAS_HERO[1].detalhe}</p>
+                </div>
+
+                <div className="card-flat">
+                  <div className="metric-value">
+                    <AnimatedNumber value={227} /> testes
+                  </div>
+                  <div className="metric-label">{METRICAS_HERO[2].rotulo}</div>
+                  <p className="card-text">{METRICAS_HERO[2].detalhe}</p>
+                </div>
+
+                <div className="card-flat">
+                  <div className="metric-value">
+                    <AnimatedNumber value={100} suffix="%" /> recall
+                  </div>
+                  <div className="metric-label">{METRICAS_HERO[3].rotulo}</div>
+                  <p className="card-text">{METRICAS_HERO[3].detalhe}</p>
+                </div>
               </div>
             </div>
 
-            <div className="screenshot-frame">
-              <img
-                src={assetPath(capturaDestaque.arquivo)}
-                alt={capturaDestaque.titulo}
-                className="screenshot-img"
-              />
-              <div>
-                <h2 className="card-title">{capturaDestaque.titulo}</h2>
-                <p className="card-text">{capturaDestaque.legenda}</p>
-              </div>
-            </div>
+            <HeroVisual />
           </div>
         </SectionFrame>
 
@@ -78,7 +89,9 @@ export default function HomePage() {
           lead="Quando a bateria ainda marca 35,3 °C, o chip pode já estar reduzindo a velocidade."
           tone="page"
         >
-          <ArchitectureDiagram />
+          <Reveal>
+            <ArchitectureDiagram />
+          </Reveal>
         </SectionFrame>
 
         <SectionFrame
@@ -87,7 +100,9 @@ export default function HomePage() {
           lead="Quatro leituras do sistema combinadas com uma janela estatística e sete regras em ordem fixa."
           tone="surface"
         >
-          <SignalAndRulesLab />
+          <Reveal>
+            <SignalAndRulesLab />
+          </Reveal>
         </SectionFrame>
 
         <SectionFrame
@@ -96,25 +111,50 @@ export default function HomePage() {
           lead="Telas reais do aplicativo em Jetpack Compose e comparação com ferramentas existentes."
           tone="page"
         >
-          <AppShowcase />
+          <Reveal>
+            <AppShowcase />
+          </Reveal>
         </SectionFrame>
 
         <SectionFrame
           id="validacao"
           title={SECTIONS[4].title}
-          lead="O que já foi medido em testes unitários, no aparelho físico e o que fica para as próximas etapas."
+          lead="Resultados na suíte automatizada, em aparelhos físicos e estado atual da coleta em campo."
           tone="surface"
         >
-          <ValidationVisuals />
+          <Reveal>
+            <ValidationVisuals />
+          </Reveal>
         </SectionFrame>
 
-        <SectionFrame id="equipe" title={SECTIONS[5].title} tone="page">
+        <SectionFrame
+          id="conclusao"
+          title={SECTIONS[5].title}
+          lead="Síntese da prova de conceito e caminho planejado para calibração, IA e bateria."
+          tone="page"
+        >
+          <Reveal>
+            <ConclusionSection />
+          </Reveal>
+        </SectionFrame>
+
+        <SectionFrame id="equipe" title={SECTIONS[6].title} tone="surface">
           <div className="grid-3">
             {EQUIPE.map((membro) => (
               <article key={membro.github} className="card-flat">
-                <h3 className="card-title">{membro.nome}</h3>
+                <h3 className="card-title">
+                  <a
+                    href={membro.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="team-link"
+                  >
+                    <span>{membro.nome}</span>
+                    <ExternalLinkIcon size={14} />
+                  </a>
+                </h3>
                 <p className="card-text mono" style={{ marginBottom: '8px' }}>
-                  {membro.funcao} ({membro.github})
+                  {membro.funcao}
                 </p>
                 <p className="card-text" style={{ marginBottom: '10px' }}>
                   {membro.resumo}
@@ -139,11 +179,17 @@ export default function HomePage() {
       <footer className="site-footer">
         <div className="footer-inner">
           <span>Equipe Hornet, Trilha Inteligência Artificial</span>
-          <a href={FONTE_REPOSITORIO.repositorioUrl} target="_blank" rel="noreferrer">
-            github.com/celiobenj/hornet-seldon
+          <a
+            href={FONTE_REPOSITORIO.repositorioUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="footer-link"
+          >
+            <span>github.com/celiobenj/hornet-seldon</span>
+            <ExternalLinkIcon size={14} />
           </a>
         </div>
       </footer>
-    </>
+    </MotionProvider>
   );
 }

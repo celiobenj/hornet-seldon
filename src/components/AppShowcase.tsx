@@ -1,49 +1,49 @@
 'use client';
 
-import { useState } from 'react';
-import { CAPTURAS_APP, POSICIONAMENTO_SOLUCOES } from '@/content/fatos';
+import { useEffect, useState } from 'react';
+import { CAPTURAS_APP, POSICIONAMENTO_SOLUCOES, type CapturaApp } from '@/content/fatos';
 import { assetPath } from '@/lib/paths';
 
 export function AppShowcase() {
-  const [selectedIdx, setSelectedIdx] = useState<number>(0);
-  const current = CAPTURAS_APP[selectedIdx] ?? CAPTURAS_APP[0];
+  const [zoomed, setZoomed] = useState<CapturaApp | null>(null);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setZoomed(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomed]);
 
   return (
     <div className="stack-lg">
-      <div className="card-flat showcase-grid">
-        <div className="phone-stage">
-          <img
-            src={assetPath(current.arquivo)}
-            alt={current.titulo}
-            className="phone-screen"
-          />
-          <div className="phone-caption">
-            <strong>{current.titulo}</strong>
-            <p className="card-text">{current.legenda}</p>
-          </div>
-        </div>
-
-        <div className="showcase-list" role="tablist" aria-label="Capturas reais do aplicativo">
-          {CAPTURAS_APP.map((captura, index) => {
-            const active = index === selectedIdx;
-            return (
-              <button
-                key={captura.arquivo}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`showcase-item ${active ? 'is-selected' : ''}`}
-                onClick={() => setSelectedIdx(index)}
-              >
-                <div className="showcase-item-head">
-                  <span className="showcase-item-title">{captura.titulo}</span>
-                  <span className="mono showcase-item-tag">{captura.estadoTag}</span>
-                </div>
-                <p className="card-text">{captura.legenda}</p>
-              </button>
-            );
-          })}
-        </div>
+      <div className="grid-3">
+        {CAPTURAS_APP.map((captura) => (
+          <figure key={captura.arquivo} className="gallery-card">
+            <button
+              type="button"
+              className="gallery-zoom-btn"
+              onClick={() => setZoomed(captura)}
+              aria-label={`Ampliar captura: ${captura.titulo}`}
+            >
+              <img
+                src={assetPath(captura.arquivo)}
+                alt={captura.titulo}
+                className="gallery-img"
+              />
+            </button>
+            <figcaption className="gallery-caption">
+              <div className="showcase-item-head">
+                <strong className="showcase-item-title">{captura.titulo}</strong>
+                <span className="mono showcase-item-tag">{captura.estadoTag}</span>
+              </div>
+              <p className="card-text">{captura.legenda}</p>
+            </figcaption>
+          </figure>
+        ))}
       </div>
 
       <div className="table-wrap">
@@ -72,6 +72,39 @@ export function AppShowcase() {
           </tbody>
         </table>
       </div>
+
+      {zoomed && (
+        <div
+          className="lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lightbox-title"
+          onClick={() => setZoomed(null)}
+        >
+          <div className="lightbox-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="lightbox-head">
+              <div>
+                <h3 id="lightbox-title" className="card-title">
+                  {zoomed.titulo}
+                </h3>
+                <p className="card-text">{zoomed.legenda}</p>
+              </div>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setZoomed(null)}
+              >
+                Fechar
+              </button>
+            </div>
+            <img
+              src={assetPath(zoomed.arquivo)}
+              alt={zoomed.titulo}
+              className="lightbox-img"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

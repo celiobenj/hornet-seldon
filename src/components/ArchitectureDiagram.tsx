@@ -1,6 +1,3 @@
-'use client';
-
-import { useState } from 'react';
 import {
   CAMADAS_ARQUITETURA,
   CASO_REAL_TEMPERATURA,
@@ -19,14 +16,6 @@ function badgeClassForVerdict(veredito: string): string {
 }
 
 export function ArchitectureDiagram() {
-  const [selectedLayerId, setSelectedLayerId] = useState<'android' | 'app' | 'core'>('core');
-  const [selectedHypothesis, setSelectedHypothesis] = useState<string>('H1');
-
-  const activeLayer =
-    CAMADAS_ARQUITETURA.find((layer) => layer.id === selectedLayerId) ?? CAMADAS_ARQUITETURA[2];
-  const activeHypothesis =
-    HIPOTESES_PESQUISA.find((item) => item.codigo === selectedHypothesis) ?? HIPOTESES_PESQUISA[0];
-
   return (
     <div className="stack-lg">
       <div className="card-flat split-visual">
@@ -68,99 +57,65 @@ export function ArchitectureDiagram() {
 
       <div className="card-flat">
         <div className="panel-head">
-          <h3 className="card-title">Arquitetura em 3 camadas</h3>
-          <span className="panel-hint">Clique em uma camada para ver os módulos</span>
+          <h3 className="card-title">Arquitetura hexagonal em 3 camadas</h3>
+          <span className="panel-hint">O app depende do core, nunca o contrário</span>
         </div>
 
-        <div className="arch-flow" role="tablist" aria-label="Camadas da arquitetura">
-          {CAMADAS_ARQUITETURA.map((layer, index) => {
-            const isSelected = layer.id === selectedLayerId;
-            return (
-              <div key={layer.id} className="arch-step">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`arch-node ${isSelected ? 'is-selected' : ''}`}
-                  onClick={() => setSelectedLayerId(layer.id)}
-                >
-                  <span className="arch-node-title">{layer.titulo}</span>
+        <div className="arch-columns">
+          {CAMADAS_ARQUITETURA.map((layer, index) => (
+            <div key={layer.id} className="arch-column-wrap">
+              <article className={`arch-column-card ${layer.id === 'core' ? 'is-core' : ''}`}>
+                <div className="arch-column-head">
+                  <h4 className="arch-node-title">{layer.titulo}</h4>
                   <span className="arch-node-sub">{layer.subtitulo}</span>
-                </button>
-                {index < CAMADAS_ARQUITETURA.length - 1 && (
-                  <svg
-                    className="arch-connector"
-                    viewBox="0 0 28 16"
-                    width="28"
-                    height="16"
-                    aria-hidden="true"
-                  >
-                    <line x1="2" y1="8" x2="22" y2="8" stroke="currentColor" strokeWidth="2" />
-                    <polyline
-                      points="17,3 23,8 17,13"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                  </svg>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                </div>
+                <ul className="list-clean">
+                  {layer.itens.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p className="arch-decision-inline">{layer.decisaoRelacionada}</p>
+              </article>
 
-        <div className="arch-detail" role="tabpanel">
-          <div className="grid-2">
-            <div>
-              <h4 className="card-title">{activeLayer.titulo}</h4>
-              <ul className="list-clean">
-                {activeLayer.itens.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              {index < CAMADAS_ARQUITETURA.length - 1 && (
+                <svg
+                  className="arch-connector"
+                  viewBox="0 0 28 16"
+                  width="28"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <line x1="2" y1="8" x2="22" y2="8" stroke="currentColor" strokeWidth="2" />
+                  <polyline
+                    points="17,3 23,8 17,13"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                </svg>
+              )}
             </div>
-            <div className="arch-decision-box">
-              <div className="metric-label">Decisão de projeto</div>
-              <p className="card-text">{activeLayer.decisaoRelacionada}</p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
       <div className="card-flat">
         <div className="panel-head">
           <h3 className="card-title">O que a pesquisa confirmou (H1 a H7)</h3>
-          <span className="panel-hint">Selecione uma hipótese</span>
+          <span className="panel-hint">Síntese do estado da arte</span>
         </div>
 
-        <div className="hypotheses-grid" role="tablist" aria-label="Hipóteses da pesquisa">
-          {HIPOTESES_PESQUISA.map((item) => {
-            const active = item.codigo === selectedHypothesis;
-            return (
-              <button
-                key={item.codigo}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`hyp-chip ${active ? 'is-selected' : ''}`}
-                onClick={() => setSelectedHypothesis(item.codigo)}
-              >
-                <span className="mono hyp-code">{item.codigo}</span>
+        <div className="hypotheses-cards-grid">
+          {HIPOTESES_PESQUISA.map((item) => (
+            <article key={item.codigo} className="hyp-card">
+              <div className="hyp-card-head">
+                <strong className="mono">{item.codigo}</strong>
                 <span className={badgeClassForVerdict(item.veredito)}>{item.veredito}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="hyp-detail" role="tabpanel">
-          <div className="hyp-detail-head">
-            <strong className="mono">{activeHypothesis.codigo}</strong>
-            <span>{activeHypothesis.hipotese}</span>
-            <span className={badgeClassForVerdict(activeHypothesis.veredito)}>
-              {activeHypothesis.veredito}
-            </span>
-          </div>
-          <p className="card-text">{activeHypothesis.resumo}</p>
+              </div>
+              <h4 className="hyp-card-title">{item.hipotese}</h4>
+              <p className="card-text">{item.resumo}</p>
+            </article>
+          ))}
         </div>
       </div>
     </div>

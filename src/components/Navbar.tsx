@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { SectionMeta } from '@/content/sections';
 import { FONTE_REPOSITORIO } from '@/content/fatos';
+import { GitHubIcon } from '@/components/Icons';
 
 interface NavbarProps {
   sections: SectionMeta[];
@@ -102,8 +103,10 @@ export function Navbar({ sections }: NavbarProps) {
             target="_blank"
             rel="noreferrer"
             className="nav-repo-btn"
+            aria-label="Abrir repositório do Hornet no GitHub em nova aba"
           >
-            GitHub
+            <GitHubIcon size={16} />
+            <span>GitHub</span>
           </a>
         </div>
       </nav>

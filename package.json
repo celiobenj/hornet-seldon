@@ -11,19 +11,15 @@
   "dependencies": {
     "@fontsource/inter": "^5.2.5",
     "@fontsource/jetbrains-mono": "^5.2.5",
-    "@react-three/drei": "^10.0.4",
-    "@react-three/fiber": "^9.0.4",
     "framer-motion": "^12.4.0",
     "next": "^15.3.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "three": "^0.174.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@types/three": "^0.174.0",
     "typescript": "^5.8.0"
   }
 }

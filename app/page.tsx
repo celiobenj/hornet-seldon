@@ -8,6 +8,7 @@ import { SignalAndRulesLab } from '@/components/SignalAndRulesLab';
 import { AppShowcase } from '@/components/AppShowcase';
 import { ValidationVisuals } from '@/components/ValidationVisuals';
 import { ConclusionSection } from '@/components/ConclusionSection';
+import { AiUsageSection } from '@/components/AiUsageSection';
 import { MotionProvider, Reveal } from '@/components/MotionPrimitives';
 import { ExternalLinkIcon } from '@/components/Icons';
 import { DESTAQUES_CAPA, EQUIPE, FONTE_REPOSITORIO } from '@/content/fatos';
@@ -24,25 +25,26 @@ export default function HomePage() {
           <div className="hero-grid">
             <div>
               <h1 className="hero-title">
-                Entenda quando o celular reduz desempenho ao esquentar com o{' '}
-                <span className="hero-title-accent">Hornet</span>
+                Detecção de <span className="hero-title-accent">thermal throttling</span> no
+                Android
               </h1>
               <p className="hero-lead">
-                Aplicativo Android sem root que acompanha quatro sinais do sistema em tempo real e
-                explica em português quando o aparelho está aquecendo ou sofrendo thermal throttling.
+                Aplicativo Android que acompanha quatro sinais do sistema em tempo real e explica em
+                linguagem natural quando o aparelho está apenas aquecendo ou sofrendo thermal
+                throttling.
               </p>
               <div className="hero-actions">
+                <a href="#introducao" className="btn-primary">
+                  Entender o problema
+                </a>
                 <a
                   href={FONTE_REPOSITORIO.repositorioUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-primary"
+                  className="btn-secondary"
                 >
                   <span>Ver repositório no GitHub</span>
                   <ExternalLinkIcon size={15} />
-                </a>
-                <a href="#introducao" className="btn-secondary">
-                  Entender o problema
                 </a>
               </div>
               <div className="grid-3">
@@ -84,7 +86,7 @@ export default function HomePage() {
         <SectionFrame
           id="como-funciona"
           title={SECTIONS[3].title}
-          lead="Os quatro sinais lidos no Android, o detector na série sintética e o simulador manual das sete regras."
+          lead="Os quatro sinais lidos no Android, a avaliação do detector estatístico e o simulador manual das sete regras."
           tone="page"
         >
           <Reveal>
@@ -160,6 +162,17 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+        </SectionFrame>
+
+        <SectionFrame
+          id="uso-de-ia"
+          title={SECTIONS[8].title}
+          lead="Transparência sobre o uso de inteligência artificial generativa como apoio ao desenvolvimento e à pesquisa."
+          tone="surface"
+        >
+          <Reveal>
+            <AiUsageSection />
+          </Reveal>
         </SectionFrame>
       </main>
 

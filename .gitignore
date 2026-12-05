@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Residuos locais do projeto Android ao alternar branches
+.gradle/
+.idea/
+.kotlin/
+build/
+app/build/
+core/
+gradle/
+local.properties

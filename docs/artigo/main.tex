@@ -170,20 +170,20 @@ As medições no ensaio no POCO X8 Pro e a revisão bibliográfica motivaram mel
     \item \textbf{Exportação CSV, carregamento e revisão da interface:} integraram-se o exportador \texttt{ExportadorTelemetriaCsv} (conectado à \texttt{MainActivity.kt} com a coluna de carregamento para apoiar a coleta em campo), o novo visual em cartões com tema claro/escuro e rótulo explícito ``Uso da CPU deste app'' (H5), e a caixa ``Bateria'' exibindo ``Carregando'' (com o aviso ``Carregar também aquece a bateria.''), ``Na bateria'' ou ``indisponível''.
 \end{itemize}
 
-A Figura~\ref{fig:telas} apresenta duas capturas da versão final do aplicativo: à esquerda, leitura real em repouso no estado \texttt{Normal} com o aparelho conectado ao carregador; à direita, o modo demonstração (faixa ``Simulação'') exibindo \texttt{Throttling confirmado} por teto de frequência imposto a 80\% com bateria a 40,2\celsius{} e estado de carregamento ausente (``indisponível'').
+A Figura~\ref{fig:telas} mostra duas capturas reais da versão final do aplicativo no Samsung Galaxy S25 Ultra, ambas sem carregador. À esquerda, o aparelho está em repouso e o estado é \texttt{Normal}. À direita, sob carga, o Android reportou status térmico 2 e o aplicativo confirmou \textit{throttling} com a bateria a 34,5\celsius{} e o teto de frequência em 64\% do máximo.
 
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{0.42\textwidth}
     \centering
-    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-repouso-carregando.png}
+    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-repouso-na-bateria.png}
 \end{minipage}
 \hspace{0.4cm}
 \begin{minipage}[t]{0.42\textwidth}
     \centering
-    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-demo-confirmado.png}
+    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-carga-confirmado-real.png}
 \end{minipage}
-\caption{Capturas da versão final do aplicativo. À esquerda: leitura real em repouso (\texttt{Normal}, 27,1\celsius, teto de 4473 MHz a 100\%, uso da CPU deste app em 1\% e caixa ``Bateria'' em ``Carregando''). À direita: modo demonstração com faixa ``Simulação'' (\texttt{Throttling confirmado} por teto imposto a 80\% e bateria a 40,2\celsius, uso de 87\%, status \texttt{Leve (1)} e caixa ``Bateria'' como ``indisponível'').}
+\caption{Capturas reais da versão final do aplicativo no Samsung Galaxy S25 Ultra, sem carregador. À esquerda: repouso, estado \texttt{Normal}, bateria a 26,9\celsius, frequência de 1017 de 4473 MHz, teto em 100\% e status térmico 0. À direita: carga, \texttt{Throttling confirmado} pelo status térmico 2, bateria a 34,5\celsius, frequência e teto em 2841 MHz (64\% do máximo) e uso da CPU do aplicativo em 98\%.}
 \label{fig:telas}
 \end{figure}
 

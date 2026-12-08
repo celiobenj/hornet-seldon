@@ -204,7 +204,7 @@ Os campos "Problema", "Método" e "Resultado" resumem o resumo (abstract) ou a p
   - Não houve evidência de dessensibilização ao longo do tempo.
 - Observação: o contexto é clínico, não de smartphones.
 
-**U6. Kay, Kola, Hullman e Munson (2016).** When (ish) is My Bus? User-centered Visualizations of Uncertainty in Everyday, Mobile Predictive Systems. CHI. DOI: https://doi.org/10.1145/2858036.2858558. Acesso fechado.
+**U6. Kay, Kola, Hullman e Munson (2016).** When (ish) is My Bus? User-centered Visualizations of Uncertainty in Everyday, Mobile Predictive Systems. CHI. DOI: https://doi.org/10.1145/2858036.2858558. PDF do autor salvo em `docs/pesquisa/fontes/R3/Kay2016-incerteza.pdf`.
 - Problema: usuários dependem de previsões em tempo real, mas podem não perceber que elas são incertas.
 - Método: revisão de literatura, levantamento com usuários de um app de transporte e projeto iterativo de visualizações de incerteza para telas pequenas, seguido de um experimento controlado.
 - Resultado (segundo o resumo): os "quantile dotplots" reduziram a variância das estimativas probabilísticas em cerca de 1,15 vez em comparação com gráficos de densidade e deram estimativas mais confiantes.

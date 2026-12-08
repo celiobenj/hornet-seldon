@@ -111,7 +111,7 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 | 7 | Protocolo de avaliação com colunas de referência separadas e matriz de confusão | R4 | Alto | Médio | #79 | Até 02/12 |
 | 8 | Sessão longa com CPU e GPU, sem carregador quando possível | R1, R2, R4 (P8) | Alto | Médio | #79 | Até 02/12 |
 | 9 | Persistência de duas leituras antes de mostrar PICO | R1, R3 | Médio | Baixo a médio | #78 (opcional) | Só se o "Simular pico" continuar funcionando |
-| 10 | Apresentar 45 °C como limite de estresse da bateria, e 38 e 40 °C como heurísticas provisórias | R1 (H6) | Médio | Baixo | #81, #82, #83 | Até 04/12 |
+| 10 | Apresentar 45 °C como escolha conservadora acima da faixa ótima da bateria (15 a 35 °C), 60 °C como teto com base na literatura, e 38 e 40 °C como heurísticas provisórias | R1 (H6) | Médio | Baixo | #81, #82, #83 | Até 04/12 |
 | 11 | Apresentar o Hornet como monitor para o usuário final, sem root nem USB, e não como medidor de taxa de quadros | R3 | Médio | Baixo | #81, #82, #83 | Até 04/12 |
 | 12 | Conferir com o TalkBack o anúncio da mudança de estado | R3 | Baixo | Baixo | #80 (se houver tempo) | Opcional |
 | 13 | Declarar que SoH e RUL não foram implementados e tratar a previsão da vida útil como trabalho futuro | R5 (H7) | Médio | Baixo | #81, #82, #83 | Até 04/12 |
@@ -129,7 +129,7 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 | Ponto | Divergência | Tratamento nesta síntese |
 |---|---|---|
 | H2 | R2: parcialmente apoiada. R4: sem evidência | O R4 avalia o status como verdade de referência única, e o R2 avalia o status como confirmação. As duas leituras são compatíveis: confirmação sim, verdade única não |
-| H6 | R1: parcialmente apoiada. R4: sem evidência | O R1 encontrou base para 45 °C e nenhuma para 38 e 40 °C. O R4 não encontrou valores numéricos. Prevalece o R1, com a ressalva do R4 |
+| H6 | R1: parcialmente apoiada. R4: sem evidência | O R1 encontrou base para a faixa ótima (15 a 35 °C) e para o teto de 60 °C, mas não para 45 °C como valor, nem para 38 e 40 °C. O R4 não encontrou valores numéricos. Prevalece o R1, com a ressalva do R4 |
 | R4, seção 5 | O documento declara que os vereditos finais não foram emitidos, o que o guia #63 exige | Vereditos consolidados aqui; o ajuste no R4 está na #79 |
 | Bantock et al. | Citado como 2020 no texto do R3 e como 2021 na referência do R3 e no R4 | Publicado on-line em 2020 e no volume de 2021. Usar 2021, como nas referências |
 | R3 | As partes interpretativas foram redigidas com apoio de IA e aguardam a conferência do autor, como o documento declara | Os vereditos do R3 usados aqui coincidem com os do R1 e do R2 |

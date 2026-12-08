@@ -26,7 +26,7 @@ Os PDFs de acesso aberto das fontes estão em [fontes/](fontes/), em uma pasta p
 | H3. Frequência ou teto baixos com uso alto e bateria quente indicam throttling | Parcialmente apoiada: o teto também cai por economia de energia ou política do fabricante |
 | H4. Z-score com janela de 10 é uma linha de base razoável | Parcialmente apoiada: leve e explicável, mas frágil com a resolução e os saltos do sensor |
 | H5. O uso de CPU do próprio app representa a carga | Refutada para jogos e outros apps, porque mede só o Hornet |
-| H6. Os limiares atuais têm base | Parcialmente apoiada: 45 °C tem base; 38 e 40 °C são heurísticas provisórias |
+| H6. Os limiares atuais têm base | Parcialmente apoiada: o teto de 60 °C e a faixa ótima de 15 a 35 °C têm base; 45 °C é escolha conservadora; 38 e 40 °C são heurísticas provisórias |
 | H7. Dá para prever a vida útil da bateria sem root | Parcialmente apoiada: há método por tensão em aparelhos móveis, mas exige protocolo longo e capacidade medida; fica como trabalho futuro |
 
 **Onde o Hornet se posiciona.** As soluções que classificam throttling são APIs para desenvolvedores, e as que reúnem vários sinais exigem cabo USB, adb ou ambiente de desenvolvimento. O Hornet é um monitor contínuo para o usuário final, sem root nem USB, que combina quatro sinais em um estado com o motivo escrito.

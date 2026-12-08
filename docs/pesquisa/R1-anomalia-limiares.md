@@ -98,7 +98,7 @@ Total de fontes fichadas nesta revisão: **27 referências** agrupadas em **26 f
 
 ### Critério de arquivamento de PDFs
 
-Foram salvos em `docs/pesquisa/fontes/R1/` apenas **7 PDFs de acesso aberto** (Gold Open Access ou preprints oficiais do arXiv), todos verificados individualmente quanto ao cabeçalho `%PDF-`, tamanho de arquivo e extração legível de texto confirmando correspondência exata com o artigo citado:
+Foram salvos em `docs/pesquisa/fontes/R1/` **13 PDFs**: 7 de acesso aberto baixados na revisão inicial e 6 incluídos depois (versões abertas da editora ou cópias dos autores), todos verificados individualmente quanto ao cabeçalho `%PDF-`, tamanho de arquivo e extração legível de texto confirmando correspondência exata com o artigo citado:
 
 | Fonte | Arquivo em `docs/pesquisa/fontes/R1/` | Origem de acesso aberto |
 |---|---|---|
@@ -109,8 +109,14 @@ Foram salvos em `docs/pesquisa/fontes/R1/` apenas **7 PDFs de acesso aberto** (G
 | F14 | `Alawi2025-bateria.pdf` | Gold OA CC BY, MDPI *Batteries* (15,4 MB) |
 | F21 | `Pu2023-superficie.pdf` | Preprint oficial arXiv (`arXiv:2304.06512`, 488 KB) |
 | F22 | `Zhou2022-throttling.pdf` | Preprint oficial arXiv (`arXiv:2206.10849`, 1,21 MB) |
+| F03 | `Etgar2023-limites-arredondamento.pdf` | Acesso aberto, *Heliyon* (versão da editora) |
+| F08 | `Chandola2009-anomalias.pdf` | Cópia dos autores (University of Minnesota) |
+| F09 | `Leys2013-mad.pdf` | Pós-print dos autores (ORBilu, Universidade de Luxemburgo) |
+| F15 | `Ma2018-temperatura-bateria.pdf` | Acesso aberto, ScienceDirect (versão da editora) |
+| F18 | `Sahin2016-desempenho-sustentavel.pdf` | Cópia dos autores (Boston University) |
+| F20 | `He2020-bateria-termometro.pdf` | Cópia dos autores (University of Michigan) |
 
-As fontes de acesso aberto cujos portais retornaram página HTML de proteção ou redirecionamento ao download automatizado (F02 no PVLDB, F03 no PMC, F07 na SpringerOpen e F15 na ScienceDirect) não tiveram arquivo salvo e entram apenas com DOI/URL verificada. As fontes pagas ou restritas (F06, F08, F09, F10, F11, F13, F16, F17, F18, F19 e F20) entram apenas como referência bibliográfica com DOI/URL, sem PDF. A fonte F24 (KIM et al., 2021) já possui PDF arquivado em `docs/pesquisa/fontes/R2/Kim2021-ztt-dvfs.pdf` e não foi duplicada em R1. As fontes F23, F25 e F26 são documentações oficiais em HTML, citadas por URL ativa.
+As fontes de acesso aberto cujos portais retornaram página HTML de proteção ou redirecionamento ao download automatizado (F02 no PVLDB e F07 na SpringerOpen) não tiveram arquivo salvo e entram apenas com DOI/URL verificada. As fontes pagas ou restritas (F06, F10, F11, F13, F16, F17 e F19) entram apenas como referência bibliográfica com DOI/URL, sem PDF. A fonte F24 (KIM et al., 2021) já possui PDF arquivado em `docs/pesquisa/fontes/R2/Kim2021-ztt-dvfs.pdf` e não foi duplicada em R1. As fontes F23, F25 e F26 são documentações oficiais em HTML, citadas por URL ativa.
 
 ## 3. Fichamento das fontes
 
@@ -151,7 +157,7 @@ As fontes de acesso aberto cujos portais retornaram página HTML de proteção o
 - **Ano:** 2023
 - **Tipo / acesso:** Artigo científico revisado por pares (*Heliyon*, Gold OA via PMC)
 - **DOI ou URL:** https://doi.org/10.1016/j.heliyon.2023.e13655 | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9982614/
-- **Arquivo no repositório:** Não arquivado em PDF (somente referência com DOI/URL PMC; o download automatizado retornou HTML)
+- **Arquivo no repositório:** `docs/pesquisa/fontes/R1/Etgar2023-limites-arredondamento.pdf`
 - **Problema:** Avaliar como o arredondamento e a quantização de medições reais distorcem os limites clássicos de 3 desvios padrão em gráficos de controle estatístico (como Shewhart), que assumem leituras contínuas.
 - **Método:** Modelagem analítica da distribuição discreta produzida pelo arredondamento sobre um processo contínuo e dimensionamento de limites de controle guiado pelo comprimento médio de sequência (Average Run Length, ARL), levando em conta o deslocamento entre a média do processo e a grade de quantização.
 - **Resultado:** Prova que aplicar limites simétricos tradicionais de 3 desvios (cujo ARL nominal sob controle é de cerca de 370 amostras) sem considerar o passo de arredondamento distorce tanto o ARL sob controle quanto o ARL fora de controle. Quando o passo de quantização não é desprezível frente ao desvio padrão local, ocorrem tanto perda de sensibilidade quanto desvios severos na taxa de falsos alarmes.
@@ -219,9 +225,9 @@ As fontes de acesso aberto cujos portais retornaram página HTML de proteção o
 - **Título:** Anomaly detection: a survey
 - **Autores:** Varun Chandola, Arindam Banerjee e Vipin Kumar
 - **Ano:** 2009
-- **Tipo / acesso:** Artigo de revisão clássico revisado por pares (*ACM Computing Surveys*, acesso restrito)
+- **Tipo / acesso:** Artigo de revisão clássico revisado por pares (*ACM Computing Surveys*, acesso restrito na editora; cópia dos autores disponível)
 - **DOI ou URL:** https://doi.org/10.1145/1541880.1541882
-- **Arquivo no repositório:** Não arquivado em PDF (fonte restrita na ACM; apenas referência com DOI)
+- **Arquivo no repositório:** `docs/pesquisa/fontes/R1/Chandola2009-anomalias.pdf` (cópia dos autores)
 - **Problema:** Estruturar a taxonomia geral de detecção de anomalias em diferentes domínios, comparando pressupostos, complexidade computacional e modos de falha de métodos estatísticos, de classificação, de vizinhança e de agrupamento.
 - **Método:** Revisão abrangente da literatura de detecção de anomalias, classificando os eventos em anomalias pontuais, contextuais e coletivas.
 - **Resultado:** Mostra que técnicas estatísticas paramétricas (como escores baseados em média e desvio padrão) são interpretáveis e computacionalmente muito baratas quando a distribuição real respeita as hipóteses do modelo, mas produzem excesso de falsos alarmes ou perda de detecção diante de não estacionariedade, não normalidade ou contexto ignorado. Ressalta que séries temporais frequentemente apresentam anomalias contextuais e coletivas que testes pontuais isolados não capturam.
@@ -233,9 +239,9 @@ As fontes de acesso aberto cujos portais retornaram página HTML de proteção o
 - **Título:** Detecting outliers: do not use standard deviation around the mean, use absolute deviation around the median
 - **Autores:** Christophe Leys, Christophe Ley, Olivier Klein, Philippe Bernard e Laurent Licata
 - **Ano:** 2013
-- **Tipo / acesso:** Artigo científico revisado por pares (*Journal of Experimental Social Psychology*, Elsevier, acesso restrito)
+- **Tipo / acesso:** Artigo científico revisado por pares (*Journal of Experimental Social Psychology*, Elsevier, acesso restrito na editora; pós-print dos autores disponível)
 - **DOI ou URL:** https://doi.org/10.1016/j.jesp.2013.03.013
-- **Arquivo no repositório:** Não arquivado em PDF (fonte paga/restrita; apenas referência com DOI)
+- **Arquivo no repositório:** `docs/pesquisa/fontes/R1/Leys2013-mad.pdf` (pós-print dos autores)
 - **Problema:** Expor as limitações estatísticas da regra clássica de `média +- 3 * desvio padrão` (z-score) na detecção de outliers, em especial em amostras pequenas.
 - **Método:** Comparação estatística entre média/desvio padrão e mediana/MAD (com fator de consistência `1,4826` para equivalência à distribuição normal), usando o conceito de ponto de ruptura (breakdown point).
 - **Resultado:** Demonstra que média e desvio padrão têm ponto de ruptura de 0% (uma única observação extrema distorce ambos os estimadores e pode mascarar anomalias seguintes), pressupõem normalidade e perdem eficácia em amostras pequenas. Em contraste, mediana e MAD atingem ponto de ruptura próximo de 50%, sendo sugerido o critério de `2,5` a `3,0` vezes o MAD ajustado.
@@ -321,7 +327,7 @@ As fontes de acesso aberto cujos portais retornaram página HTML de proteção o
 - **Ano:** 2018
 - **Tipo / acesso:** Artigo de revisão clássico revisado por pares (*Progress in Natural Science: Materials International*, Elsevier OA)
 - **DOI ou URL:** https://doi.org/10.1016/j.pnsc.2018.11.002
-- **Arquivo no repositório:** Não arquivado em PDF (somente referência com DOI; o portal ScienceDirect aplica proteção contra download automatizado)
+- **Arquivo no repositório:** `docs/pesquisa/fontes/R1/Ma2018-temperatura-bateria.pdf`
 - **Problema:** Caracterizar sistematicamente os efeitos de baixas e altas temperaturas sobre desempenho, envelhecimento e segurança eletroquímica de baterias de íon-lítio.
 - **Método:** Revisão detalhada da literatura eletroquímica sobre perda de capacidade, crescimento de impedância interna, decomposição de eletrólito e limiares de fuga térmica em toda a faixa operacional da célula.
 - **Resultado:** Reporta faixa operacional ampla de `-20 °C` a `60 °C` para células de íon-lítio e delimita `15 °C` a `35 °C` como faixa ótima. Evidencia que operar em torno de `40 °C` a `45 °C` acelera reações colaterais, engrossamento da camada SEI e queda de capacidade, enquanto superar `60 °C` acentua a instabilidade estrutural e o risco de fuga térmica.
@@ -361,9 +367,9 @@ As fontes de acesso aberto cujos portais retornaram página HTML de proteção o
 - **Título:** Providing sustainable performance in thermally constrained mobile devices
 - **Autores:** Onur Sahin e Ayse Kivilcim Coskun
 - **Ano:** 2016
-- **Tipo / acesso:** Artigo científico em anais de conferência revisado por pares (ACM/IEEE ESTIMedia, acesso restrito)
+- **Tipo / acesso:** Artigo científico em anais de conferência revisado por pares (ACM/IEEE ESTIMedia, acesso restrito na editora; cópia dos autores disponível)
 - **DOI ou URL:** https://doi.org/10.1145/2993452.2994309
-- **Arquivo no repositório:** Não arquivado em PDF (fonte restrita na ACM; apenas referência com DOI)
+- **Arquivo no repositório:** `docs/pesquisa/fontes/R1/Sahin2016-desempenho-sustentavel.pdf` (cópia dos autores)
 - **Problema:** Analisar como restrições de temperatura de superfície (skin) levam políticas reativas de throttling em smartphones a degradar severamente a qualidade de serviço (QoS) sob cargas contínuas.
 - **Método:** Caracterização experimental das políticas térmicas de um smartphone comercial (Google Nexus 5) sob cargas sustentadas e proposição de gerenciamento térmico consciente de QoS dentro do orçamento térmico de superfície e bateria.
 - **Resultado:** Documenta que smartphones operam sob faixas de conforto de temperatura de superfície entre `34 °C` e `43 °C`. No Google Nexus 5, o controle real de throttling por histerese de superfície reduz o teto de frequência da CPU em degraus definidos: a `40 °C` limita de `2,2 GHz` para `1,9 GHz`; a `42 °C` reduz para `1,5 GHz`; e a `44 °C` reduz para `1,1 GHz`. Estratégias orientadas a QoS obtiveram até 8 vezes mais tempo de desempenho sustentado em relação ao controle reativo padrão.
@@ -389,9 +395,9 @@ As fontes de acesso aberto cujos portais retornaram página HTML de proteção o
 - **Título:** Mobile device batteries as thermometers
 - **Autores:** Liang He, Youngmoon Lee e Kang G. Shin
 - **Ano:** 2020
-- **Tipo / acesso:** Artigo científico revisado por pares (*Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies*, acesso restrito)
+- **Tipo / acesso:** Artigo científico revisado por pares (*Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies*, acesso restrito na editora; cópia dos autores disponível)
 - **DOI ou URL:** https://doi.org/10.1145/3381015 | https://rtcl.eecs.umich.edu/rtclweb/pubs/2020/he2020imwutbat.html
-- **Arquivo no repositório:** Não arquivado em PDF (fonte restrita na ACM; apenas referência com DOI e página institucional)
+- **Arquivo no repositório:** `docs/pesquisa/fontes/R1/He2020-bateria-termometro.pdf` (cópia dos autores)
 - **Problema:** Modelar a relação termodinâmica entre a temperatura medida na bateria do smartphone, a temperatura ambiente e o calor gerado internamente por corrente elétrica e atividade de CPU.
 - **Método:** Desenvolvimento do modelo termodinâmico BaT (Batteries-as-Thermometers) incorporando transferência de calor, inércia térmica e autoaquecimento elétrico, validado em 6 smartphones Android comerciais (linhas Nexus, Pixel e Galaxy) em 19 ensaios de laboratório e 36 experimentos de campo.
 - **Resultado:** Estimou a temperatura ambiente a partir do sensor da bateria com erro médio de `1,25 °C` após compensar a inércia térmica e o calor interno da CPU e da corrente da bateria. Confirma empiricamente que a bateria atua como reservatório térmico de resposta amortecida (atraso de dezenas de segundos a minutos em relação a variações rápidas do SoC) e fortemente deslocado pela temperatura ambiente e pelo carregamento.
@@ -674,7 +680,7 @@ As recomendações abaixo alimentam diretamente a síntese R6 (Issue #63) e sepa
 
 ### Limitações da revisão bibliográfica
 
-- **Acesso restrito em parte das fontes:** onze fontes científicas e técnicas (F06, F08, F09, F10, F11, F13, F16, F17, F18, F19 e F20) são publicações pagas ou restritas e quatro fontes abertas (F02, F03, F07 e F15) tiveram download automatizado bloqueado pelos respectivos portais; nessas fontes, a síntese apoiou-se em resumos, metadados verificados, catálogos oficiais e resultados secundários cruzados, sem leitura integral do PDF arquivado localmente. Os 7 PDFs em `docs/pesquisa/fontes/R1/` (F01, F04, F05, F12, F14, F21 e F22) foram baixados e conferidos diretamente.
+- **Acesso restrito em parte das fontes:** sete fontes científicas e técnicas (F06, F10, F11, F13, F16, F17 e F19) são publicações pagas ou restritas e duas fontes abertas (F02 e F07) tiveram download automatizado bloqueado pelos respectivos portais; nessas fontes, a síntese apoiou-se em resumos, metadados verificados, catálogos oficiais e resultados secundários cruzados, sem leitura integral. Os 13 PDFs em `docs/pesquisa/fontes/R1/` (F01, F03, F04, F05, F08, F09, F12, F14, F15, F18, F20, F21 e F22) foram conferidos no texto completo.
 - **Ausência de estudos que testem exatamente o cenário Android sem root em jogos:** a literatura acadêmica sobre throttling em smartphones (F18, F19, F21, F24) costuma operar com acesso privilegiado ao kernel (`sysfs`, DVFS ou `HardwarePropertiesManager`) e instrumentação externa, enquanto estudos recentes de detecção estatística em temperatura (F05) concentram-se em sensores ambientais IoT e estudos recentes de baterias de íon-lítio (F14) concentram-se em veículos elétricos.
 - **Bases institucionais fechadas não consultadas via Portal CAPES:** as buscas priorizaram acesso aberto e metadados indexados disponíveis publicamente em 30/11/2026; uma revisão sistemática futura em Scopus e Web of Science pode ampliar a cobertura de estudos empíricos recentes (2023 a 2026) sobre telemetria térmica móvel sem privilégios.
 - **Variação proprietária entre fabricantes:** tabelas internas de trip points, compensação de temperatura de carcaça (`SKIN`) e políticas de limitação de broadcasts (`ACTION_BATTERY_CHANGED`) variam por fabricante e versão do Android (como o comportamento de P2 no Android 16 da Xiaomi) e raramente são documentadas publicamente.

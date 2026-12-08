@@ -76,7 +76,7 @@ Os campos "Problema", "Método" e "Resultado" resumem o resumo (abstract) ou a p
 - O que faltou: o estimador depende de calibração por aparelho e de controle do DVFS, fora do alcance de um app comum.
 - O que aproveitamos: a temperatura que importa ao usuário foi estimada combinando vários sensores e indicadores de desempenho, e não por um sensor isolado (H1).
 
-**A3. Bantock, Al-Hashimi e Merrett (2020).** Mitigating Interactive Performance Degradation From Mobile Device Thermal Throttling. IEEE Embedded Systems Letters. DOI: https://doi.org/10.1109/les.2020.2991327. Acesso fechado.
+**A3. Bantock, Al-Hashimi e Merrett (2020).** Mitigating Interactive Performance Degradation From Mobile Device Thermal Throttling. IEEE Embedded Systems Letters. DOI: https://doi.org/10.1109/les.2020.2991327. Acesso fechado na editora; versão aceita pelos autores em `docs/pesquisa/fontes/R4/Bantock2021-throttling-interativo.pdf`.
 - Problema: cargas sustentadas (jogos 3D, realidade virtual e aumentada) fazem o pico de potência passar do envelope térmico sustentável; o throttling padrão limita a frequência do SoC.
 - Método: experimentos num smartphone moderno com sequências de aplicativos reais; proposta de "task utilization scaling" como alternativa ao limite de frequência.
 - Resultado (segundo o resumo): o limite de frequência aumentou os defeitos de taxa de quadros em até 146%; a proposta reduziu esses defeitos em até 18% ou a temperatura de superfície em até 2 °C.
@@ -338,8 +338,9 @@ PDFs de acesso aberto guardados em `docs/pesquisa/fontes/R3/` (baixados em 29/11
 | A7 | `Setiawati2024-genshin.pdf` | site do periódico Infoman's |
 | A8 | `Freitas2025-adas.pdf` | repositório institucional da UFLA |
 | U5 | `Ancker2017-alertas.pdf` | BMC (acesso aberto) |
+| U6 | `Kay2016-incerteza.pdf` | cópia dos autores |
 
-A2 tem versão no repositório da Universidade de Edimburgo, mas o download automático devolveu uma página HTML em vez do PDF. Por isso, A2 fica só como referência com DOI. As demais fontes acadêmicas (A3, A4, A5, A6 e U6) são de acesso fechado e entram só como referência com DOI. As fontes F, T e U1 a U4 são páginas web, citadas por URL.
+A2 tem versão no repositório da Universidade de Edimburgo, mas o download automático devolveu uma página HTML em vez do PDF. Por isso, A2 fica só como referência com DOI. As demais fontes acadêmicas (A4, A5 e A6) são de acesso fechado e entram só como referência com DOI. A3 tem a versão aceita pelos autores em `docs/pesquisa/fontes/R4/Bantock2021-throttling-interativo.pdf`, e U6 tem cópia dos autores nesta pasta. As fontes F, T e U1 a U4 são páginas web, citadas por URL.
 
 ## 11. Referências (ABNT NBR 6023)
 

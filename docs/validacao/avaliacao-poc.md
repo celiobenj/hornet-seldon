@@ -4,7 +4,7 @@
 **Responsáveis:** Marcelo (roteiro, análise e documento) e Bruno (coleta no aparelho físico)
 **Revisor:** Célio
 **Branch:** `feature/qa-validacao-poc`
-**Status:** método definido e uma sessão real analisada (seção 5). A sessão não tem rótulo de cenário nem leituras `sys_*`, e o aparelho não é o POCO X8 Pro do M3. As lacunas estão nas seções 5.5 e 9.
+**Status:** método definido e uma sessão real analisada (seção 5). A sessão não tem rótulo de cenário nem leituras `sys_*`, e foi feita no Samsung Galaxy S24 FE do Bruno, não no POCO X8 Pro do M3. As lacunas estão nas seções 5.5 e 9.
 
 ## 1. Objetivo
 
@@ -29,7 +29,7 @@ Este documento segue o protocolo da seção 8 do R4 (`docs/pesquisa/R4-avaliacao
 | Commit do APK | não consta no CSV. Confirmar com o Bruno |
 | Pacote | `dev.hornet.observability` |
 | Conexão | USB com depuração ativada, salvo indicação contrária na planilha |
-| Aparelho da sessão de 03/12 | Não consta no CSV. Não é o POCO X8 Pro do M3: a frequência máxima é 3110 MHz (o POCO tem grupos de 2200, 3200 e 3400 MHz) e o teto de frequência é legível (no POCO a leitura é negada, P1). Modelo e versão do Android a confirmar com o Bruno |
+| Aparelho da sessão de 03/12 | Samsung Galaxy S24 FE do Bruno (confirmado pela equipe em 08/12/2026; o CSV não registra o modelo). Coerente com os dados: frequência máxima de 3110 MHz (o POCO tem grupos de 2200, 3200 e 3400 MHz) e teto de frequência legível (no POCO a leitura é negada, P1). Versão do Android ainda não registrada |
 
 ## 4. Referências separadas
 
@@ -114,7 +114,7 @@ Como ler a tabela:
 - Repouso, carga no app, jogo e recuperação não estão separados. Não há linha de base fria nem transição de Normal para throttling.
 - O aparelho estava carregando em todas as amostras, o que aumenta a temperatura e pode ter mantido o status térmico alto.
 - O CSV não tem as colunas `sys_*` nem a coluna de cenário que o script de `docs/validacao/coleta/` gera. A comparação com a leitura direta pelo `adb` não foi feita.
-- É uma sessão de um aparelho ainda não identificado.
+- É uma sessão de um único aparelho (Galaxy S24 FE), sem a versão do Android registrada.
 
 ## 6. CT-47 e CT-48
 

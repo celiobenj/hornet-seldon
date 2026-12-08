@@ -1,0 +1,301 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{colortbl}
+\usepackage[hyphens]{url}
+
+% Macro tipografico para graus Celsius compativel com pdfLaTeX
+\newcommand{\celsius}{\ensuremath{\,^\circ\mathrm{C}}}
+
+% Tipos de coluna padronizados para tabelas com tabularx e booktabs
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\setlist{itemsep=1pt, topsep=2pt, parsep=0pt, leftmargin=1.4em}
+
+\sloppy
+
+\title{Observabilidade Térmica e Classificação Determinística de Thermal Throttling em Android sem Root}
+
+\author{
+  Célio Lima Benjamim\inst{1},
+  Bruno Bras Barros\inst{1},
+  Eduardo Weber Martins Negreiros\inst{1},\\
+  David Gabriel Marinho Israel\inst{1},
+  Marcelo Heitor de Almeida Lira\inst{1}
+}
+
+\address{
+  Universidade do Estado do Amazonas (UEA), Residência Tecnológica SELDON\\
+  Equipe Hornet, Trilha A (Inteligência Artificial), Manaus/AM, Brasil
+  \email{\{clb.eng24, bbb.snf24, ewmn.eng25\}@uea.edu.br}
+  \email{\{dgmis.eng24, mhdal.snf23\}@uea.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{resumo}
+Smartphones Android reduzem dinamicamente a frequência de operação ao superaquecer (\textit{thermal throttling}), degradando a fluidez de jogos móveis. Embora a temperatura da bateria seja legível sem \textit{root}, sua inércia térmica a torna um indicador indireto. Apresenta-se um monitor térmico Android sem \textit{root}, sem cabo USB e sem modelo de aprendizado de máquina, em arquitetura hexagonal leve de dois módulos (\texttt{core} em Kotlin puro e \texttt{app} em Jetpack Compose). A solução combina linha de base estatística (janela móvel, z-score unilateral e limiar de 45\celsius) com um classificador determinístico de sete regras sobre bateria, \texttt{cpufreq}, uso de CPU do próprio processo e status térmico do \texttt{PowerManager}, incluindo estado de carregamento e exportação CSV. Consolidam-se seis hipóteses (H1 a H6), resultados sintéticos (revocação de 100,00\% e 2,70\% de falsos positivos), 227 testes unitários automatizados, medições em Moto G60, POCO X8 Pro e emulador, e uma validação em campo de 27 min (324 amostras em um Samsung Galaxy S24 FE carregando), na qual o aplicativo confirmou \textit{throttling} em 99,4\% das amostras (status térmico $\ge 2$) sem falsos picos do detector estatístico, enquanto a temperatura isolada obteve 0,0\% de revocação, com limitações explícitas de circularidade e ausência de rótulo de cenário. Conclui-se que a observabilidade térmica determinística sem \textit{root} é viável como linha de base leve, explicável e reprodutível antes da adoção de modelos de aprendizado de máquina.
+\end{resumo}
+
+\begin{abstract}
+Android smartphones throttle processor frequency when overheating, degrading mobile gaming responsiveness. Although battery temperature is readable without root access, thermal inertia makes it an indirect indicator. This paper presents a non-rooted, cable-free, deterministic Android thermal monitor without machine learning, structured in a lightweight hexagonal architecture with two modules (\texttt{core} in pure Kotlin and \texttt{app} in Jetpack Compose). It combines a statistical baseline (moving window, one-sided z-score, and 45\celsius{} threshold) with a seven-rule classifier integrating battery temperature, \texttt{cpufreq} frequencies, process CPU usage, and \texttt{PowerManager} thermal status, plus charging-state sensing and CSV export. The study consolidates six hypotheses (H1 to H6), synthetic results (100.00\% recall and 2.70\% false positives), 227 automated unit tests, measurements on Moto G60, POCO X8 Pro, and an emulator, and a 27-minute field validation session (324 samples while charging on a Samsung Galaxy S24 FE), in which the app confirmed throttling in 99.4\% of samples (thermal status $\ge 2$) with zero false spikes from the statistical detector, whereas standalone battery temperature achieved 0.0\% recall, alongside explicit circularity and unlabeled-scenario limitations. The findings confirm the feasibility of non-rooted deterministic thermal observability as a lightweight, explainable, and reproducible baseline prior to introducing machine learning models.
+\end{abstract}
+
+\section{Introdução}
+\label{sec:introducao}
+
+O \textit{thermal throttling} é o mecanismo pelo qual o sistema operacional reduz dinamicamente a frequência e a tensão dos processadores quando o aparelho superaquece, com o objetivo de proteger o hardware e manter o conforto térmico ao toque \cite{bhat2019,sahin2016}. Em smartphones modernos, que concentram processadores heterogêneos em gabinetes compactos com dissipação passiva, esse mecanismo é acionado sob cargas prolongadas e intensivas, como jogos móveis, acarretando queda na taxa de quadros e perda perceptível de fluidez, geralmente notada pelo usuário apenas quando o desempenho já foi degradado \cite{bhat2019,bantock2021}.
+
+Em aplicativos Android comuns, sem acesso \textit{root} e sem cabo USB, sensores internos do conjunto de chips (\textit{System-on-Chip}, SoC), estatísticas globais de CPU em \texttt{/proc/stat} e, em parte dos modelos, o teto de frequência em \texttt{scaling\_max\_freq} são restringidos pelo sistema \cite{aosp_thermal,linux_cpufreq}. Além disso, as soluções existentes expõem uma lacuna prática: interfaces que classificam \textit{throttling} nativamente destinam-se a desenvolvedores \cite{android_thermal_api}; ferramentas de perfilamento multi-sinal exigem cabo USB ou ambiente de desenvolvimento \cite{perfetto_docs,perfdog_docs}; e testes de estresse para o usuário final avaliam apenas cargas sintéticas próprias \cite{ul_3dmark,textsdev_throttle}.
+
+Diante desse cenário, formula-se o seguinte problema de pesquisa: \textit{como oferecer ao usuário final, em especial jogadores móveis, um monitor contínuo em tempo real, sem root nem cabo USB, capaz de detectar aquecimento anormal da bateria e classificar estados de thermal throttling de forma determinística, explicável e resiliente à ausência parcial de sinais?} Essa questão orienta este trabalho na construção de uma linha de base mensurável antes da adoção de qualquer modelo de aprendizado de máquina \cite{zinkevich2021}. Para respondê-la e fundamentar a solução proposta, formularam-se seis hipóteses de pesquisa, avaliadas por revisão bibliográfica e evidências empíricas:
+\begin{itemize}
+    \item \textbf{H1:} a temperatura da bateria isolada não basta para detectar \textit{thermal throttling}.
+    \item \textbf{H2:} o status térmico oficial do Android (\texttt{PowerManager.getCurrentThermalStatus}) atua como confirmação de \textit{throttling}.
+    \item \textbf{H3:} frequência atual ou teto reduzidos, junto a uso alto de CPU e bateria quente, indicam \textit{throttling}.
+    \item \textbf{H4:} z-score em janela de 10 leituras ($k = 3$, piso de 0,1\celsius) é uma linha de base razoável para picos.
+    \item \textbf{H5:} o uso de CPU do próprio processo substitui adequadamente a carga global quando bloqueada.
+    \item \textbf{H6:} os limiares térmicos e operacionais adotados possuem base na literatura.
+\end{itemize}
+
+Com foco nesse problema e nas seis hipóteses, o objetivo deste trabalho é projetar, implementar, fundamentar e avaliar a solução proposta, combinando uma linha de base estatística de temperatura da bateria (fase 1) com um classificador determinístico multi-sinal de \textit{thermal throttling} (fases 2 e 3), sem embarcar modelos de aprendizado de máquina nesta entrega.
+
+O restante deste trabalho está organizado da seguinte forma: na Seção~\ref{sec:trabalhos}, apresentam-se os trabalhos relacionados e o posicionamento da solução frente às ferramentas existentes; na Seção~\ref{sec:metodologia}, descrevem-se a arquitetura hexagonal leve, o detector estatístico, o classificador multi-sinal e o protocolo de avaliação; na Seção~\ref{sec:desenvolvimento}, detalham-se a implementação do aplicativo e os ajustes integrados após evidências empíricas; na Seção~\ref{sec:avaliacao}, discutem-se os resultados sintéticos, os ensaios em dispositivos, a validação em campo, os vereditos das hipóteses e as ameaças à validade; e, na Seção~\ref{sec:conclusao}, consolidam-se as conclusões e os trabalhos futuros.
+
+\section{Trabalhos Relacionados}
+\label{sec:trabalhos}
+
+A seleção dos trabalhos relacionados seguiu uma revisão bibliográfica sistemática organizada em quatro frentes temáticas alinhadas ao escopo deste estudo (detecção de anomalias e limiares térmicos; frequência de CPU e gerenciamento térmico; soluções existentes e experiência de uso; e métodos de avaliação e validação), consolidadas em síntese bibliográfica. A triagem empregou dois filtros sucessivos sobre bases científicas (arXiv, OpenAlex, Crossref, ACM Digital Library, IEEE Xplore, PLOS ONE e ScienceDirect) e documentações oficiais (Android Developers, AOSP e kernel Linux): no \textbf{Filtro 1}, realizou-se a leitura de título e resumo para descartar estudos fora do domínio térmico móvel, soluções baseadas em hardware externo de resfriamento e fontes sem DOI ou URL verificável; no \textbf{Filtro 2}, selecionaram-se trabalhos aderentes ao problema de \textit{thermal throttling}, detecção de anomalias em séries de temperatura ou monitoramento térmico móvel que apresentassem metodologia e critérios avaliativos explícitos.
+
+A seguir, sintetizam-se os principais estudos selecionados após os dois filtros:
+\begin{itemize}
+    \item \textbf{Análise de potência e térmica em plataformas móveis \cite{bhat2019}:} o estudo investiga o impacto do governor térmico no desempenho de jogos; aplica medição externa de potência, acesso ao \textit{kernel} e controlador potência-temperatura em Nexus 6P e Odroid-XU3; reporta redução mediana de até 34\% na taxa de quadros (Paper.io de 35 para 23 FPS). Faltou operar sem privilégios administrativos nem hardware externo, requisitos essenciais da solução proposta.
+    \item \textbf{zTT: DVFS baseado em aprendizado por reforço \cite{kim2021}:} a proposta aborda a eliminação de \textit{throttling} sob governadores como \texttt{schedutil}; usa aprendizado por reforço profundo (DRL) embarcado no \textit{kernel} com temperaturas, frequências e carga em smartphone real; alcança mitigação proativa com custo de 45 a 150 mW e latência de 30 a 183 ms. Faltou eliminar a exigência de acesso ao \textit{kernel} e o custo energético adicional do modelo treinado.
+    \item \textbf{Detecção estatística interpretável em séries de temperatura \cite{pires2026}:} o trabalho analisa detectores leves em séries de temperatura IoT; compara z-score, filtro de Hampel e Isolation Forest; o z-score obtém revocação de 1,000 e F1-score de 0,933 no cenário de picos esparsos em 3,20 ms contra 1007,11 ms do Isolation Forest. Faltou integração multi-sinal e validação em dispositivos móveis Android.
+    \item \textbf{Restrições térmicas e desempenho interativo \cite{sahin2016,bantock2021}:} esses estudos investigam a degradação interativa sob restrições térmicas em smartphones; o primeiro \cite{sahin2016} analisa o aquecimento de processador, bateria e carcaça sob cargas contínuas e propõe gerenciamento em tempo de execução para sustentar a qualidade de serviço (QoS), enquanto o segundo \cite{bantock2021} compara limitação de frequência com escalonamento por utilização da tarefa em smartphone moderno. Faltou oferecer observabilidade contínua para o usuário final sem acesso privilegiado ao escalonador.
+\end{itemize}
+
+Em complemento, o levantamento de ferramentas existentes e fundamentos teóricos mostrou que APIs oficiais como Thermal API do ADPF, \texttt{PowerManager} e Thermal HAL atendem desenvolvedores \cite{android_thermal_api,android_powermanager,aosp_thermal}, ferramentas como Perfetto e PerfDog exigem cabo USB ou depuração \cite{perfetto_docs,perfdog_docs}, e testes de estresse como 3DMark e CPU \& GPU Throttling Test avaliam apenas cargas próprias \cite{ul_3dmark,textsdev_throttle}. Na fundamentação dos sinais, métodos estatísticos não supervisionados dispensam rótulos \cite{chandola2009,blazquezgarcia2021}, porém média e desvio padrão são sensíveis a valores extremos \cite{leys2013}, janelas curtas aumentam o ruído das estimativas \cite{wang2024} e medições arredondadas distorcem gráficos de controle estatístico \cite{etgar2023}. A literatura confirma ainda a inércia térmica da bateria \cite{he2020}, a influência da temperatura ambiente e do carregamento \cite{pu2023,kim2021}, os efeitos térmicos e limites de degradação de baterias de íon-lítio \cite{alawi2025,ma2018}, os requisitos de segurança de equipamentos eletrônicos \cite{iec2023}, o uso de precisão-revocação em classes raras \cite{saito2015}, o risco de fadiga de alertas \cite{ancker2017}, a visualização de incerteza em sistemas móveis e acessibilidade \cite{kay2016,w3c_wcag_color}, e o papel do \texttt{cpufreq} \cite{linux_cpufreq}.
+
+A Tabela~\ref{tab:cruzada} apresenta a matriz de referência cruzada entre os trabalhos e ferramentas selecionados segundo cinco critérios aderentes ao cenário deste trabalho.
+
+\begin{table}[htbp]
+\centering
+\caption{Referência cruzada dos trabalhos relacionados e ferramentas segundo os critérios do projeto.}
+\label{tab:cruzada}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{L C{1.30cm} C{1.55cm} C{1.75cm} C{1.45cm} C{1.55cm}}
+\toprule
+\textbf{Estudo / Solução} & \textbf{Sem root} & \textbf{Multi-sinal} & \textbf{Linha de base leve} & \textbf{Tempo real} & \textbf{Aparelho real} \\
+\midrule
+Análise potência-térmica \cite{bhat2019} & - & X & - & X & X \\
+zTT (DVFS com DRL) \cite{kim2021} & - & X & - & X & X \\
+Detecção estatística IoT \cite{pires2026} & - & - & X & X & - \\
+Gestão térmica com QoS \cite{sahin2016} & - & X & - & X & X \\
+Escalonamento por utilização \cite{bantock2021} & - & X & - & X & X \\
+Perfilamento por USB \cite{perfetto_docs,perfdog_docs} & - & X & - & - & X \\
+\rowcolor{gray!15}
+\textbf{Este trabalho} & \textbf{X} & \textbf{X} & \textbf{X} & \textbf{X} & \textbf{X} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A matriz evidencia que nenhum trabalho ou ferramenta analisado reúne simultaneamente operação sem \textit{root}, combinação multi-sinal, linha de base estatística leve, execução contínua em tempo real e validação em smartphone real para o usuário final. Por essa razão, a solução proposta adota a combinação de detecção estatística determinística (baixo custo e explicabilidade) com classificação por regras sobre múltiplos sinais públicos do Android, evitando a sobrecarga energética e a necessidade de dados rotulados de modelos embarcados nesta etapa \cite{zinkevich2021,kim2021}. As decisões aqui tomadas são apresentadas em formato de arquitetura na Seção~\ref{sec:metodologia}.
+
+\section{Metodologia}
+\label{sec:metodologia}
+
+O desenvolvimento foi estruturado em três fases com decisões registradas em documentos de decisão arquitetural: linha de base de temperatura (fase 1), classificador multi-sinal (fase 2) e fundamentação bibliográfica, ajustes e validação em campo (fase 3).
+
+\subsection{Arquitetura Hexagonal Leve}
+
+A solução divide-se em dois módulos Gradle com dependência unidirecional (\texttt{app} depende de \texttt{core}, nunca o contrário): \texttt{core} (Kotlin puro, testável na JVM sem Android) e \texttt{app} (adaptadores Android e interface Jetpack Compose). Essa separação isola as regras de domínio e permite substituir no futuro tanto fontes quanto o classificador por um modelo de aprendizado de máquina preservando as mesmas portas (Figura~\ref{fig:arquitetura}).
+
+\begin{figure}[htbp]
+\centering
+\input{figuras/arquitetura.tex}
+\caption{Arquitetura hexagonal leve da solução proposta, com fontes do Android, módulo \texttt{app} e portas e regras no módulo \texttt{core} em Kotlin puro. A dependência é unidirecional (\texttt{app} depende de \texttt{core}, nunca o contrário), setas tracejadas indicam implementação de porta, o estado de carregamento (\texttt{EXTRA\_STATUS} e \texttt{EXTRA\_PLUGGED} de \texttt{ACTION\_BATTERY\_CHANGED}) é lido diretamente pelo \texttt{TelemetriaAndroidSource} e o perfil do \texttt{BaselineDetector} no aplicativo adota piso de 0,5\celsius{} e variação mínima de 2,0\celsius{} (padrão do \texttt{core}: 0,1\celsius{} e 0,0\celsius).}
+\label{fig:arquitetura}
+\end{figure}
+
+No contrato do \texttt{core}, \texttt{TemperatureSource} e \texttt{TelemetriaSource} são portas de saída síncronas (\texttt{lerAtual()}), enquanto \texttt{AnomalyDetector} e \texttt{ThrottlingClassifier} são portas de entrada consumidas pelo \texttt{TelemetriaViewModel}. Em \texttt{AmostraTelemetria}, somente a temperatura da bateria é obrigatória; frequências, uso de CPU, status térmico e o campo informativo opcional \texttt{carregando} ficam \texttt{null} quando ausentes, fazendo o classificador ignorar regras dependentes sem lançar exceções.
+
+\subsection{Detector Estatístico e Classificador Multi-Sinal}
+
+O \texttt{BaselineDetector} implementa \texttt{AnomalyDetector} com parâmetros padrão no \texttt{core} de janela $N = 10$, $k = 3{,}0$, piso do desvio $\sigma_{\min} = 0{,}1\celsius$, limiar absoluto $T_{\lim} = 45{,}0\celsius$, faixa válida $[0{,}0;\, 60{,}0]\celsius$ e variação mínima $\Delta_{\min} = 0{,}0\celsius$. Cada leitura $x$ segue cinco regras em ordem: (1) valor não finito ou fora de $[0{,}0;\, 60{,}0]\celsius$ gera \texttt{INVALIDA} (fora da janela); (2) $x \ge 45{,}0\celsius$ gera \texttt{LIMIAR\_EXCEDIDO} (mesmo sem base, fora da janela); (3) menos de $N$ leituras na janela gera \texttt{SEM\_BASE} (entra na janela); (4) com janela cheia, calcula-se o z-score unilateral sobre a média $\mu$ e o desvio populacional $\sigma$:
+\begin{equation}
+    z = \frac{x - \mu}{\max(\sigma, \sigma_{\min})}
+    \label{eq:zscore}
+\end{equation}
+marcando \texttt{PICO} (fora da janela) apenas em subidas com $z > k$ e $(x - \mu) \ge \Delta_{\min}$; (5) caso contrário, retorna \texttt{NORMAL} e atualiza a janela. O limiar de 45\celsius{} e a faixa de 0 a 60\celsius{} alinham-se às faixas de estresse térmico e degradação de baterias de íon-lítio \cite{alawi2025,ma2018} e a requisitos gerais de segurança de equipamentos eletrônicos \cite{iec2023}.
+
+O \texttt{ClassificadorThrottling} implementa \texttt{ThrottlingClassifier} sem estado, calculando $r_{\text{freq}} = f_{\text{atual}} / f_{\text{max}}$ e $r_{\text{teto}} = f_{\text{teto}} / f_{\text{max}}$ em ponto flutuante (kHz). Seus limiares provisórios definidos após a revisão de parâmetros são $T_{\text{aq}} = 38{,}0\celsius$, $T_{\text{conf}} = 40{,}0\celsius$, $R_{\text{teto}} = 0{,}90$, $R_{\text{freq}} = 0{,}70$, $U_{\text{alto}} = 70{,}0\%$ e $S_{\min} = 2$ (\texttt{MODERATE}), aplicados em sete regras ordenadas: (1) temperatura \texttt{INVALIDA} resulta em \texttt{INDETERMINADO} (``Dados insuficientes''); (2) status térmico $\ge 2$ resulta em \texttt{THROTTLING\_CONFIRMADO} \cite{android_powermanager,aosp_thermal}; (3) $r_{\text{teto}} < 0{,}90$ e bateria $\ge 40{,}0\celsius$ resulta em \texttt{THROTTLING\_CONFIRMADO}; (4) $r_{\text{teto}} < 0{,}90$ e bateria $\ge 38{,}0\celsius$ resulta em \texttt{THROTTLING\_PROVAVEL}; (5) uso de CPU $\ge 70{,}0\%$, $r_{\text{freq}} < 0{,}70$ e bateria $\ge 38{,}0\celsius$ resulta em \texttt{THROTTLING\_PROVAVEL}; (6) avaliação \texttt{PICO}/\texttt{LIMIAR\_EXCEDIDO} ou bateria $\ge 38{,}0\celsius$ resulta em \texttt{AQUECENDO}; e (7) demais casos resultam em \texttt{NORMAL}.
+
+A avaliação combina quatro camadas: série sintética determinística (semente 42, 200 leituras, 5 picos de $+6\celsius$, metas $\ge 90\%$ de revocação e $\le 5\%$ de falsos positivos); testes unitários em integração contínua (14 vetores determinísticos de unidade do detector, cenários automatizados do classificador e testes do módulo \texttt{app}); validações empíricas em emulador e dois smartphones físicos (Motorola Moto G60 e Xiaomi POCO X8 Pro, cobrindo testes manuais da linha de base e validação funcional no aparelho); e validação em campo em um Samsung Galaxy S24 FE com matrizes de confusão, precisão, revocação e F1-score \cite{saito2015}. A arquitetura e os modelos propostos nesta seção são implementados no aplicativo Android descrito na Seção~\ref{sec:desenvolvimento}.
+
+\section{Desenvolvimento}
+\label{sec:desenvolvimento}
+
+O sistema foi implementado em Kotlin, Jetpack Compose, Gradle (Kotlin DSL), JUnit 4 e Java 17. No \texttt{core}, o tipo \texttt{Temperatura} guarda graus Celsius e oferece fábricas para Fahrenheit e décimos de grau Celsius (\texttt{deDecimosDeCelsius}), compatível com o formato inteiro do Android (345 equivale a 34,5\celsius) \cite{android_batterymanager}.
+
+No módulo \texttt{app}, quatro adaptadores coletam sinais sem \textit{root} a cada 5 s: \texttt{BatteryTemperatureSource} lê \texttt{EXTRA\_TEMPERATURE} de \texttt{ACTION\_BATTERY\_CHANGED} \cite{android_batterymanager}; \texttt{FrequenciaCpuSource} lê \texttt{scaling\_cur\_freq}, \texttt{scaling\_max\_freq} e \texttt{cpuinfo\_max\_freq} em \texttt{cpufreq/policyN}, fixando o cluster de maior máximo e retornando \texttt{null} em erros \cite{linux_cpufreq}; \texttt{UsoCpuSource} usa \texttt{Process.getElapsedCpuTime()} (plano B diante de \texttt{EACCES} em \texttt{/proc/stat} e \texttt{/proc/loadavg}), descartando a primeira amostra; e \texttt{StatusTermicoSource} lê \texttt{PowerManager.getCurrentThermalStatus()} na API 29+ \cite{android_powermanager} (descartando \texttt{getThermalHeadroom}, que retornou \texttt{NaN} no Moto G60). O \texttt{TelemetriaAndroidSource} agrega os leitores e extrai diretamente \texttt{EXTRA\_STATUS} e \texttt{EXTRA\_PLUGGED} de \texttt{ACTION\_BATTERY\_CHANGED} para o campo \texttt{carregando} de \texttt{AmostraTelemetria}. O \texttt{TelemetriaViewModel} consome a porta \texttt{TelemetriaSource}, executa detector e classificador, guarda 60 leituras para os gráficos, oferece ``Simular pico'' ($+6\celsius$), carga interna por 60 s (\texttt{GeradorDeCarga}) e modo demonstração (\texttt{FonteDemonstracao}), além de alimentar a tela \texttt{TelaMultiSinal}, que combina cor, rótulo e motivo textual \cite{w3c_wcag_color} e marca sinais ausentes como ``indisponível'' para comunicar incerteza \cite{kay2016}.
+
+\subsection{Ajustes Integrados após Evidências no Aparelho e Revisão Bibliográfica}
+
+As medições no ensaio no POCO X8 Pro e a revisão bibliográfica motivaram melhorias integradas à versão final do aplicativo:
+\begin{itemize}
+    \item \textbf{Resiliência de telemetria e modo demonstração:} adicionou-se aviso na tela e no motivo quando \texttt{scaling\_max\_freq} está bloqueado; fixou-se a leitura no grupo de núcleos de maior máximo, eliminando alternância entre 2200, 3200 e 3400 MHz; e ampliou-se o modo demonstração de 4 para 8 fases (24 amostras, 2 min), cobrindo sinais ausentes e temperatura inválida de 61\celsius{} com status 3.
+    \item \textbf{Perfil do detector no aplicativo:} frente ao salto de 1,4\celsius{} sobre janela constante que gerou $z = 14$ e falso \texttt{PICO} no POCO X8 Pro, \texttt{MainActivity.kt} (\texttt{criarConfiguracaoDetectorApp()}) passou a configurar \texttt{pisoDesvioCelsius = 0,5}\celsius{} e \texttt{variacaoMinimaPicoCelsius = 2,0}\celsius, preservando o padrão do \texttt{core} (0,1\celsius{} e 0,0\celsius) para os 14 vetores determinísticos de unidade.
+    \item \textbf{Exportação CSV, carregamento e revisão da interface:} integraram-se o exportador \texttt{ExportadorTelemetriaCsv} (conectado à \texttt{MainActivity.kt} com a coluna de carregamento para apoiar a coleta em campo), o novo visual em cartões com tema claro/escuro e rótulo explícito ``Uso da CPU deste app'' (H5), e a caixa ``Bateria'' exibindo ``Carregando'' (com o aviso ``Carregar também aquece a bateria.''), ``Na bateria'' ou ``indisponível''.
+\end{itemize}
+
+A Figura~\ref{fig:telas} apresenta duas capturas da versão final do aplicativo: à esquerda, leitura real em repouso no estado \texttt{Normal} com o aparelho conectado ao carregador; à direita, o modo demonstração (faixa ``Simulação'') exibindo \texttt{Throttling confirmado} por teto de frequência imposto a 80\% com bateria a 40,2\celsius{} e estado de carregamento ausente (``indisponível'').
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.42\textwidth}
+    \centering
+    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-repouso-carregando.png}
+\end{minipage}
+\hspace{0.4cm}
+\begin{minipage}[t]{0.42\textwidth}
+    \centering
+    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-demo-confirmado.png}
+\end{minipage}
+\caption{Capturas da versão final do aplicativo. À esquerda: leitura real em repouso (\texttt{Normal}, 27,1\celsius, teto de 4473 MHz a 100\%, uso da CPU deste app em 1\% e caixa ``Bateria'' em ``Carregando''). À direita: modo demonstração com faixa ``Simulação'' (\texttt{Throttling confirmado} por teto imposto a 80\% e bateria a 40,2\celsius, uso de 87\%, status \texttt{Leve (1)} e caixa ``Bateria'' como ``indisponível'').}
+\label{fig:telas}
+\end{figure}
+
+O protótipo construído e ajustado é testado e avaliado segundo o protocolo experimental na Seção~\ref{sec:avaliacao}.
+
+\section{Avaliação}
+\label{sec:avaliacao}
+
+\subsection{Série Sintética e Cobertura de Testes}
+
+No teste \texttt{AvaliacaoSinteticaTest} (semente 42, 200 leituras, base 30,0\celsius, ruído gaussiano de 0,3\celsius{} arredondado a 0,1\celsius{} e 5 picos de $+6\celsius$ nos índices 40, 80, 120, 150 e 180), o \texttt{BaselineDetector} padrão atingiu as metas de escopo: \textbf{revocação de 100,00\%} (5 de 5 picos, meta $\ge 90\%$) e \textbf{taxa de falsos positivos de 2,70\%} (5 de 185 leituras pós-calibração, meta $\le 5\%$). O desvio em relação à taxa teórica de 0,135\% da regra de três desvios é compatível com a sensibilidade de média e desvio padrão \cite{leys2013} e com o ruído amostral de janelas curtas ($N = 10$) \cite{wang2024}. Na versão final do código, a suíte automatizada executou \textbf{227 testes unitários} com zero falhas, erros ou ignorados (111 testes no módulo \texttt{core} e 116 no módulo \texttt{app}, ante 178 na fase 2). Nos testes manuais, os cinco testes da linha de base (fase 1) e cinco testes de validação funcional no POCO X8 Pro foram verificados com evidências registradas.
+
+\subsection{Validações Empíricas em Aparelhos e Emulador}
+
+Os ensaios controlados iniciais cobriram um emulador API 37 (6 processadores) e dois smartphones físicos: Motorola Moto G60 com Android 12 e API 31 (86 amostras) e Xiaomi POCO X8 Pro com MediaTek \texttt{mt6899}, Android 16 e API 36 (USB conectado e bateria a 61\%), resumidos na Tabela~\ref{tab:medicoes}.
+
+\begin{table}[htbp]
+\centering
+\caption{Resumo das medições reais registradas nos ensaios controlados em Moto G60, emulador API 37 e POCO X8 Pro.}
+\label{tab:medicoes}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.20cm} >{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{1.75cm} L >{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}p{1.25cm}}
+\toprule
+\textbf{Ambiente} & \textbf{Fase} & \textbf{Bateria (\celsius)} & \textbf{Razão de frequência} & \textbf{Teto} & \textbf{Uso CPU (\%)} & \textbf{Status} \\
+\midrule
+Moto G60 (Android 12) & Repouso (49 am.) & 33,9 a 34,1 & \texttt{policy0} méd. 0,69; \texttt{policy6} méd. 0,40 & 1,00 (100\%) & Não medido & 0 \\
+Moto G60 (Android 12) & Carga 3 min (35 am.) & 34,1 a 34,3 & \texttt{policy0} 1,00; \texttt{policy6} med. 0,94 (mín. 0,43) & 1,00 (100\%) & Não medido & 0 \\
+Emulador (API 37) & Ocioso / carga 3 min & Não aplicável & Não medido & Não medido & 0,04 a 0,34 / 93,29 a 98,31 & Não medido \\
+POCO X8 Pro (Android 16) & Repouso (30 am.) & Sist. 36,5 a 37,3 (tela 37,3) & 0,29 / 0,41 / 0,96 (29/30 $<$ 0,70) & Bloqueado (\texttt{null}) & 0 / 0,1 / 3 (1ª \texttt{null}) & 0 \\
+POCO X8 Pro (Android 16) & Carga 60 s (12 am.) & 36,3 fixa & 0,75 / 0,76 / 0,82 (0/12 $<$ 0,70) & Bloqueado (\texttt{null}) & 52 / 91,2 / 95 (94 a 95 sust.) & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os ensaios expuseram oito achados críticos: bloqueio de \texttt{/proc/stat}, \texttt{/proc/loadavg} (no emulador e no POCO X8 Pro) e \texttt{scaling\_max\_freq} nas três \textit{policies} do POCO X8 Pro; congelamento de \texttt{ACTION\_BATTERY\_CHANGED} por 150 s e salto de 32,3 para 33,7\celsius{} gerando $z = 14$ e falso \texttt{PICO} (efeito consistente com a distorção de limites de controle sob medições arredondadas analisada em \cite{etgar2023}, mitigado por piso de 0,5\celsius{} e guarda de 2,0\celsius); frequência fixa em 2400 MHz por 6 amostras na recuperação sem causa confirmada; alternância de denominador entre clusters (corrigida); queda do processo e do \texttt{adb} por 45 s ao forçar 61\celsius{} via \texttt{dumpsys} (com causa no app descartada em teste de integração e reação provável do sistema, sem confirmação em \texttt{logcat}); lacunas no roteiro inicial de demonstração (corrigidas); e ausência de \textit{throttling} controlado nos ensaios no Moto G60 e no POCO X8 Pro (bateria $\le 37{,}3\celsius$ e status 0), em contraste com uma ocorrência real registrada em evidência do aplicativo no repositório (status térmico 2 a 35,3\celsius{} e uso da CPU em 98\%). Em todos os cenários executados no ensaio no POCO X8 Pro (incluindo ``Simular pico'' a 42,3\celsius{} e injeção de 345 décimos via \texttt{adb}), o estado exibido conferiu com as sete regras.
+
+\subsection{Validação em Campo}
+\label{subsec:validacao-campo}
+
+A sessão de validação em campo seguiu o protocolo definido na frente de avaliação e validação da revisão bibliográfica \cite{saito2015}, estabelecendo três referências operacionais separadas: referência A (status térmico do Android $\ge 2$), referência B (teto de frequência abaixo de 90\% do máximo, $r_{\text{teto}} < 0{,}90$) e referência C (frequência atual abaixo de 70\% do máximo com uso de CPU $\ge 70\%$). Foi analisada uma sessão contínua real a partir do arquivo CSV exportado diretamente pelo aplicativo, totalizando uma sessão de \textbf{27 min} com \textbf{324 amostras} coletadas a cada 5 s (mediana de 5,01 s, sem lacunas). O modo demonstração permaneceu desligado e o aparelho permaneceu \textbf{carregando} em todas as 324 amostras. A coleta foi realizada em um \textbf{Samsung Galaxy S24 FE}, apresentando contraste técnico direto em relação ao POCO X8 Pro: a frequência máxima manteve-se constante em 3110 MHz (contra grupos de 2200, 3200 e 3400 MHz no POCO X8 Pro) e o teto de frequência permaneceu legível durante toda a sessão. Por ser proveniente da exportação do próprio aplicativo, a sessão não contém rótulo de cenário (sem separação entre repouso, carga e recuperação) nem leituras externas coletadas via \texttt{adb}, iniciando-se já sob status térmico 3.
+
+Ao longo das 324 amostras, a temperatura da bateria variou entre 41,0 e 44,9\celsius{} (média de 43,64\celsius), sem atingir o limiar absoluto de 45,0\celsius. O status térmico permaneceu em nível 3 (\texttt{SEVERE}) em 153 amostras (47,2\%), nível 2 (\texttt{MODERATE}) em 169 (52,2\%) e nível 1 (\texttt{LIGHT}) em 2 (0,6\%), somando status $\ge 2$ em 322 amostras (99,4\%). O classificador emitiu \texttt{THROTTLING\_CONFIRMADO} nessas 322 amostras e \texttt{AQUECENDO} nas 2 últimas (status 1, a 42,2 e 41,0\celsius), sem ocorrências de \texttt{NORMAL}, \texttt{THROTTLING\_PROVAVEL} ou \texttt{INDETERMINADO}. O detector estatístico (com o perfil do aplicativo: piso de 0,5\celsius{} e variação mínima de 2,0\celsius) registrou 10 amostras \texttt{SEM\_BASE} e 314 \texttt{NORMAL}, com zero \texttt{PICO} e zero \texttt{LIMIAR\_EXCEDIDO} (escore $z$ entre $-2{,}96$ e $+2{,}84$, apenas 3 amostras acima de 2,5 e nenhuma acima de 3,0). A frequência atual assumiu 20 valores distintos entre 672 e 3110 MHz (672 MHz em 185 amostras, ou 57,1\%), o teto ficou abaixo de 90\% em 176 amostras (54,3\%) e o uso de CPU do próprio processo atingiu $\ge 70\%$ em 121 amostras (37,3\%, máximo de 97,87\%, ausente na primeira amostra).
+
+A Tabela~\ref{tab:campo-resultados} apresenta as matrizes de confusão e métricas da sessão de validação em campo no Galaxy S24 FE. Na ausência de leituras externas coletadas via \texttt{adb}, as referências A, B e C foram derivadas das próprias colunas do arquivo CSV exportado pelo aplicativo, não configurando leituras independentes.
+
+\begin{table}[htbp]
+\centering
+\caption{Matrizes de confusão e métricas da validação em campo no Samsung Galaxy S24 FE (324 amostras, 27 min, aparelho carregando, sem rótulo de cenário). Alerta do app: \texttt{THROTTLING\_PROVAVEL} ou \texttt{THROTTLING\_CONFIRMADO}; alerta do detector isolado: \texttt{PICO} ou \texttt{LIMIAR\_EXCEDIDO}. VP: verdadeiros positivos; FP: falsos positivos; FN: falsos negativos; VN: verdadeiros negativos. F1-score calculado a partir de VP, FP e FN; ``indef.'' indica divisão por zero.}
+\label{tab:campo-resultados}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{L r r r r r r r r}
+\toprule
+\textbf{Comparação} & \textbf{VP} & \textbf{FP} & \textbf{FN} & \textbf{VN} & \textbf{Prec.} & \textbf{Revoc.} & \textbf{F1-score} & \textbf{Taxa FP} \\
+\midrule
+App vs. A (status $\ge 2$, circular) & 322 & 0 & 0 & 2 & 100,0\% & 100,0\% & 100,0\% & 0,0\% \\
+App vs. B (teto $< 90\%$) & 176 & 146 & 0 & 2 & 54,7\% & 100,0\% & 70,7\% & 98,6\% \\
+App vs. C (freq. $< 70\%$ e uso $\ge 70\%$) & 44 & 278 & 0 & 2 & 13,7\% & 100,0\% & 24,0\% & 99,3\% \\
+Detector de temp. isolado vs. A & 0 & 0 & 322 & 2 & indef. & 0,0\% & indef. & 0,0\% \\
+Detector de temp. isolado vs. B & 0 & 0 & 176 & 148 & indef. & 0,0\% & indef. & 0,0\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os principais achados e ressalvas da sessão de validação em campo sintetizam-se em quatro pontos:
+\begin{itemize}
+    \item \textbf{Circularidade contra A e divergência entre referências:} como a regra 2 confirma \textit{throttling} sempre que o status térmico é $\ge 2$ (motivo citado em todas as 322 confirmações), os 100,0\% de precisão, revocação e F1-score contra A valem por construção e não constituem validação independente. Em 146 de 322 amostras (45,3\%), o Android reportou status 2 ou 3 com teto $\ge 90\%$, originando os 146 FP contra B (F1-score de 70,7\%), o que traduz divergência entre sinais do sistema e não prova de erro do aplicativo.
+    \item \textbf{Base negativa insuficiente e estados não exercitados:} com apenas 2 amostras sem \textit{throttling} (VN), a taxa de falsos positivos carece de base estatística nesta sessão. Como a coleta iniciou já em status 3 (confirmação em 0 s), o tempo até o primeiro alerta não foi mensurável, e a precedência da regra 2 impediu o acionamento de \texttt{THROTTLING\_PROVAVEL} e da regra 5.
+    \item \textbf{Reforço empírico à hipótese H1:} o detector de temperatura isolado registrou 0,0\% de revocação contra A (322 FN) e B (176 FN), permanecendo em \texttt{NORMAL} (ou \texttt{SEM\_BASE}) porque a bateria oscilou entre 41,0 e 44,9\celsius{} sem picos. O resultado demonstra em operação real por que a temperatura da bateria sozinha é insuficiente e justifica a combinação multi-sinal.
+    \item \textbf{Verificação em campo dos achados anteriores:} o perfil do detector no aplicativo foi validado contra falsos picos em saltos de até 1,4\celsius{} (8 saltos consecutivos de 1,2 a 1,4\celsius{} após trechos estáveis, $z_{\max} = +2{,}84$ e zero falsos \texttt{PICO}; saltos $\ge 2{,}0\celsius$ não ocorreram); a fixação do cluster de maior máximo manteve a frequência máxima registrada constante em 3110 MHz nas 324 amostras; a observação de \textit{throttling} real foi atendida apenas parcialmente (\textit{throttling} real em 99,4\% das amostras, mas carregando, sem cenários controlados nem medição de quadros); e a hipótese de travamento de frequência na recuperação permaneceu não confirmada nem refutada por falta de leituras externas coletadas via \texttt{adb} e de trecho de recuperação rotulado, ainda que a frequência atual não tenha travado (20 valores distintos).
+\end{itemize}
+
+\subsection{Vereditos das Hipóteses, Comparação e Ameaças à Validade}
+
+A Tabela~\ref{tab:hipoteses} consolida os vereditos das seis hipóteses (H1 a H6) obtidos na síntese bibliográfica e empírica.
+
+\begin{table}[htbp]
+\centering
+\caption{Vereditos consolidados das seis hipóteses (H1 a H6) na síntese bibliográfica e empírica.}
+\label{tab:hipoteses}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.65cm} >{\raggedright\arraybackslash}p{2.55cm} L}
+\toprule
+\textbf{ID} & \textbf{Veredito} & \textbf{Fundamentação principal (literatura e evidências internas)} \\
+\midrule
+H1 & \textbf{Apoiada} & Inércia térmica da bateria \cite{he2020}; CPU acima de 65\celsius{} sob uso comum, com efeito de capa, bolso e carregamento \cite{kim2021}; Thermal HAL multi-domínio \cite{aosp_thermal}; registro próprio de status 2 a 35,3\celsius. \\
+H2 & \textbf{Parcialmente apoiada} & Status \texttt{MODERATE} (2) confirma mitigação \cite{android_powermanager,aosp_thermal}, mas o kernel pode reduzir frequência ainda em níveis 0 ou 1. \\
+H3 & \textbf{Parcialmente apoiada} & Teto reduzido pode vir de perfil de energia \cite{linux_cpufreq} e a frequência oscila com \texttt{schedutil} \cite{kim2021}; combinar sinais reduz falsos positivos sem provar causa térmica. \\
+H4 & \textbf{Parcialmente apoiada} & Z-score é leve e explicável \cite{pires2026}, alinhado às revisões de detecção de anomalias \cite{chandola2009}, mas média e desvio são sensíveis a extremos \cite{leys2013}, a janela $N = 10$ é ruidosa \cite{wang2024} e medições arredondadas distorcem limites de controle (caso do salto com $z = 14$) \cite{etgar2023}. \\
+H5 & \textbf{Refutada} (público-alvo) & \texttt{/proc/stat} é bloqueado; o plano B mede apenas o próprio aplicativo, ficando perto de 0\% em jogos externos \cite{kim2021}. \\
+H6 & \textbf{Parcialmente apoiada} & O limiar de 45\celsius{} e a faixa 0 a 60\celsius{} alinham-se a limites térmicos de baterias de íon-lítio \cite{alawi2025,ma2018} e requisitos de segurança \cite{iec2023}; 38 e 40\celsius, 0,90, 0,70 e 70\% são heurísticas provisórias \cite{aosp_thermal,pu2023}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Qualitativamente, a revocação de 100,00\% e os 2,70\% de falsos positivos na série sintética alinham-se ao desempenho do z-score em séries de temperatura reportado em \cite{pires2026} (revocação de 1,000, F1-score de 0,933 e 3,20 ms), enquanto a complexidade $O(N)$ com $N = 10$ evita o custo de 45 a 150 mW e latência de 30 a 183 ms do DRL embarcado \cite{kim2021}. Em contraste com estudos instrumentados em hardware com acesso privilegiado \cite{bhat2019}, a sessão de validação em campo no Galaxy S24 FE comprovou a operação contínua sob \textit{throttling} real sustentado por 27 min (status $\ge 2$ em 99,4\% das 324 amostras), reforçou empiricamente a hipótese H1 (0,0\% de revocação da temperatura isolada contra A e B) e validou a contenção de falsos picos para saltos de até 1,4\celsius{} e a estabilidade da frequência máxima, mas ainda carece de cenários controlados rotulados, referências externas independentes e medição direta da taxa de quadros.
+
+Como principais ameaças à validade, destacam-se: amostra restrita a poucos dispositivos (Motorola Moto G60, Xiaomi POCO X8 Pro, Samsung Galaxy S24 FE e um emulador); circularidade da referência A na sessão de validação em campo (derivada do próprio arquivo CSV exportado pelo aplicativo, sem leituras externas coletadas via \texttt{adb} nem medição de desempenho), aliada à ausência de rótulo de cenário, de linha de base fria (apenas 2 VN) e de medição de latência até o primeiro alerta; operação contínua sob carregamento em toda a sessão no Galaxy S24 FE (324 amostras) e no ensaio no POCO X8 Pro (com bateria inicialmente morna a 37,3\celsius), fatores que, somados à temperatura ambiente, alteram o regime térmico \cite{kim2021,pu2023}; ausência de calibração rotulada para os limiares provisórios (38 e 40\celsius, 0,90, 0,70 e 70\%) e verificação apenas parcial do perfil do detector no aplicativo (sem saltos $\ge 2{,}0\celsius$ na coleta em campo); intervalo de amostragem de 5 s, medição indireta pela bateria em vez da carcaça, limitação da regra 5 sob carga de jogos externos (H5) e risco de fadiga de alertas \cite{ancker2017}; e acesso limitado ao texto completo em parte restrita das fontes bibliográficas provenientes de bases fechadas ou normas pagas (\cite{bantock2021,chandola2009,he2020,iec2023,kay2016,leys2013,page1954,sahin2016}), além de dois artigos de periódicos abertos cujo PDF integral não foi arquivado localmente durante a revisão (\cite{etgar2023,ma2018}), motivo pelo qual, nesses casos, foram utilizadas exclusivamente informações diretamente verificáveis no título, no resumo público ou catálogo oficial e no registro DOI. Os resultados obtidos, os vereditos das hipóteses e as limitações discutidas fundamentam a síntese das contribuições e os trabalhos futuros apresentados na Seção~\ref{sec:conclusao}.
+
+\section{Conclusão}
+\label{sec:conclusao}
+
+Este trabalho enfrentou o problema de oferecer ao usuário final um monitor térmico contínuo em tempo real no Android, sem acesso \textit{root} nem cabo USB, capaz de detectar aquecimento anormal da bateria e classificar estados de \textit{thermal throttling} de forma determinística, explicável e resiliente à ausência parcial de sinais. Para isso, aplicou-se uma metodologia sistemática em três fases, combinando revisão bibliográfica estruturada sobre seis hipóteses (H1 a H6), arquitetura hexagonal leve em dois módulos (\texttt{core} em Kotlin puro e \texttt{app} em Jetpack Compose), detector estatístico unilateral, classificador determinístico multi-sinal de sete regras e avaliação em quatro camadas (série sintética, 227 testes unitários automatizados com 111 no módulo \texttt{core} e 116 no módulo \texttt{app}, ensaios em emulador e dispositivos físicos e validação em campo). O resultado mais significativo foi evidenciado na sessão de validação em campo de 27 min (324 amostras em um Samsung Galaxy S24 FE carregando): o aplicativo confirmou \textit{throttling} em todas as 322 amostras com status térmico $\ge 2$ (99,4\%), manteve a frequência máxima estável em 3110 MHz e não gerou falsos picos diante de oito saltos consecutivos de 1,2 a 1,4\celsius{} ($z_{\max} = +2{,}84$), ao passo que o detector de temperatura isolado registrou 0,0\% de revocação (bateria entre 41,0 e 44,9\celsius), complementando a revocação de 100,00\% e os 2,70\% de falsos positivos obtidos na série sintética. Somados à síntese das hipóteses H1 a H6 (reforçando a insuficiência da bateria isolada, o papel de confirmação não absoluta do status térmico, a divergência entre sinais do sistema, o caráter provisório dos limiares, a utilidade das guardas no z-score e o limite do uso de CPU do próprio processo para jogos externos) e declaradas as limitações de circularidade, ausência de rótulo de cenário e base negativa reduzida na coleta em campo, esses achados demonstram a viabilidade prática do aplicativo proposto como linha de base leve, explicável e reprodutível de observabilidade térmica sem \textit{root} antes da introdução de modelos de aprendizado de máquina.
+
+Como trabalhos futuros, priorizam-se: (i) mitigar o travamento da janela em degraus permanentes e avaliar CUSUM unilateral \cite{page1954,wang2024} e taxa suavizada em graus Celsius por minuto para aquecimento gradual; (ii) integrar \texttt{PowerManager.getThermalHeadroom} onde suportado \cite{android_thermal_api} e indicar na interface a fração de sinais disponíveis como medida simples de incerteza \cite{kay2016}; (iii) expandir a validação em campo com sessões controladas e rotuladas (repouso, carga, jogo e recuperação, sem carregador), leitura externa independente via \texttt{adb} e medição de taxa de quadros em múltiplos aparelhos, calibrando os limiares e medindo o custo próprio do app antes de comparar modelos leves de aprendizado de máquina à linha de base \cite{zinkevich2021,kim2021}; e (iv) investigar a estimativa de estado de saúde (SoH) e a previsão de vida útil restante (RUL) da bateria, recursos não contemplados na versão atual do sistema: embora existam abordagens sem \textit{root} ou em laboratório na literatura \cite{he2017,severson2019,ntuk2026}, o Android público não expõe SoH contínuo nem capacidade nominal de projeto (\texttt{EXTRA\_HEALTH} é categórico no \texttt{BatteryManager} e o campo de capacidade de projeto em \texttt{HealthInfo.aidl} do AOSP não integra a API pública) \cite{android_batterymanager,aosp_healthinfo}, exigindo leitura de tensão, corrente, contador de carga e ciclos, persistência de histórico e capacidade de referência medida externamente ao longo de meses em múltiplos aparelhos.
+
+\section*{Declaração de Uso de Inteligência Artificial}
+
+Ferramentas baseadas em modelos de linguagem (Claude, Codex e Antigravity) foram empregadas como apoio na organização de buscas bibliográficas, na elaboração de quadros comparativos, na estruturação textual e na revisão da formatação em LaTeX. Nenhuma referência foi incluída sem DOI ou URL previamente conferidos pelos autores, e nenhum valor numérico foi inserido sem origem verificável nos registros experimentais e artefatos do projeto. A revisão técnica, a validação dos resultados e a responsabilidade integral pelo conteúdo final cabem exclusivamente aos autores.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}

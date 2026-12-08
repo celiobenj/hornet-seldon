@@ -1,0 +1,160 @@
+% Diagrama da arquitetura hexagonal leve do projeto Hornet
+% Grafo planar com posicionamento relativo (positioning + calc): zero cruzamentos e zero sobreposicoes
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    box/.style={
+        rectangle,
+        rounded corners=2.5pt,
+        draw=black!75,
+        fill=white,
+        minimum width=4.25cm,
+        minimum height=0.96cm,
+        align=center,
+        inner sep=4pt
+    },
+    tabox/.style={
+        rectangle,
+        rounded corners=2.5pt,
+        draw=black!75,
+        fill=white,
+        minimum width=4.25cm,
+        minimum height=1.28cm,
+        align=center,
+        inner xsep=6pt,
+        inner ysep=5pt
+    },
+    port/.style={
+        rectangle,
+        rounded corners=9pt,
+        draw=blue!65!black,
+        fill=blue!6,
+        minimum width=4.25cm,
+        minimum height=0.96cm,
+        align=center,
+        inner sep=4pt
+    },
+    corebox/.style={
+        rectangle,
+        rounded corners=2.5pt,
+        draw=teal!65!black,
+        fill=teal!6,
+        minimum width=4.25cm,
+        minimum height=0.96cm,
+        align=center,
+        inner sep=4pt
+    },
+    androidbox/.style={
+        rectangle,
+        rounded corners=2.5pt,
+        draw=gray!70!black,
+        fill=gray!10,
+        minimum width=3.95cm,
+        minimum height=0.96cm,
+        align=center,
+        inner sep=4pt
+    },
+    group/.style={
+        rectangle,
+        rounded corners=4pt,
+        draw=black!55,
+        dashed,
+        inner sep=8pt
+    },
+    arrow/.style={
+        -{Stealth[length=5pt]},
+        thick,
+        draw=black!75
+    },
+    impl/.style={
+        -{Stealth[length=5pt]},
+        thick,
+        dashed,
+        draw=blue!65!black
+    }
+]
+
+% Coluna 1: Fontes do Android (espaco vertical de 0.88cm entre f1 e f2 para a trilha "carregando")
+\node[androidbox] (f1) {{\bfseries Intent da bateria}\\[-1pt]{\footnotesize temp. e carregamento}};
+\node[androidbox, below=0.88cm of f1] (f2) {{\bfseries cpufreq no sysfs}\\[-1pt]{\footnotesize \texttt{policyN/*\_freq}}};
+\node[androidbox, below=0.52cm of f2] (f3) {{\bfseries Process.getElapsedCpuTime}\\[-1pt]{\footnotesize processo do app}};
+\node[androidbox, below=0.52cm of f3] (f4) {{\bfseries PowerManager}\\[-1pt]{\footnotesize status térmico (API 29+)}};
+
+% Coluna 2: Adaptadores e interface no modulo app (corredor de 1.15cm entre Fontes e app)
+\node[box, right=1.15cm of f1] (bs) {{\bfseries BatteryTemperatureSource}};
+\node[box, right=1.15cm of f2] (fs) {{\bfseries FrequenciaCpuSource}};
+\node[box, right=1.15cm of f3] (us) {{\bfseries UsoCpuSource}\\[-1pt]{\footnotesize (plano B do processo)}};
+\node[box, right=1.15cm of f4] (st) {{\bfseries StatusTermicoSource}};
+\node[box, below=1.45cm of st] (ui) {{\bfseries TelaMultiSinal} e gráficos\\[-1pt]{\footnotesize (Jetpack Compose)}};
+
+% Coluna 3: Composicao e orquestracao no modulo app (corredor interno de 1.65cm)
+\coordinate (mid_fs_us) at ($(fs.east)!0.5!(us.east)$);
+\node[tabox, anchor=west] (ta) at ($(mid_fs_us) + (1.65cm, 0)$) {{\bfseries TelemetriaAndroidSource}\\[-1pt]{\footnotesize adaptador composto e}\\[-1pt]{\footnotesize estado de carregamento}};
+\node[box, minimum height=1.12cm] (vm) at (ta.center |- ui.center) {{\bfseries TelemetriaViewModel}\\[-1pt]{\footnotesize ciclo 5 s, histórico,}\\[-1pt]{\footnotesize demonstração e CSV}};
+
+% Coluna 4: Modulo core em Kotlin puro (corredor de 2.95cm entre app e core)
+\node[port, anchor=west] (te) at ($(ta.east |- f1.center) + (2.95cm, 0)$) {{\bfseries TemperatureSource}\\[-1pt]{\footnotesize (porta de saída)}};
+\node[corebox, below=0.40cm of te] (am) {{\bfseries AmostraTelemetria}\\[-1pt]{\footnotesize (sinais e carregamento)}};
+\node[port, below=0.40cm of am] (ts) {{\bfseries TelemetriaSource}\\[-1pt]{\footnotesize (porta de saída)}};
+\node[port, below=0.40cm of ts] (ad) {{\bfseries AnomalyDetector}\\[-1pt]{\footnotesize (porta de entrada)}};
+\node[corebox, below=0.40cm of ad] (bd) {{\bfseries BaselineDetector}\\[-1pt]{\footnotesize (janela, z-score e limiar)}};
+\node[port, below=0.40cm of bd] (tc) {{\bfseries ThrottlingClassifier}\\[-1pt]{\footnotesize (porta de entrada)}};
+\node[corebox, below=0.40cm of tc] (ct) {{\bfseries ClassificadorThrottling}\\[-1pt]{\footnotesize (7 regras e 5 estados)}};
+
+% Caixas de agrupamento em segundo plano
+\begin{scope}[on background layer]
+    \node[group, fill=gray!4, fit=(f1)(f2)(f3)(f4), label={[font=\sffamily\bfseries\normalsize]above:Fontes do Android}] (g_android) {};
+    \node[group, fill=orange!4, fit=(bs)(fs)(us)(st)(ta)(vm)(ui), label={[font=\sffamily\bfseries\normalsize]above:Módulo app (Android)}] (g_app) {};
+    \node[group, fill=teal!4, fit=(te)(am)(ts)(ad)(bd)(tc)(ct), label={[font=\sffamily\bfseries\normalsize]above:Módulo core (Kotlin puro)}] (g_core) {};
+\end{scope}
+
+% Conexoes Fontes -> Adaptadores
+\draw[arrow] ([yshift=6pt]f1.east) -- ([yshift=6pt]bs.west);
+\draw[arrow] (f2.east) -- (fs.west);
+\draw[arrow] (f3.east) -- (us.west);
+\draw[arrow] (f4.east) -- (st.west);
+
+% Seta direta de BatteryTemperatureSource -> TemperatureSource (por cima, reta horizontal)
+\draw[impl] ([yshift=6pt]bs.east) -- ([yshift=6pt]te.west);
+\coordinate (top_corridor_mid) at ($(ta.east |- te.west)!0.5!(te.west)$);
+\node[above=8pt, font=\sffamily\footnotesize] at (top_corridor_mid) {implementa};
+
+% Trilhas sem cruzamento ate TelemetriaAndroidSource
+% Entrada pelo topo centralizado: BatteryTemperatureSource -> TelemetriaAndroidSource (livre de cruzamentos e distante do canto esquerdo)
+\draw[arrow] ([yshift=-6pt]bs.east) -| (ta.north);
+
+% Trilha media superior (0.85cm): Intent da bateria -> TelemetriaAndroidSource (carregando, passando entre bs e fs)
+\coordinate (corr_bs_fs) at ($(bs.south)!0.32!(fs.north)$);
+\draw[arrow] ([yshift=-7pt]f1.east) -- ++(0.42cm, 0) |- (bs.east |- corr_bs_fs)
+    -- ++(0.85cm, 0) |- ([yshift=9pt]ta.west);
+\node[below=1pt, inner sep=1pt, font=\sffamily\footnotesize] at (bs.center |- corr_bs_fs) {carregando};
+
+% Trilha interna (0.45cm): FrequenciaCpuSource e UsoCpuSource -> TelemetriaAndroidSource
+\draw[arrow] (fs.east) -- ++(0.45cm, 0) |- ([yshift=3pt]ta.west);
+\draw[arrow] (us.east) -- ++(0.45cm, 0) |- ([yshift=-3pt]ta.west);
+
+% Trilha media inferior (0.85cm): StatusTermicoSource -> TelemetriaAndroidSource
+\draw[arrow] (st.east) -- ++(0.85cm, 0) |- ([yshift=-9pt]ta.west);
+
+% TelemetriaViewModel -> TelaMultiSinal (corredor de 1.65cm para "estado")
+\draw[arrow] (vm.west) -- node[above=3pt, font=\sffamily\footnotesize] {estado} (ui.east);
+
+% Conexoes app -> core dentro do corredor livre de 2.95cm (grafo planar, sem cruzamentos)
+\draw[arrow] ([yshift=8pt]ta.east) -- ++(0.32cm, 0) |- (am.west)
+    node[pos=0.75, above=2pt, font=\sffamily\footnotesize] {monta};
+\draw[impl] ([yshift=-8pt]ta.east) -- ++(0.58cm, 0) |- ([yshift=7pt]ts.west)
+    node[pos=0.75, above=2pt, font=\sffamily\footnotesize] {implementa};
+
+\draw[arrow] ([yshift=9pt]vm.east) -- ++(0.84cm, 0) |- ([yshift=-7pt]ts.west)
+    node[pos=0.75, below=2pt, font=\sffamily\footnotesize] {\texttt{lerAtual()}};
+\draw[arrow] (vm.east) -- ++(1.10cm, 0) |- (ad.west)
+    node[pos=0.75, above=2pt, font=\sffamily\footnotesize] {avalia};
+\draw[arrow] ([yshift=-9pt]vm.east) -- ++(1.36cm, 0) |- (tc.west)
+    node[pos=0.75, above=2pt, font=\sffamily\footnotesize] {classifica};
+
+% Implementacoes internas do core
+\draw[impl] (bd.north) -- (ad.south);
+\draw[impl] (ct.north) -- (tc.south);
+
+\end{tikzpicture}%
+}

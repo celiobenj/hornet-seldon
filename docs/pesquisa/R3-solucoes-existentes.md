@@ -215,7 +215,7 @@ Os campos "Problema", "Método" e "Resultado" resumem o resumo (abstract) ou a p
 |---|---|---|---|---|---|
 | A1 Bhat 2019 | potência, desempenho, temperatura | experimentos e controlador que limita apps | Nexus 6P e Odroid-XU3 | não detalhada no resumo | não declarada no resumo |
 | A2 Egilmez 2015 | sensores térmicos do aparelho e indicadores de desempenho | estimador de temperatura de superfície e DVFS por usuário | smartphone Android | acurácia da estimativa, preferência dos usuários | não declarada no resumo |
-| A3 Bantock 2020 | frequência, temperatura de superfície, taxa de quadros | comparação entre limite de frequência e task utilization scaling | smartphone moderno (modelo não citado no resumo) | defeitos de taxa de quadros, temperatura de superfície | não declarada no resumo |
+| A3 Bantock 2020 | frequência, temperatura de superfície, taxa de quadros | comparação entre limite de frequência e task utilization scaling | Google Pixel 2, Android 9 (conferido no texto da versão aceita) | defeitos de taxa de quadros, temperatura de superfície | não declarada no resumo |
 | A4 Sahin 2015 | requisitos de QoS, estados de DVFS, temperatura | controle em malha fechada | smartphone moderno (modelo não citado no resumo) | duração do desempenho sustentado | não declarada no resumo |
 | A5 Srinivasa 2021 | estado térmico previsto da carga | previsão do impacto térmico para decidir overclocking | smartphone (modelo não citado no resumo) | latência | não declarada no resumo |
 | A6 Varga 2018 | temperatura | análise térmica inicial | alguns aparelhos | não detalhada no resumo | testes iniciais e não abrangentes |

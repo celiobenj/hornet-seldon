@@ -116,6 +116,28 @@ Como ler a tabela:
 - O CSV não tem as colunas `sys_*` nem a coluna de cenário que o script de `docs/validacao/coleta/` gera. A comparação com a leitura direta pelo `adb` não foi feita.
 - É uma sessão de um único aparelho (Galaxy S24 FE), sem a versão do Android registrada.
 
+### 5.6 Registros pontuais de throttling real no Galaxy S25 Ultra
+
+Além da sessão do S24 FE, há duas capturas de tela com throttling real, feitas pelo Eduardo no Samsung Galaxy S25 Ultra (SM-S938B). São registros pontuais: não há CSV, cenário rotulado nem hora de início da carga.
+
+| Item | Captura da tela multi-sinal (fase 2) | Captura do APK final (fase 3) |
+|---|---|---|
+| Arquivo | `docs/evidencias/app/multisinal-carga-confirmado-real.png` | `docs/evidencias/app/apk-final-carga-confirmado-real.png` (gráficos em `apk-final-carga-confirmado-real-graficos.png`) |
+| Data do commit | 27/11/2026 | 07/12/2026 |
+| Versão do app | Interface anterior, antes da fixação do grupo de maior máximo (P5) | Versão final, com a nova interface |
+| Estado | Throttling confirmado, motivo "O Android reportou nível térmico 2" | Throttling confirmado, mesmo motivo |
+| Status térmico | Moderado (2) | Moderado (2) |
+| Bateria | 35,3 °C | 34,5 °C, na bateria (sem carregador) |
+| Frequência | 2918 de 3532 MHz (83%) | 2841 de 4473 MHz (64%); teto de 2841 MHz (64% do máximo) |
+| Uso da CPU do app | 98% | 98% |
+
+Leitura:
+
+- As duas capturas mostram o Android confirmando throttling com a bateria abaixo dos limiares de 38 e 40 °C do classificador, o que apoia H1 e a prioridade da regra 2.
+- Na captura do APK final, o aparelho estava na bateria e o teto caiu para 64% do máximo. Aqui o status térmico e o teto reduzido (referência B) concordam, ao contrário das 146 amostras divergentes da sessão do S24 FE, que estava carregando.
+- O máximo de 3532 MHz na primeira captura e o de 4473 MHz na segunda são do mesmo aparelho. O SoC do S25 Ultra tem grupos de núcleos com máximos diferentes, e a versão anterior do app podia ler um grupo que não era o de maior máximo. A versão final fixa a leitura no grupo de maior máximo (P5).
+- Por serem capturas isoladas, não entram nas matrizes de confusão da seção 5.3.
+
 ## 6. CT-47 e CT-48
 
 | Caso | Situação | Observação |

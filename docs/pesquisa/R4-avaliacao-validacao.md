@@ -85,13 +85,13 @@ Este documento organiza fontes, strings de busca, fichamentos, tabela cruzada e 
 - **Título:** Mitigating Interactive Performance Degradation From Mobile Device Thermal Throttling.
 - **Autores:** James R. B. Bantock, Bashir M. Al-Hashimi e Geoff V. Merrett.
 - **Ano:** 2021, com DOI registrado em 2020.
-- **Tipo e acesso:** artigo científico revisado por pares, IEEE Embedded Systems Letters, 13(1), p. 5 a 8. Acesso conferido por metadados e resumo, sem PDF arquivado nesta pasta.
+- **Tipo e acesso:** artigo científico revisado por pares, IEEE Embedded Systems Letters, 13(1), p. 5 a 8. Acesso fechado na editora; texto conferido na versão aceita pelos autores.
 - **DOI ou URL:** https://doi.org/10.1109/les.2020.2991327
-- **Arquivo no repositório:** não há PDF nesta pasta. A fonte entrou apenas com DOI verificado.
+- **Arquivo no repositório:** `docs/pesquisa/fontes/R4/Bantock2021-throttling-interativo.pdf` (versão aceita pelos autores, repositório da University of Southampton).
 - **Problema:** reduzir a perda de desempenho interativa causada pelo teto de frequência usado como mitigação térmica.
-- **Método:** experimento com plataforma de smartphone moderna e sequências de aplicações reais, comparando frequency capping com uma estratégia de escalonamento da utilização da tarefa.
-- **Resultado:** o resumo informa que o teto de frequência aumentou o número de defeitos de taxa de quadros em até 146%. A estratégia proposta reduziu defeitos de taxa de quadros em até 18% em comparação com o teto de frequência, ou reduziu a temperatura de carcaça em até 2 °C.
-- **O que faltou resolver:** o resumo consultado não informa modelo do aparelho, número de repetições, intervalo de confiança nem valores de limiares térmicos aplicáveis ao nosso classificador.
+- **Método:** experimento em um Google Pixel 2 (Android 9 com Energy Aware Scheduling), com aplicações interativas executadas sob tetos de frequência fixos após desativar o Qualcomm Thermal Engine e sequências do jogo PUBG repetidas em quatro pontos de desempenho (46, 50, 53 e 56 FPS), comparando frequency capping (FC) com escalonamento da utilização da tarefa (TUS).
+- **Resultado:** o resumo informa que o teto de frequência aumentou o número de defeitos de taxa de quadros em até 146%. A estratégia proposta reduziu defeitos de taxa de quadros em até 18% em comparação com o teto de frequência, ou reduziu a temperatura de carcaça em até 2 °C. O texto informa ainda que, no Pixel 2, o throttling começa com a carcaça a 40 °C, o cluster big fica abaixo da metade da frequência máxima a 47 °C e o aparelho desliga a 56 °C; num jogo 3D, o teto do cluster big caiu de 2,46 GHz para 1,19 GHz com a carcaça a 48 °C, acima do nível de desconforto de 45 °C citado pelos autores.
+- **O que faltou resolver:** usa um único aparelho, não informa intervalo de confiança e os limiares são de temperatura de carcaça do Pixel 2, não de bateria; exige desativar o Thermal Engine e controlar frequências, o que um app sem root não faz.
 - **O que aproveitamos:** registro de que a consequência do throttling precisa ser medida por desempenho observado, como quadros perdidos ou tempo de tarefa, e não apenas por temperatura.
 - **Trecho conferido:** "frequency capping (FC) can have a significant effect on the performance of interactive applications, increasing the number of frame rate defects by up to 146%".
 
@@ -250,11 +250,11 @@ Este protocolo é uma proposta operacional. Os itens marcados como sem evidênci
 - Esta revisão usou sete fontes. Nenhuma delas estabelece diretamente um protocolo completo de validação para o detector Hornet.
 - Não foi encontrada fonte verificada para latência de detecção, número mínimo de aparelhos, estatística mínima, efeito do USB neste aparelho, tempo de estabilização térmica nem comparação direta entre a série semente 42 e uma série real. Os impactos dessas lacunas no app e na avaliação aparecem na seção 10.
 - Fawcett (2006) e Davis e Goadrich (2006) ficaram fora por não terem trecho conferido no canal consultado. Nenhuma das duas entrou nas referências.
-- Kim et al. (2021) foi conferido em R2 e não teve PDF duplicado nesta pasta. Bantock et al. (2021) entrou apenas com DOI verificado.
+- Kim et al. (2021) foi conferido em R2 e não teve PDF duplicado nesta pasta. Bantock et al. (2021) foi conferido na versão aceita pelos autores.
 - Srinivasa et al. (2021) tem PDF de 3 páginas arquivado nesta pasta, mas este PDF é um pre-print, não a versão aceitada pelo IEEE.
 - Jaiswal et al. (2021) entrou apenas com DOI e resumo conferidos no IEEE Xplore e no OpenAlex. Não há PDF arquivado e o resumo não informa aparelho, tamanho do conjunto de dados nem erro em graus.
 - As duas fontes novas avaliam previsão térmica e decisão de overclock, não um detector de throttling com verdade de referência. Elas não fornecem limiares para o classificador Hornet.
-- O texto completo de Bantock et al. não foi arquivado por causa da licença da editora. O resumo conferido não traz todos os detalhes experimentais.
+- O texto de Bantock et al. foi conferido na versão aceita pelos autores, que pode diferir em detalhes de diagramação da versão publicada.
 - Conforme a instrução recebida, esta entrega não emite vereditos de H2, H6 ou da validade do M3. Ela deixa os encaminhamentos registrados para decisão do responsável.
 
 ## 10. Ameaças à validade do app e da avaliação

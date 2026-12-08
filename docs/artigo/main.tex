@@ -50,14 +50,10 @@
 
 \begin{resumo}
 Smartphones Android reduzem a frequência do processador quando superaquecem (\textit{thermal throttling}), o que degrada a fluidez de jogos móveis. A temperatura da bateria é legível sem \textit{root}, mas, pela inércia térmica, indica o \textit{throttling} só de forma indireta. Propõe-se um monitor térmico Android sem \textit{root}, cabo USB nem aprendizado de máquina. A solução combina uma linha de base estatística da temperatura da bateria (z-score em janela móvel e limiar de 45\celsius) com um classificador determinístico de sete regras que também usa a frequência da CPU, o uso de CPU do processo e o status térmico do Android. Seis hipóteses são avaliadas com revisão bibliográfica, série sintética, ensaios em aparelhos e sessão de campo. Na série sintética, o detector obteve revocação de 100\% e 2,70\% de falsos positivos. Em 27 min de campo em um Samsung Galaxy S24 FE carregando, o aplicativo confirmou \textit{throttling} nas 322 amostras (99,4\%) em que o Android reportou status térmico $\ge 2$, e o detector baseado só na temperatura não emitiu alerta. Essa concordância é circular, pois uma regra usa o próprio status, e a sessão não tem rótulo de cenário. A abordagem é viável como linha de base explicável, anterior ao aprendizado de máquina.
-
-\noindent\textbf{Palavras-chave:} \textit{thermal throttling}; Android; detecção de anomalias; classificação por regras; observabilidade térmica.
 \end{resumo}
 
 \begin{abstract}
 Android smartphones lower processor frequency when they overheat (thermal throttling), which degrades the smoothness of mobile games. Battery temperature is readable without root access, but its thermal inertia makes it only an indirect indicator of throttling. This paper presents an Android thermal monitor that requires no root access, no USB cable, and no machine learning. It combines a statistical baseline of battery temperature (moving-window z-score and a 45\celsius{} threshold) with a seven-rule deterministic classifier that also uses CPU frequency, the app's own CPU usage, and the \texttt{PowerManager} thermal status. Six hypotheses (H1 to H6) are assessed through a literature review, a synthetic series, device tests, and a field session. On the synthetic series, the detector reached 100\% recall with 2.70\% false positives. In the 27-minute field session on a charging Samsung Galaxy S24 FE, the app confirmed throttling in all 322 samples (99.4\%) in which Android reported thermal status $\ge 2$, while the temperature-only detector raised no alert. This agreement is circular, since one rule uses the status itself, and the session has no scenario labels. Non-rooted deterministic thermal observability is feasible as an explainable baseline before machine learning is adopted.
-
-\noindent\textbf{Keywords:} thermal throttling; Android; anomaly detection; rule-based classification; thermal observability.
 \end{abstract}
 
 \section{Introdução}
@@ -79,7 +75,7 @@ Diante desse cenário, formula-se o seguinte problema de pesquisa: \textit{como 
 
 O objetivo deste trabalho é projetar, implementar, fundamentar e avaliar a solução, que combina uma linha de base estatística da temperatura da bateria (fase 1) com um classificador determinístico multi-sinal de \textit{thermal throttling} (fases 2 e 3), sem modelos de aprendizado de máquina nesta entrega.
 
-O restante do texto está organizado assim: a Seção~\ref{sec:trabalhos} apresenta os trabalhos relacionados e o posicionamento da solução; a Seção~\ref{sec:metodologia} descreve a arquitetura, o detector, o classificador e o protocolo de avaliação; a Seção~\ref{sec:desenvolvimento} detalha a implementação e os ajustes feitos após os ensaios; a Seção~\ref{sec:avaliacao} discute os resultados, os vereditos das hipóteses e as ameaças à validade; e a Seção~\ref{sec:conclusao} reúne as conclusões e os trabalhos futuros.
+O restante do texto está organizado da seguinte forma: a Seção~\ref{sec:trabalhos} apresenta os trabalhos relacionados e o posicionamento da solução; a Seção~\ref{sec:metodologia} descreve a arquitetura, o detector, o classificador e o protocolo de avaliação; a Seção~\ref{sec:desenvolvimento} detalha a implementação e os ajustes feitos após os ensaios; a Seção~\ref{sec:avaliacao} discute os resultados, os vereditos das hipóteses e as ameaças à validade; e a Seção~\ref{sec:conclusao} reúne as conclusões e os trabalhos futuros.
 
 \section{Trabalhos Relacionados}
 \label{sec:trabalhos}
@@ -121,7 +117,7 @@ Perfilamento \cite{perfetto_docs,perfdog_docs} & - & X & - & - & X \\
 \end{tabularx}
 \end{table}
 
-Nenhum dos trabalhos ou ferramentas analisados reúne operação sem \textit{root}, combinação de sinais, linha de base estatística leve, execução contínua em tempo real e validação em smartphone real para o usuário final. Por isso, a solução proposta combina detecção estatística determinística, de baixo custo e explicável, com classificação por regras sobre sinais públicos do Android, e evita nesta etapa o custo de energia e a necessidade de dados rotulados de um modelo embarcado \cite{zinkevich2021,kim2021}. A Seção~\ref{sec:metodologia} apresenta essas decisões na forma de arquitetura.
+Nenhum dos trabalhos ou ferramentas analisados reúne operação sem \textit{root}, combinação de sinais, linha de base estatística leve, execução contínua em tempo real e validação em smartphone real para o usuário final. Por isso, a solução proposta combina detecção estatística determinística, de baixo custo e explicável, com classificação por regras sobre sinais públicos do Android, e evita nesta etapa o custo de energia e a necessidade de dados rotulados de um modelo embarcado \cite{zinkevich2021,kim2021}.
 
 \section{Metodologia}
 \label{sec:metodologia}
@@ -178,18 +174,16 @@ A Figura~\ref{fig:telas} mostra duas capturas reais da versão final do aplicati
 \centering
 \begin{minipage}[t]{0.42\textwidth}
     \centering
-    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-repouso-na-bateria.png}
+    \includegraphics[height=11.5cm,keepaspectratio]{figuras/apk-final-repouso-na-bateria.png}
 \end{minipage}
 \hspace{0.4cm}
 \begin{minipage}[t]{0.42\textwidth}
     \centering
-    \includegraphics[height=5.9cm,keepaspectratio]{figuras/apk-final-carga-confirmado-real.png}
+    \includegraphics[height=11.5cm,keepaspectratio]{figuras/apk-final-carga-confirmado-real.png}
 \end{minipage}
 \caption{Capturas reais da versão final do aplicativo no Samsung Galaxy S25 Ultra, sem carregador. À esquerda: repouso, estado \texttt{Normal}, bateria a 26,9\celsius, frequência de 1017 de 4473 MHz, teto em 100\% e status térmico 0. À direita: carga, \texttt{Throttling confirmado} pelo status térmico 2, bateria a 34,5\celsius, frequência e teto em 2841 MHz (64\% do máximo) e uso da CPU do aplicativo em 98\%.}
 \label{fig:telas}
 \end{figure}
-
-A Seção~\ref{sec:avaliacao} avalia o protótipo segundo o protocolo descrito na Seção~\ref{sec:metodologia}.
 
 \section{Avaliação}
 \label{sec:avaliacao}

@@ -10,13 +10,13 @@ Arquivos do artigo científico da Prova de Conceito (POC) do projeto Hornet, em 
 - `figuras/apk-final-repouso-carregando.png`: captura da versão final do aplicativo em repouso carregando.
 - `figuras/apk-final-demo-confirmado.png`: captura da versão final do aplicativo em modo demonstração com throttling confirmado.
 
-Os arquivos `sbc-template.sty` e `sbc.bst` oficiais da SBC fazem parte do template padrão da SBC no Overleaf.
+- `sbc-template.sty` e `sbc.bst`: arquivos oficiais do modelo da SBC, incluídos para que a pasta compile sem depender de um template externo.
 
 ## Como compilar no Overleaf
 
-1. Crie um projeto no Overleaf a partir do template oficial de artigos da SBC (que já inclui `sbc-template.sty` e `sbc.bst`).
+1. Crie um projeto vazio no Overleaf.
 2. Confirme em **Menu > Compiler** que o compilador selecionado é **`pdfLaTeX`**.
-3. Envie `main.tex`, `referencias.bib` e toda a pasta `figuras/` substituindo o arquivo principal do template.
+3. Envie `main.tex`, `referencias.bib`, `sbc-template.sty`, `sbc.bst` e toda a pasta `figuras/`.
 4. Compile o documento. O Overleaf executará `pdfLaTeX` e `BibTeX` automaticamente com `\bibliographystyle{sbc}`.
 5. Baixe o PDF compilado e, se desejado, salve-o junto aos arquivos da pasta antes do commit final.
 

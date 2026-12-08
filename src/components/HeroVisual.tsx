@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { TELAS_HERO_MOCKUP } from '@/content/fatos';
+import { TELAS_HERO_MOCKUP } from '@/content/artigo';
 import { assetPath } from '@/lib/paths';
 import { useKeyboardGroup } from '@/lib/keyboardGroups';
 
@@ -18,6 +18,7 @@ export function HeroVisual() {
   );
 
   const current = TELAS_HERO_MOCKUP[activeIndex] ?? TELAS_HERO_MOCKUP[0];
+  const isReal = current.tipoCaptura === 'Captura real';
 
   return (
     <div className="hero-mockup-wrap" ref={containerRef}>
@@ -25,7 +26,7 @@ export function HeroVisual() {
         <div className="phone-mockup-speaker" aria-hidden="true" />
         <img
           src={assetPath(current.arquivo)}
-          alt={`Tela do aplicativo no estado ${current.estadoTag}`}
+          alt={`${current.tipoCaptura} no estado ${current.estadoTag}: ${current.resumo}`}
           className="phone-mockup-img"
         />
       </div>
@@ -48,7 +49,15 @@ export function HeroVisual() {
         })}
       </div>
 
-      <p className="hero-mockup-caption">{current.resumo}</p>
+      <div className="hero-mockup-caption">
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+          <span className={`pill-state ${isReal ? 'pill-normal' : 'pill-warm'}`}>
+            {current.tipoCaptura}
+          </span>
+          <span className="pill-state pill-unknown mono">{current.dispositivo}</span>
+        </div>
+        <p style={{ margin: 0 }}>{current.resumo}</p>
+      </div>
     </div>
   );
 }

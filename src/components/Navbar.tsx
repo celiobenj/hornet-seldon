@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { SectionMeta } from '@/content/sections';
-import { FONTE_REPOSITORIO } from '@/content/fatos';
+import { FONTE_REPOSITORIO } from '@/content/artigo';
 import { GitHubIcon } from '@/components/Icons';
 
 interface NavbarProps {
@@ -12,6 +12,7 @@ interface NavbarProps {
 export function Navbar({ sections }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? 'abertura');
   const [progress, setProgress] = useState<number>(0);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
   useEffect(() => {
     let rafId = 0;
@@ -32,7 +33,7 @@ export function Navbar({ sections }: NavbarProps) {
       }
 
       if (window.innerHeight + scrollTop >= document.documentElement.scrollHeight - 24) {
-        setActiveId(sections[sections.length - 1]?.id ?? 'equipe');
+        setActiveId(sections[sections.length - 1]?.id ?? 'referencias');
         return;
       }
 
@@ -68,6 +69,17 @@ export function Navbar({ sections }: NavbarProps) {
     };
   }, [sections]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
   return (
     <header className="site-header">
       <div className="progress-track" aria-hidden="true">
@@ -77,10 +89,13 @@ export function Navbar({ sections }: NavbarProps) {
         <a
           href="#abertura"
           className="brand-link"
-          onClick={() => setActiveId(sections[0]?.id ?? 'abertura')}
+          onClick={() => {
+            setActiveId(sections[0]?.id ?? 'abertura');
+            setMenuOpen(false);
+          }}
         >
-          <span>Hornet</span>
-          <span className="brand-tag">Observabilidade térmica</span>
+          <span>Monitor térmico</span>
+          <span className="brand-tag">Android sem root</span>
         </a>
 
         <div className="nav-right">
@@ -98,18 +113,66 @@ export function Navbar({ sections }: NavbarProps) {
               </li>
             ))}
           </ul>
+
+          <button
+            type="button"
+            className="nav-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="nav-mobile-drawer"
+            aria-label={menuOpen ? 'Fechar menu de seções' : 'Abrir menu de seções'}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              {menuOpen ? (
+                <>
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                  <line x1="6" y1="18" x2="18" y2="6" />
+                </>
+              ) : (
+                <>
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </>
+              )}
+            </svg>
+            <span>Seções</span>
+          </button>
+
           <a
             href={FONTE_REPOSITORIO.repositorioUrl}
             target="_blank"
             rel="noreferrer"
             className="nav-repo-btn"
-            aria-label="Abrir repositório do Hornet no GitHub em nova aba"
+            aria-label="Abrir repositório no GitHub em nova aba"
           >
             <GitHubIcon size={16} />
             <span>GitHub</span>
           </a>
         </div>
       </nav>
+
+      {menuOpen && (
+        <div id="nav-mobile-drawer" className="nav-mobile-drawer" role="region" aria-label="Menu de seções">
+          <ul className="nav-mobile-links">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className="nav-mobile-link"
+                  aria-current={activeId === section.id ? 'true' : undefined}
+                  onClick={() => {
+                    setActiveId(section.id);
+                    setMenuOpen(false);
+                  }}
+                >
+                  {section.navLabel}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </header>
   );
 }

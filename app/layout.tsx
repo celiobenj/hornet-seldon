@@ -10,9 +10,9 @@ import '@/styles/tokens.css';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'Hornet | Observabilidade térmica no Android',
+  title: 'Monitor térmico no Android sem root | Observabilidade e classificação determinística',
   description:
-    'Site de apresentação da prova de conceito Hornet: observabilidade térmica multi-sinal e classificação determinística de thermal throttling no Android sem root.',
+    'Apresentação do estudo sobre observabilidade térmica multi-sinal e classificação determinística de thermal throttling em Android sem root.',
 };
 
 export default function RootLayout({

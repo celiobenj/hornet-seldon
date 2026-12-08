@@ -8,7 +8,7 @@ export default function NotFoundPage() {
           Página não encontrada
         </h1>
         <p className="card-text" style={{ marginBottom: '20px' }}>
-          O endereço solicitado não existe nesta apresentação estática da equipe Hornet.
+          O endereço solicitado não existe nesta apresentação estática.
         </p>
         <Link href="/" className="btn-primary">
           Voltar ao início

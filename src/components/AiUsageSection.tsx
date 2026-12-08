@@ -1,15 +1,19 @@
-import { USO_DE_IA_BLOCOS } from '@/content/fatos';
+import { DECLARACAO_USO_IA } from '@/content/artigo';
 
 export function AiUsageSection() {
   return (
-    <div className="grid-3">
-      {USO_DE_IA_BLOCOS.map((bloco, idx) => (
-        <article key={bloco.titulo} className="card-flat">
-          <div className="mono conclusion-index">0{idx + 1}</div>
-          <h3 className="card-title">{bloco.titulo}</h3>
-          <p className="card-text">{bloco.descricao}</p>
-        </article>
-      ))}
+    <div className="grid-2">
+      <article className="card-flat">
+        <div className="mono conclusion-index">01</div>
+        <h3 className="card-title">Apoio editorial e bibliográfico</h3>
+        <p className="card-text">{DECLARACAO_USO_IA.declaracaoArtigo}</p>
+      </article>
+
+      <article className="card-flat">
+        <div className="mono conclusion-index">02</div>
+        <h3 className="card-title">Ausência de modelo de ML embarcado no app</h3>
+        <p className="card-text">{DECLARACAO_USO_IA.notaAppSemMl}</p>
+      </article>
     </div>
   );
 }

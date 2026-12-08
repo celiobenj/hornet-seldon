@@ -182,7 +182,7 @@ A pasta [docs/pesquisa/](docs/pesquisa/) reúne a pesquisa sobre o estado da art
 | H3. Frequência ou teto baixos, com uso alto e bateria quente, indicam throttling | Parcialmente apoiada |
 | H4. Z-score com janela de 10 é uma linha de base razoável | Parcialmente apoiada |
 | H5. O uso da CPU do próprio app representa a carga | Refutada para jogos e outros apps |
-| H6. Os limiares atuais têm base na literatura | Parcialmente apoiada: 45 °C tem base, e 38 e 40 °C são provisórios |
+| H6. Os limiares atuais têm base na literatura | Parcialmente apoiada: o teto de 60 °C e a faixa ótima de 15 a 35 °C têm base; 45 °C é escolha conservadora; 38 e 40 °C são provisórios |
 | H7. Dá para prever a vida útil da bateria sem root | Parcialmente apoiada, como trabalho futuro |
 
 **O que mudou por causa da pesquisa:** aviso na tela quando o teto de frequência não pode ser lido, grupo de núcleos fixo na leitura da frequência, variação mínima de 2,0 °C e piso do desvio de 0,5 °C no detector do app, estado de carregamento, rótulo "Uso da CPU deste app" e protocolo de avaliação com matriz de confusão. As partes interpretativas do R3 foram redigidas com apoio de IA e aguardam a conferência do autor, como o próprio documento declara.

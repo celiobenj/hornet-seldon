@@ -334,7 +334,7 @@ PDFs de acesso aberto guardados em `docs/pesquisa/fontes/R3/` (baixados em 29/11
 
 | Fonte | Arquivo | Origem |
 |---|---|---|
-| A1 | `Bhat2019-thermal.pdf` | arXiv (https://arxiv.org/pdf/1904.09814) |
+| A1 | `../R2/Bhat2019-thermal-mobile.pdf` (já arquivado em R2) | arXiv (https://arxiv.org/pdf/1904.09814) |
 | A7 | `Setiawati2024-genshin.pdf` | site do periódico Infoman's |
 | A8 | `Freitas2025-adas.pdf` | repositório institucional da UFLA |
 | U5 | `Ancker2017-alertas.pdf` | BMC (acesso aberto) |

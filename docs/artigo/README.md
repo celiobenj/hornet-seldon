@@ -7,8 +7,8 @@ Arquivos do artigo científico da Prova de Conceito (POC) do projeto Hornet, em 
 - `main.tex`: texto completo do artigo no modelo SBC, configurado com `\bibliographystyle{sbc}` e tabelas padronizadas com `booktabs` e `tabularx`.
 - `referencias.bib`: base BibTeX padronizada para `sbc.bst`, com correspondência exata (1:1) em relação às citações de `main.tex` e todas as fontes verificadas por DOI ou URL oficial.
 - `figuras/arquitetura.tex`: diagrama da arquitetura hexagonal leve em TikZ, incluído em `main.tex` via `\input{figuras/arquitetura.tex}`.
-- `figuras/apk-final-repouso-carregando.png`: captura da versão final do aplicativo em repouso carregando.
-- `figuras/apk-final-demo-confirmado.png`: captura da versão final do aplicativo em modo demonstração com throttling confirmado.
+- `figuras/apk-final-repouso-na-bateria.png`: captura da versão final do aplicativo em repouso, sem carregador.
+- `figuras/apk-final-carga-confirmado-real.png`: captura da versão final do aplicativo sob carga, com throttling confirmado pelo status térmico.
 
 - `sbc-template.sty` e `sbc.bst`: arquivos oficiais do modelo da SBC, incluídos para que a pasta compile sem depender de um template externo.
 

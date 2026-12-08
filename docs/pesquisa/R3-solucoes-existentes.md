@@ -264,7 +264,7 @@ Evidências:
 - O próprio Android decide o status térmico a partir de vários sensores (pele, bateria, porta USB), com níveis de severidade (F2). A Thermal API expõe esse status separado da temperatura (F1).
 - A temperatura relevante ao usuário foi estimada combinando sensores e indicadores de desempenho, e não por um sensor isolado (A2).
 - O throttling age limitando a frequência e se manifesta em defeitos de taxa de quadros (A3), sinais que a temperatura da bateria não mostra diretamente.
-- Na evidência do próprio projeto (`docs/evidencias/app/multisinal-carga-confirmado-real.png`), o Android reportou status Moderado (2) com a bateria a 35,3 °C, abaixo dos limiares de 38 e 40 °C do classificador. Só pela temperatura da bateria, esse caso não seria detectado.
+- Na evidência do próprio projeto (`docs/evidencias/app/multisinal-carga-confirmado-real.png`), feita no Galaxy S25 Ultra, o Android reportou status Moderado (2) com a bateria a 35,3 °C, abaixo dos limiares de 38 e 40 °C do classificador. Só pela temperatura da bateria, esse caso não seria detectado.
 
 Ressalvas:
 - Nenhuma fonte encontrada compara diretamente a detecção só pela bateria com a detecção multi-sinal.

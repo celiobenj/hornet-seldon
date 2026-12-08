@@ -675,7 +675,7 @@ As recomendações abaixo alimentam diretamente a síntese R6 (Issue #63) e sepa
 ### Limitações das evidências internas
 
 - As medições reais de campo do projeto cobrem apenas dois modelos físicos (Motorola Moto G60 em D1 e Xiaomi POCO X8 Pro em M3) e, nas duas coletas sistemáticas controladas, nenhum throttling térmico real foi provocado (o status térmico permaneceu em `0` e a bateria não passou de `37,3 °C`).
-- A evidência própria de throttling confirmado com bateria morna (`35,3 °C` e status `MODERATE` em `multisinal-carga-confirmado-real.png`) corresponde a um único registro pontual em um aparelho, insuficiente para calibrar estatisticamente novos limiares absolutos ou relativos.
+- A evidência própria de throttling confirmado com bateria morna (`35,3 °C` e status `MODERATE` em `multisinal-carga-confirmado-real.png`, no Galaxy S25 Ultra) corresponde a um registro pontual em um aparelho, depois repetido no mesmo aparelho com a versão final do app (`34,5 °C`, `apk-final-carga-confirmado-real.png`; ver `docs/validacao/avaliacao-poc.md`, seção 5.6), insuficiente para calibrar estatisticamente novos limiares absolutos ou relativos.
 - A sessão preliminar do POCO X8 Pro que documenta o episódio P3 (`sessao-preliminar-poco-x8-pro.txt`) gravou apenas os textos de tela sem o CSV paralelo de `dumpsys battery`, impedindo conhecer a temperatura interna exata do kernel no instante do salto de `32,3 °C` para `33,7 °C`.
 
 ### Limitações da revisão bibliográfica

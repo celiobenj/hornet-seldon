@@ -138,7 +138,7 @@ No Windows use `.\gradlew.bat` no lugar de `./gradlew`. O APK de depuração fic
 - **Testes manuais:** os casos CT-20 a CT-24 foram registrados pelo QA em [docs/evidencias/ci-e-testes.md](docs/evidencias/ci-e-testes.md), sem capturas de tela por caso.
 - **Validação dos sinais no aparelho (fase 2):** frequência da CPU e status térmico no Moto G60 com Android 12 em [docs/validacao/frequencia-e-status-termico.md](docs/validacao/frequencia-e-status-termico.md), e uso da CPU no emulador com API 37 em [docs/validacao/uso-cpu.md](docs/validacao/uso-cpu.md).
 - **Tela multi-sinal no aparelho físico (fase 2):** sessão no Xiaomi POCO X8 Pro com Android 16, com os casos CT-42 a CT-48, as medições e os problemas encontrados (P1 a P8) em [docs/evidencias/telemetria-aparelho.md](docs/evidencias/telemetria-aparelho.md). A seção 11 desse documento registra o que já foi corrigido. CT-42 a CT-46 têm capturas e valores. CT-47 e CT-48 constam como verificados manualmente em 03/12/2026 em [docs/testes.md](docs/testes.md), sem captura ou log arquivado.
-- **Capturas da tela multi-sinal.** A primeira mostra o estado Normal em repouso, com os quatro sinais. A segunda mostra Throttling confirmado, com o Android reportando o nível térmico 2 e o uso da CPU em 98%. A terceira mostra os gráficos da temperatura e da frequência e os botões de demonstração.
+- **Capturas da tela multi-sinal.** A primeira mostra o estado Normal em repouso, com os quatro sinais. A segunda mostra Throttling confirmado no Galaxy S25 Ultra, com o Android reportando o nível térmico 2 e o uso da CPU em 98%. A terceira mostra os gráficos da temperatura e da frequência e os botões de demonstração.
 
 ![Tela multi-sinal em repouso, com estado Normal](docs/evidencias/app/multisinal-repouso.png)
 
@@ -146,7 +146,7 @@ No Windows use `.\gradlew.bat` no lugar de `./gradlew`. O APK de depuração fic
 
 ![Gráficos da temperatura e da frequência e botões de demonstração](docs/evidencias/app/multisinal-graficos-e-botoes.png)
 
-- **APK final (fase 3), no Samsung SM-S938B:** capturas em `docs/evidencias/app/` com o prefixo `apk-final-`: repouso carregando e na bateria, os quatro estados do modo demonstração e os gráficos. A primeira mostra o estado Normal com o aparelho carregando. A segunda mostra Throttling confirmado no modo demonstração. A terceira mostra os gráficos do roteiro completo.
+- **APK final (fase 3), no Samsung Galaxy S25 Ultra (SM-S938B):** capturas em `docs/evidencias/app/` com o prefixo `apk-final-`: repouso carregando e na bateria, os quatro estados do modo demonstração, os gráficos e um throttling real confirmado pelo status 2 com a bateria a 34,5 °C, sem carregador (`apk-final-carga-confirmado-real.png`, descrito em [docs/validacao/avaliacao-poc.md](docs/validacao/avaliacao-poc.md), seção 5.6). A primeira mostra o estado Normal com o aparelho carregando. A segunda mostra Throttling confirmado no modo demonstração. A terceira mostra os gráficos do roteiro completo.
 
 ![APK final em repouso, carregando](docs/evidencias/app/apk-final-repouso-carregando.png)
 

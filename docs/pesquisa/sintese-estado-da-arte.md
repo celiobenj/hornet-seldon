@@ -84,7 +84,7 @@ Resumo da tabela comparativa da seção 5 do R3, agrupada por tipo de solução.
 | Acesso aos sinais | Sem root nem USB, com teto bloqueado em um dos dois aparelhos (P1) | Os trabalhos acadêmicos usam acesso ao kernel, placas de desenvolvimento ou medição externa [R2, R3] | É a principal diferença e a contribuição do Hornet, ao custo de sinais mais pobres |
 | Custo computacional | Detector em O(N) sobre 10 leituras, sem modelo treinado; custo não medido | O agente de ML do zTT custa de 45 a 150 mW no Jetson TX2 (KIM et al., 2021); z-score em 3,20 ms (PIRES; VASCONCELOS, 2026) [R1] | Compatível com a escolha por linha de base determinística. Medir o custo seria trabalho futuro |
 | Método de avaliação | Recall e falsos positivos na série sintética; casos manuais no aparelho | Matriz de confusão, precisão, recall e F1 (SAITO; REHMSMEIER, 2015; SRINIVASA et al., 2021) [R4] | A V1 (#79) acrescenta matriz de confusão, precisão e F1 por cenário |
-| Resultados de campo da V1 | **Pendente (#79)** | | Preencher depois da análise do Marcelo |
+| Resultados de campo da V1 | Sessão real de 27 min (324 amostras, aparelho carregando, sem rótulo de cenário): status 2 ou mais em 322 amostras, app confirmou em todas; detector de temperatura sozinho com recall de 0% (bateria entre 41,0 e 44,9 °C, sem pico) (`docs/validacao/avaliacao-poc.md`) | Avaliação por matriz de confusão, precisão e recall (SAITO; REHMSMEIER, 2015) [R4] | O resultado contra o status térmico é circular e há só 2 amostras negativas. Reforça H1 para o detector de picos, mas faltam sessões rotuladas e uma referência independente |
 
 ## 5. Alterações para a POC
 

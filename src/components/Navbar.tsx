@@ -10,7 +10,8 @@ interface NavbarProps {
 }
 
 export function Navbar({ sections }: NavbarProps) {
-  const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? 'abertura');
+  const navSections = sections.filter((section) => section.showInNav !== false);
+  const [activeId, setActiveId] = useState<string>(navSections[0]?.id ?? 'abertura');
   const [progress, setProgress] = useState<number>(0);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
@@ -28,18 +29,18 @@ export function Navbar({ sections }: NavbarProps) {
       }
 
       if (scrollTop < 40) {
-        setActiveId(sections[0]?.id ?? 'abertura');
+        setActiveId(navSections[0]?.id ?? 'abertura');
         return;
       }
 
       if (window.innerHeight + scrollTop >= document.documentElement.scrollHeight - 24) {
-        setActiveId(sections[sections.length - 1]?.id ?? 'referencias');
+        setActiveId(navSections[navSections.length - 1]?.id ?? 'conclusao');
         return;
       }
 
       const triggerY = 180;
-      let current = sections[0]?.id ?? 'abertura';
-      for (const section of sections) {
+      let current = navSections[0]?.id ?? 'abertura';
+      for (const section of navSections) {
         const el = document.getElementById(section.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
@@ -100,7 +101,7 @@ export function Navbar({ sections }: NavbarProps) {
 
         <div className="nav-right">
           <ul className="nav-links">
-            {sections.map((section) => (
+            {navSections.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
@@ -155,7 +156,7 @@ export function Navbar({ sections }: NavbarProps) {
       {menuOpen && (
         <div id="nav-mobile-drawer" className="nav-mobile-drawer" role="region" aria-label="Menu de seções">
           <ul className="nav-mobile-links">
-            {sections.map((section) => (
+            {navSections.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}

@@ -22,7 +22,7 @@ export function HeroVisual() {
 
   return (
     <div className="hero-mockup-wrap" ref={containerRef}>
-      <div className="phone-mockup-light">
+      <div className="phone-mockup-dark">
         <div className="phone-mockup-speaker" aria-hidden="true" />
         <img
           src={assetPath(current.arquivo)}

@@ -12,9 +12,7 @@ export function MethodSection() {
         <div className="panel-head">
           <div>
             <h3 className="card-title">Tabela 3: Etapas da avaliação, hipóteses e critérios</h3>
-            <p className="card-text">
-              Protocolo experimental organizado em quatro etapas complementares.
-            </p>
+            <p className="card-text">Protocolo experimental em quatro etapas complementares.</p>
           </div>
         </div>
 
@@ -42,35 +40,36 @@ export function MethodSection() {
         </div>
       </article>
 
-      <div>
-        <h3 className="card-title" style={{ marginBottom: '12px' }}>
-          Três referências operacionais na sessão de campo
-        </h3>
-        <div className="grid-3">
-          {REFERENCIAS_OPERACIONAIS.map((refOp) => (
-            <article key={refOp.codigo} className="card-flat">
-              <div className="mono conclusion-index">Referência {refOp.codigo}</div>
+      <div className="grid-3">
+        {REFERENCIAS_OPERACIONAIS.map((refOp) => (
+          <article key={refOp.codigo} className="card-flat intro-card">
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                <span className="mono conclusion-index" style={{ marginBottom: 0 }}>
+                  Referência {refOp.codigo}
+                </span>
+                {refOp.codigo === 'A' && (
+                  <span className="pill-state pill-warm mono" style={{ fontSize: '0.72rem' }}>
+                    Circular por construção
+                  </span>
+                )}
+              </div>
               <h4 className="card-title">{refOp.titulo}</h4>
               <p className="card-text">{refOp.definicao}</p>
-            </article>
-          ))}
-        </div>
+            </div>
+            {refOp.observacao && (
+              <p className="intro-card-source" style={{ color: 'var(--text-primary)' }}>
+                {refOp.observacao}
+              </p>
+            )}
+          </article>
+        ))}
       </div>
-
-      <article className="card-flat notice-box-warn">
-        <div className="panel-head" style={{ marginBottom: '8px' }}>
-          <h3 className="card-title">Nota explícita sobre circularidade (App vs. Referência A)</h3>
-          <span className="pill-state pill-warm mono">Verificação interna</span>
-        </div>
-        <p className="card-text" style={{ color: 'var(--text-primary)' }}>
-          {REFERENCIAS_OPERACIONAIS[0].observacao}
-        </p>
-      </article>
 
       <div className="grid-2">
         <article className="card-flat">
-          <h3 className="card-title">Definição de alerta positivo e métricas</h3>
-          <p className="card-text" style={{ marginBottom: '10px' }}>
+          <h3 className="card-title">Alerta positivo e métricas</h3>
+          <p className="card-text" style={{ marginBottom: '8px' }}>
             {METODO_DETALHES.alertaPositivo}
           </p>
           <p className="card-text">
@@ -79,11 +78,7 @@ export function MethodSection() {
         </article>
 
         <article className="card-flat">
-          <h3 className="card-title">Comparação contra dois detectores só de temperatura</h3>
-          <p className="card-text" style={{ marginBottom: '8px' }}>
-            O classificador multi-sinal é confrontado na sessão de campo com dois baselines baseados exclusivamente na
-            temperatura da bateria:
-          </p>
+          <h3 className="card-title">Baselines baseados só na temperatura</h3>
           <ul className="list-clean">
             {METODO_DETALHES.detectoresComparativos.map((det) => (
               <li key={det}>{det}</li>

@@ -3,7 +3,6 @@ import { KeyboardNav } from '@/components/KeyboardNav';
 import { SectionFrame } from '@/components/SectionFrame';
 import { HeroVisual } from '@/components/HeroVisual';
 import { IntroductionSection } from '@/components/IntroductionSection';
-import { RelatedWorksSection } from '@/components/RelatedWorksSection';
 import { SolutionSection } from '@/components/SolutionSection';
 import { MethodSection } from '@/components/MethodSection';
 import { ImplementationSection } from '@/components/ImplementationSection';
@@ -33,9 +32,6 @@ export default function HomePage() {
         <SectionFrame id={SECTIONS[0].id} title={SECTIONS[0].title} tone="surface" hideHeader>
           <div className="hero-grid">
             <div>
-              <div className="mono" style={{ fontSize: '0.82rem', color: 'var(--accent-red)', fontWeight: 700, marginBottom: '8px' }}>
-                Artigo técnico {FONTE_REPOSITORIO.versaoArtigo} | {FONTE_REPOSITORIO.arquivoArtigo}
-              </div>
               <h1
                 className="hero-title"
                 style={{ fontSize: 'clamp(1.7rem, 2.55vw, 2.35rem)', lineHeight: 1.15 }}
@@ -55,23 +51,12 @@ export default function HomePage() {
               </p>
               <p
                 style={{
-                  margin: '0 0 6px',
+                  margin: '0 0 14px',
                   fontSize: '0.85rem',
                   color: 'var(--text-secondary)',
                 }}
               >
                 {METADADOS_ARTIGO.afiliacao}
-              </p>
-              <p
-                className="mono"
-                style={{
-                  margin: '0 0 14px',
-                  fontSize: '0.78rem',
-                  color: 'var(--text-secondary)',
-                  overflowWrap: 'anywhere',
-                }}
-              >
-                {METADADOS_ARTIGO.emails}
               </p>
 
               <p className="hero-lead" style={{ fontSize: '0.98rem', marginBottom: '18px' }}>
@@ -141,7 +126,7 @@ export default function HomePage() {
           tone="surface"
         >
           <Reveal>
-            <RelatedWorksSection />
+            <SolutionSection />
           </Reveal>
         </SectionFrame>
 
@@ -152,7 +137,7 @@ export default function HomePage() {
           tone="page"
         >
           <Reveal>
-            <SolutionSection />
+            <MethodSection />
           </Reveal>
         </SectionFrame>
 
@@ -163,7 +148,7 @@ export default function HomePage() {
           tone="surface"
         >
           <Reveal>
-            <MethodSection />
+            <ImplementationSection />
           </Reveal>
         </SectionFrame>
 
@@ -174,7 +159,7 @@ export default function HomePage() {
           tone="page"
         >
           <Reveal>
-            <ImplementationSection />
+            <ResultsSection />
           </Reveal>
         </SectionFrame>
 
@@ -185,7 +170,7 @@ export default function HomePage() {
           tone="surface"
         >
           <Reveal>
-            <ResultsSection />
+            <ValiditySection />
           </Reveal>
         </SectionFrame>
 
@@ -196,7 +181,7 @@ export default function HomePage() {
           tone="page"
         >
           <Reveal>
-            <ValiditySection />
+            <ConclusionSection />
           </Reveal>
         </SectionFrame>
 
@@ -207,7 +192,7 @@ export default function HomePage() {
           tone="surface"
         >
           <Reveal>
-            <ConclusionSection />
+            <AiUsageSection />
           </Reveal>
         </SectionFrame>
 
@@ -216,17 +201,6 @@ export default function HomePage() {
           title={SECTIONS[9].title}
           lead={SECTIONS[9].lead}
           tone="page"
-        >
-          <Reveal>
-            <AiUsageSection />
-          </Reveal>
-        </SectionFrame>
-
-        <SectionFrame
-          id={SECTIONS[10].id}
-          title={SECTIONS[10].title}
-          lead={SECTIONS[10].lead}
-          tone="surface"
         >
           <div className="grid-3">
             {EQUIPE.map((membro) => (
@@ -265,10 +239,10 @@ export default function HomePage() {
         </SectionFrame>
 
         <SectionFrame
-          id={SECTIONS[11].id}
-          title={SECTIONS[11].title}
-          lead={SECTIONS[11].lead}
-          tone="page"
+          id={SECTIONS[10].id}
+          title={SECTIONS[10].title}
+          lead={SECTIONS[10].lead}
+          tone="surface"
         >
           <Reveal>
             <ReferencesSection />

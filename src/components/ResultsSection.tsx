@@ -109,7 +109,7 @@ export function ResultsSection() {
     setHoveredSyntheticIdx(Math.max(0, Math.min(SERIE_SINTETICA_200.length - 1, index)));
   };
 
-  // Grafico 2: Sessao de campo real de 324 amostras no Galaxy S24 FE (H1/H2)
+  // Grafico 2: Sessao de campo real de 324 amostras no Galaxy S24 FE
   const sesW = 560;
   const sesH = 185;
   const sesPadX = 18;
@@ -145,13 +145,69 @@ export function ResultsSection() {
 
   return (
     <div className="stack-lg">
-      {/* 6.1 H4: Linha de Base Estatistica */}
+      {/* 1. Destaque principal de H1: Galaxy S25 Ultra */}
       <article className="card-flat stack-lg">
         <div className="panel-head" style={{ marginBottom: 0 }}>
           <div>
-            <div className="mono conclusion-index">6.1 H4: Linha de Base Estatística</div>
+            <div className="mono conclusion-index">H1: Evidência Principal (Galaxy S25 Ultra)</div>
             <h3 className="card-title" style={{ marginBottom: 0 }}>
-              Série sintética de 200 leituras e recalibração para uso real
+              Throttling confirmado pelo sistema com bateria abaixo de 38,0 °C
+            </h3>
+          </div>
+          <span className="pill-state pill-supported">H1: Apoiada (registros pontuais)</span>
+        </div>
+
+        <div className="showcase-grid" style={{ alignItems: 'center' }}>
+          <div className="stack-lg" style={{ gap: '12px' }}>
+            <div className="hover-detail-box">
+              <div className="bar-compare-head" style={{ marginBottom: '4px' }}>
+                <span>1. Captura preliminar</span>
+                <span className="pill-state pill-confirmed mono">Status térmico 2</span>
+              </div>
+              <p className="card-text">
+                Bateria a <strong className="mono">35,3 °C</strong> e uso de CPU em{' '}
+                <strong className="mono">98%</strong> durante mitigação reportada pelo Android.
+              </p>
+            </div>
+
+            <div className="hover-detail-box">
+              <div className="bar-compare-head" style={{ marginBottom: '4px' }}>
+                <span>2. Captura final (sem carregador)</span>
+                <span className="pill-state pill-confirmed mono">Status térmico 2</span>
+              </div>
+              <p className="card-text">
+                Bateria a <strong className="mono">34,5 °C</strong>, frequência e teto reduzidos a{' '}
+                <strong className="mono">2841 de 4473 MHz (64%)</strong> e uso de CPU em{' '}
+                <strong className="mono">98%</strong>.
+              </p>
+            </div>
+
+            <p className="card-text">{RESULTADOS_ARTIGO.h1S25Ultra.conclusaoH1}</p>
+          </div>
+
+          <div className="phone-stage">
+            <img
+              src={assetPath('/images/apk-final-carga-confirmado-real.png')}
+              alt="Captura final no Samsung Galaxy S25 Ultra sem carregador com status térmico 2, bateria a 34,5 °C e teto em 64%"
+              className="phone-screen"
+              style={{ maxWidth: '220px', maxHeight: '350px' }}
+            />
+            <div className="phone-caption">
+              <div className="card-text mono" style={{ fontSize: '0.8rem' }}>
+                Galaxy S25 Ultra | 34,5 °C | Teto 64% | Status 2
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {/* 2. H4: Serie Sintetica e Recalibracao */}
+      <article className="card-flat stack-lg">
+        <div className="panel-head" style={{ marginBottom: 0 }}>
+          <div>
+            <div className="mono conclusion-index">H4: Detector Estatístico</div>
+            <h3 className="card-title" style={{ marginBottom: 0 }}>
+              Série sintética (semente 42, 200 leituras) e ajuste no POCO X8 Pro
             </h3>
           </div>
           <span className="pill-state pill-partial">Parcialmente apoiada</span>
@@ -162,31 +218,27 @@ export function ResultsSection() {
             <div className="grid-2" style={{ gap: '12px' }}>
               <div className="hover-detail-box">
                 <div className="metric-value">100,00%</div>
-                <div className="metric-label">Revocação na série sintética</div>
-                <p className="card-text">5 de 5 picos (+6 °C nos índices 40, 80, 120, 150 e 180).</p>
+                <div className="metric-label">Revocação (5 de 5 picos)</div>
+                <p className="card-text">Base 30,0 °C, ruído 0,3 °C arr. 0,1 °C, picos +6 °C (40..180).</p>
               </div>
               <div className="hover-detail-box">
                 <div className="metric-value">2,70%</div>
                 <div className="metric-label">Falsos positivos (5 de 185)</div>
                 <p className="card-text">
-                  Acima de 0,135% teóricos pela janela reduzida N = 10 <CiteLink id="leys2013" />{' '}
+                  Acima de 0,135% teóricos pela janela N = 10 <CiteLink id="leys2013" />{' '}
                   <CiteLink id="pires2026" />.
                 </p>
               </div>
             </div>
 
             <div className="hover-detail-box">
-              <div className="metric-label">Ajuste após ensaio no POCO X8 Pro</div>
-              <p className="card-text" style={{ marginBottom: '8px' }}>
-                Com o piso padrão de 0,1 °C após leituras estagnadas, um salto de 1,4 °C produziu{' '}
+              <div className="metric-label">Recalibração no aparelho real</div>
+              <p className="card-text">
+                Com piso 0,1 °C no POCO X8 Pro, um degrau de 1,4 °C após leituras estagnadas gerou{' '}
                 <span className="mono">z = 14</span> e falso <span className="mono">PICO</span>{' '}
-                <CiteLink id="etgar2023" />. No perfil do aplicativo (piso de 0,5 °C e variação
-                mínima de 2,0 °C), ocorreram 0 falsos positivos em 8 saltos consecutivos entre
-                1,2 °C e 1,4 °C (<span className="mono">z_max = +2,84</span>).
-              </p>
-              <p className="card-text" style={{ fontSize: '0.84rem' }}>
-                <strong>Ressalva:</strong> como não houve degraus &gt;= 2,0 °C na coleta de campo,
-                o limite superior dessa proteção não foi exercitado em campo.
+                <CiteLink id="etgar2023" />. No perfil ajustado do app (piso 0,5 °C e salto mínimo
+                2,0 °C), ocorreram 0 falsos positivos em 8 saltos entre 1,2 °C e 1,4 °C (
+                <span className="mono">z_max = +2,84</span>; degraus &gt;= 2,0 °C não foram exercitados em campo).
               </p>
             </div>
           </div>
@@ -225,12 +277,7 @@ export function ResultsSection() {
                 45,0 °C (limiar crítico)
               </text>
 
-              <polyline
-                fill="none"
-                stroke="#1D4ED8"
-                strokeWidth="1.6"
-                points={synPolyline}
-              />
+              <polyline fill="none" stroke="#1D4ED8" strokeWidth="1.6" points={synPolyline} />
 
               {SERIE_SINTETICA_200.map((p) => {
                 if (p.picoInjetado) {
@@ -314,143 +361,19 @@ export function ResultsSection() {
         </div>
       </article>
 
-      {/* 6.2 H5: Uso de CPU do Proprio Processo */}
+      {/* 3. Sessao de campo (Galaxy S24 FE) + Tabela 6 + H2 e H3 */}
       <article className="card-flat stack-lg">
         <div className="panel-head" style={{ marginBottom: 0 }}>
           <div>
-            <div className="mono conclusion-index">6.2 H5: Uso de CPU do Próprio Processo</div>
+            <div className="mono conclusion-index">Sessão de Campo (Galaxy S24 FE) | H2 e H3</div>
             <h3 className="card-title" style={{ marginBottom: 0 }}>
-              Tabela 5: Medições nos ensaios controlados e cegueira a terceiros
+              27 minutos carregando (324 amostras): inconclusiva para H1
             </h3>
           </div>
-          <span className="pill-state pill-refuted">Refutada</span>
+          <span className="pill-state pill-warm mono">Inconclusiva para H1</span>
         </div>
 
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Ambiente</th>
-                <th>Fase</th>
-                <th>Bateria (°C)</th>
-                <th>Razão de frequência</th>
-                <th>Teto</th>
-                <th>Uso CPU (%)</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {TABELA_5_MEDICOES.map((row) => (
-                <tr key={`${row.ambiente}-${row.fase}`}>
-                  <td>
-                    <strong>{row.ambiente}</strong>
-                  </td>
-                  <td>{row.fase}</td>
-                  <td className="mono">{row.bateriaC}</td>
-                  <td className="mono">{row.razaoFrequencia}</td>
-                  <td className="mono">{row.teto}</td>
-                  <td className="mono">{row.usoCpuPct}</td>
-                  <td className="mono">{row.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="grid-2">
-          <div className="hover-detail-box">
-            <div className="metric-label">Escopo da amostra (Moto G60)</div>
-            <p className="card-text">{RESULTADOS_ARTIGO.h5Controlados.notaMotoG60}</p>
-          </div>
-          <div className="hover-detail-box">
-            <div className="metric-label">Por que H5 foi refutada</div>
-            <p className="card-text">{RESULTADOS_ARTIGO.h5Controlados.resumo}</p>
-          </div>
-        </div>
-      </article>
-
-      {/* 6.3 H1 e H2: Temperatura da Bateria e Status Termico */}
-      <article className="card-flat stack-lg">
-        <div className="panel-head" style={{ marginBottom: 0 }}>
-          <div>
-            <div className="mono conclusion-index">6.3 H1 e H2: Temperatura da Bateria e Status Térmico</div>
-            <h3 className="card-title" style={{ marginBottom: 0 }}>
-              Evidência principal no Galaxy S25 Ultra e sessão de 27 min no Galaxy S24 FE
-            </h3>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <span className="pill-state pill-supported">H1: Apoiada (registros pontuais)</span>
-            <span className="pill-state pill-partial">H2: Parcialmente apoiada</span>
-          </div>
-        </div>
-
-        {/* DESTAQUE PRINCIPAL: 2 capturas do Galaxy S25 Ultra */}
-        <div className="notice-box" style={{ backgroundColor: 'var(--bg-surface)' }}>
-          <div className="panel-head" style={{ marginBottom: '12px' }}>
-            <div>
-              <span className="pill-state pill-supported mono" style={{ marginBottom: '6px' }}>
-                Evidência principal de H1
-              </span>
-              <h4 className="card-title" style={{ marginBottom: 0 }}>
-                Duas capturas no Samsung Galaxy S25 Ultra com bateria abaixo de 38,0 °C
-              </h4>
-            </div>
-          </div>
-
-          <div className="showcase-grid" style={{ alignItems: 'center' }}>
-            <div className="stack-lg" style={{ gap: '12px' }}>
-              <div className="hover-detail-box">
-                <div className="bar-compare-head" style={{ marginBottom: '4px' }}>
-                  <span>1. Captura preliminar</span>
-                  <span className="pill-state pill-confirmed mono">Status térmico 2</span>
-                </div>
-                <p className="card-text">
-                  Bateria a <strong className="mono">35,3 °C</strong> e uso de CPU em{' '}
-                  <strong className="mono">98%</strong> durante mitigação reportada pelo Android.
-                </p>
-              </div>
-
-              <div className="hover-detail-box">
-                <div className="bar-compare-head" style={{ marginBottom: '4px' }}>
-                  <span>2. Captura final (sem carregador)</span>
-                  <span className="pill-state pill-confirmed mono">Status térmico 2</span>
-                </div>
-                <p className="card-text">
-                  Bateria a <strong className="mono">34,5 °C</strong>, frequência e teto reduzidos a{' '}
-                  <strong className="mono">2841 de 4473 MHz (64%)</strong> e uso de CPU em{' '}
-                  <strong className="mono">98%</strong>.
-                </p>
-              </div>
-
-              <p className="card-text">
-                {RESULTADOS_ARTIGO.h1S25Ultra.conclusaoH1}
-              </p>
-            </div>
-
-            <div className="phone-stage">
-              <img
-                src={assetPath('/images/apk-final-carga-confirmado-real.png')}
-                alt="Captura final no Samsung Galaxy S25 Ultra sem carregador com status térmico 2, bateria a 34,5 °C e teto em 64%"
-                className="phone-screen"
-                style={{ maxWidth: '230px', maxHeight: '360px' }}
-              />
-              <div className="phone-caption">
-                <div className="card-text mono" style={{ fontSize: '0.8rem' }}>
-                  Galaxy S25 Ultra | 34,5 °C | Teto 64% | Status 2
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Sessao de campo no Galaxy S24 FE: explicitamente INCONCLUSIVA para H1 */}
         <div className="notice-box-warn">
-          <div className="panel-head" style={{ marginBottom: '8px' }}>
-            <h4 className="card-title" style={{ marginBottom: 0 }}>
-              Sessão de campo (Galaxy S24 FE, 27 min): inconclusiva para H1
-            </h4>
-            <span className="pill-state pill-warm mono">Inconclusiva para H1</span>
-          </div>
           <p className="card-text" style={{ color: 'var(--text-primary)' }}>
             {s24.inconclusivaH1}
           </p>
@@ -467,43 +390,44 @@ export function ResultsSection() {
                   {s24.duracao} ({s24.intervaloAlvo}, mediana {s24.intervaloMediano})
                 </div>
                 <p className="card-text">
-                  {s24.falhasAmostragem} falhas; aparelho carregando; modo demo desativado; máximo
-                  fixo {s24.freqMaxFixaMhz} MHz.
+                  {s24.falhasAmostragem} falhas; carregando; máx. fixo {s24.freqMaxFixaMhz} MHz;{' '}
+                  {s24.patamaresFreq} patamares ({s24.faixaFreqMhz}).
                 </p>
               </div>
               <div className="hover-detail-box">
                 <div className="metric-value">41,0 a 44,9 °C</div>
-                <div className="metric-label">Média de {s24.mediaBateriaC}</div>
+                <div className="metric-label">Média {s24.mediaBateriaC}</div>
                 <p className="card-text">
-                  Status 3 em {s24.status3Qtd} ({s24.status3Pct}), status 2 em {s24.status2Qtd} (
-                  {s24.status2Pct}) e status 1 em {s24.status1Qtd} ({s24.status1Pct}).
+                  Status 3: {s24.status3Qtd} ({s24.status3Pct}) | Status 2: {s24.status2Qtd} (
+                  {s24.status2Pct}) | Status 1: {s24.status1Qtd} ({s24.status1Pct}).
                 </p>
               </div>
             </div>
 
-            <div className="hover-detail-box">
-              <div className="metric-label">Diagnósticos e sinais de mitigação</div>
-              <ul className="list-clean">
-                <li>
-                  <span className="mono">THROTTLING_CONFIRMADO</span> em{' '}
-                  <strong>
-                    {s24.throttlingConfirmadoQtd} ({s24.throttlingConfirmadoPct})
-                  </strong>{' '}
-                  amostras; {s24.aquecendoFinaisDesc}.
-                </li>
-                <li>
-                  Frequência corrente assumiu <strong>{s24.patamaresFreq} patamares</strong> distintos
-                  entre {s24.faixaFreqMhz}.
-                </li>
-                <li>
-                  Teto &lt; 90% em <strong>{s24.tetoAbaixo90Qtd} ({s24.tetoAbaixo90Pct})</strong>{' '}
-                  amostras; uso de CPU &gt;= 70% em{' '}
-                  <strong>
-                    {s24.cpuAcima70Qtd} ({s24.cpuAcima70Pct})
-                  </strong>
-                  .
-                </li>
-              </ul>
+            <div className="grid-2" style={{ gap: '10px' }}>
+              <div className="hover-detail-box">
+                <div className="bar-compare-head" style={{ marginBottom: '4px' }}>
+                  <span>H2: Status vs. Teto</span>
+                  <span className="pill-state pill-partial">Parcial</span>
+                </div>
+                <p className="card-text">
+                  Teto &lt; 90% em <strong>176 de 322 (54,7%)</strong> com status &gt;= 2; 146 (45,3%)
+                  tiveram teto &gt;= 90%. ADPF alerta sobre <span className="mono">THERMAL_STATUS_NONE</span>{' '}
+                  em alguns aparelhos <CiteLink id="android_thermal_api" />.
+                </p>
+              </div>
+              <div className="hover-detail-box">
+                <div className="bar-compare-head" style={{ marginBottom: '4px' }}>
+                  <span>H3: Teto e CPU</span>
+                  <span className="pill-state pill-partial">Parcial</span>
+                </div>
+                <p className="card-text">
+                  176 ocorrências de Ref. B e 44 de Ref. C só com status &gt;= 2 (0 fora), mas com{' '}
+                  <strong>2 amostras negativas</strong>, mascaramento pela Regra 2, políticas de{' '}
+                  <span className="mono">cpufreq</span> <CiteLink id="linux_cpufreq" /> e{' '}
+                  <span className="mono">schedutil</span> <CiteLink id="kim2021" />.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -545,12 +469,7 @@ export function ResultsSection() {
                 />
               ))}
 
-              <polyline
-                fill="none"
-                stroke="#1D4ED8"
-                strokeWidth="1.8"
-                points={sesPolyline}
-              />
+              <polyline fill="none" stroke="#1D4ED8" strokeWidth="1.8" points={sesPolyline} />
 
               <line
                 x1={sesX(hoveredSessionIdx)}
@@ -607,10 +526,9 @@ export function ResultsSection() {
           </div>
         </div>
 
-        {/* Tabela 6 completa: 7 linhas */}
         <div>
           <h4 className="card-title" style={{ marginBottom: '8px' }}>
-            Tabela 6: Matrizes de confusão na sessão de campo (Galaxy S24 FE, 324 amostras)
+            Tabela 6: Matrizes de confusão na sessão de campo (324 amostras; THROTTLING_CONFIRMADO em 322 [99,4%], AQUECENDO em 2 [42,2 e 41,0 °C])
           </h4>
           <div className="table-wrap">
             <table className="data-table">
@@ -637,97 +555,82 @@ export function ResultsSection() {
                           className="pill-state pill-warm mono"
                           style={{ marginLeft: '8px', fontSize: '0.72rem' }}
                         >
-                          Rótulo circular (322/322)
+                          Circular (322/322)
                         </span>
                       )}
                     </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.vp}
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.fp}
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.fn}
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.vn}
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.precisao}
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.revocacao}
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.f1Score}
-                    </td>
-                    <td className="mono" style={{ textAlign: 'right' }}>
-                      {row.taxaFp}
-                    </td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.vp}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.fp}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.fn}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.vn}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.precisao}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.revocacao}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.f1Score}</td>
+                    <td className="mono" style={{ textAlign: 'right' }}>{row.taxaFp}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
-
-        <div className="hover-detail-box">
-          <div className="metric-label">Análise de H2 (176/322 = 54,7%)</div>
-          <p className="card-text">
-            O status térmico &gt;= 2 coincidiu com teto &lt; 90% em 176 das 322 amostras (54,7%),
-            enquanto em 146 amostras (45,3%) o sistema reportou status 2 ou 3 com teto &gt;= 90%.
-            Somada à ressalva da documentação do ADPF de que alguns fabricantes retornam{' '}
-            <span className="mono">THERMAL_STATUS_NONE</span> mesmo sob throttling real{' '}
-            <CiteLink id="android_thermal_api" />, H2 recebe apoio parcial. Os índices de 100,0%
-            em App vs. A refletem apenas a aplicação direta da Regra 2 (comparação circular por
-            construção).
+          <p className="card-text" style={{ marginTop: '8px', fontSize: '0.84rem' }}>
+            Na sessão de 27 min, o teto caiu abaixo de 90% em 176 (54,3%) registros e o uso de CPU do app atingiu &gt;= 70% em 121 (37,3%).
           </p>
         </div>
       </article>
 
-      {/* 6.4 H3: Teto e Frequencia */}
-      <article className="card-flat">
-        <div className="panel-head">
+      {/* 4. H5: Ensaios Controlados (Tabela 5) */}
+      <article className="card-flat stack-lg">
+        <div className="panel-head" style={{ marginBottom: 0 }}>
           <div>
-            <div className="mono conclusion-index">6.4 H3: Teto e Frequência</div>
+            <div className="mono conclusion-index">H5: Uso de CPU do Próprio Processo</div>
             <h3 className="card-title" style={{ marginBottom: 0 }}>
-              Ocorrências exclusivas sob status térmico &gt;= 2 e limites do teste
+              Tabela 5: Ensaios controlados (Moto G60, Emulador API 37 e POCO X8 Pro)
             </h3>
           </div>
-          <span className="pill-state pill-partial">Parcialmente apoiada</span>
+          <span className="pill-state pill-refuted">Refutada</span>
         </div>
 
-        <div className="grid-2">
-          <div className="hover-detail-box">
-            <div className="metric-label">Ocorrências observadas</div>
-            <p className="card-text">
-              Todas as <strong>176 ocorrências</strong> da Referência B (teto &lt; 90%) e as{' '}
-              <strong>44 ocorrências</strong> da Referência C (frequência &lt; 70% com uso &gt;=
-              70%) manifestaram-se exclusivamente quando o status térmico era &gt;= 2 (0 fora do
-              status &gt;= 2 e 0 nos ensaios controlados).
-            </p>
-          </div>
-          <div className="hover-detail-box">
-            <div className="metric-label">Limitações estatísticas e de política</div>
-            <p className="card-text">
-              A sessão de campo contou com apenas <strong>2 amostras negativas</strong> (status &lt;
-              2) e a precedência da Regra 2 mascarou as Regras 3 a 5. Além disso, o teto em{' '}
-              <span className="mono">cpufreq</span> responde também a políticas não térmicas{' '}
-              <CiteLink id="linux_cpufreq" /> e o governor <span className="mono">schedutil</span>{' '}
-              oscila naturalmente <CiteLink id="kim2021" />.
-            </p>
-          </div>
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Ambiente</th>
+                <th>Fase</th>
+                <th>Bateria (°C)</th>
+                <th>Razão de frequência</th>
+                <th>Teto</th>
+                <th>Uso CPU (%)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TABELA_5_MEDICOES.map((row) => (
+                <tr key={`${row.ambiente}-${row.fase}`}>
+                  <td><strong>{row.ambiente}</strong></td>
+                  <td>{row.fase}</td>
+                  <td className="mono">{row.bateriaC}</td>
+                  <td className="mono">{row.razaoFrequencia}</td>
+                  <td className="mono">{row.teto}</td>
+                  <td className="mono">{row.usoCpuPct}</td>
+                  <td className="mono">{row.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+
+        <p className="card-text">
+          {RESULTADOS_ARTIGO.h5Controlados.notaMotoG60} {RESULTADOS_ARTIGO.h5Controlados.resumo}
+        </p>
       </article>
 
-      {/* Sintese: Tabela 7 completa + Custo Computacional */}
+      {/* 5. Sintese: Tabela 7 + Custo */}
       <article className="card-flat stack-lg">
         <div className="panel-head" style={{ marginBottom: 0 }}>
           <div>
             <div className="mono conclusion-index">Síntese dos Resultados</div>
             <h3 className="card-title" style={{ marginBottom: 0 }}>
-              Tabela 7: Critérios, resultados e vereditos das hipóteses
+              Tabela 7: Vereditos das cinco hipóteses e custo computacional
             </h3>
           </div>
         </div>
@@ -745,9 +648,7 @@ export function ResultsSection() {
             <tbody>
               {HIPOTESES_ARTIGO.map((hip) => (
                 <tr key={hip.id}>
-                  <td className="mono">
-                    <strong>{hip.id}</strong>
-                  </td>
+                  <td className="mono"><strong>{hip.id}</strong></td>
                   <td>{hip.criterioTabela}</td>
                   <td>{hip.resultadoTabela}</td>
                   <td>
@@ -759,26 +660,11 @@ export function ResultsSection() {
           </table>
         </div>
 
-        <div className="grid-2">
-          <div className="hover-detail-box">
-            <div className="metric-label">Custo computacional: O(N) com N = 10</div>
-            <p className="card-text">
-              O detector estatístico opera em complexidade <span className="mono">O(N)</span> sobre
-              janela <span className="mono">N = 10</span> e dispensa treinamento prévio,
-              contrastando com o zTT baseado em aprendizado por reforço profundo, que consome de{' '}
-              <strong>45 a 150 mW</strong> e demanda de <strong>30 a 183 ms</strong> por decisão
-              no Jetson TX2 <CiteLink id="kim2021" />.
-            </p>
-          </div>
-          <div className="hover-detail-box">
-            <div className="metric-label">Operação em campo sem acesso privilegiado</div>
-            <p className="card-text">
-              Diferentemente de estudos apoiados em instrumentação física externa ou acesso
-              privilegiado ao kernel <CiteLink id="bhat2019" />, a solução operou continuamente por
-              27 minutos sob throttling real utilizando apenas APIs públicas do Android.
-            </p>
-          </div>
-        </div>
+        <p className="card-text">
+          Custo computacional <span className="mono">O(N)</span> com <span className="mono">N = 10</span> e sem
+          treinamento prévio, frente a 45 a 150 mW e 30 a 183 ms por decisão no zTT (Jetson TX2){' '}
+          <CiteLink id="kim2021" />, operando por 27 minutos sem privilégios de kernel <CiteLink id="bhat2019" />.
+        </p>
       </article>
     </div>
   );

@@ -127,13 +127,12 @@ export function SolutionSection() {
       <article className="card-flat" ref={layersRef}>
         <div className="panel-head">
           <div>
-            <h3 className="card-title">3.1 Arquitetura hexagonal leve (Figura 1)</h3>
+            <h3 className="card-title">Arquitetura hexagonal leve (módulos app e core)</h3>
             <p className="card-text">
-              Dependência unidirecional: o módulo <span className="mono">app</span> depende do módulo{' '}
-              <span className="mono">core</span> em Kotlin puro, nunca o contrário.
+              O módulo <span className="mono">app</span> depende do módulo <span className="mono">core</span> em
+              Kotlin puro, nunca o contrário. Coleta contínua a cada 5 segundos.
             </p>
           </div>
-          <span className="panel-hint">Ciclo de coleta a cada 5 segundos</span>
         </div>
 
         <div className="arch-hex-grid" role="tablist" aria-label="Camadas da arquitetura hexagonal">
@@ -186,7 +185,7 @@ export function SolutionSection() {
               </ul>
             </div>
             <div className="arch-decision-box">
-              <div className="metric-label">Desacoplamento e perfil no aplicativo</div>
+              <div className="metric-label">Papel na arquitetura</div>
               <p className="card-text">{activeLayer.decisaoRelacionada}</p>
             </div>
           </div>
@@ -197,15 +196,15 @@ export function SolutionSection() {
       <article className="card-flat">
         <div className="panel-head">
           <div>
-            <h3 className="card-title">3.2 Detector estatístico da bateria</h3>
+            <h3 className="card-title">Detector estatístico da bateria</h3>
             <p className="card-text">
-              Mantém uma janela deslizante de <span className="mono">N = 10</span> leituras válidas com cinco
-              verificações sequenciais a cada nova amostra <span className="mono">x</span>.
+              Janela deslizante de <span className="mono">N = 10</span> leituras válidas com cinco verificações
+              sequenciais.
             </p>
           </div>
         </div>
 
-        <div className="equation-box" style={{ marginBottom: '16px' }}>
+        <div className="equation-box" style={{ marginBottom: '14px' }}>
           <div className="equation-math" aria-label="Equação do z-score unilateral: z igual a x menos média dividido pelo máximo entre sigma e sigma mínimo">
             <span>z =</span>
             <span className="equation-frac">
@@ -214,113 +213,54 @@ export function SolutionSection() {
             </span>
           </div>
           <div className="equation-meta">
-            Equação (1): z-score unilateral com μ (média) e σ (desvio padrão populacional) da janela de 10 amostras.
+            Parâmetros: k = 3,0 | T_lim = 45,0 °C | faixa [0,0; 60,0] °C | core 0,1 °C / 0,0 °C | app 0,5 °C / 2,0 °C
           </div>
         </div>
 
-        <div className="grid-3" style={{ marginBottom: '16px' }}>
-          {DETECTOR_ESTATISTICO.parametrosCore.map((param) => (
-            <div key={param.nome} className="device-mini-item">
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{param.nome}</div>
-              <div className="mono" style={{ fontWeight: 600, fontSize: '0.92rem' }}>
-                {param.valor}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="checks-grid" style={{ marginBottom: '16px' }}>
+        <div className="checks-grid" style={{ marginBottom: '14px' }}>
           {DETECTOR_ESTATISTICO.verificacoes.map((v) => (
             <div key={v.passo} className="check-step-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-                <span className="mono" style={{ fontWeight: 700, fontSize: '0.82rem' }}>
-                  Passo {v.passo}
+                <span className="mono" style={{ fontWeight: 700, fontSize: '0.8rem' }}>
+                  {v.passo}.
                 </span>
-                <span className={`${pillClassForDetector(v.estado)} mono`} style={{ fontSize: '0.72rem' }}>
+                <span className={`${pillClassForDetector(v.estado)} mono`} style={{ fontSize: '0.7rem' }}>
                   {v.estado}
                 </span>
               </div>
-              <div style={{ fontWeight: 600, fontSize: '0.84rem', color: 'var(--text-primary)' }}>{v.condicao}</div>
-              <p className="card-text" style={{ fontSize: '0.8rem' }}>
-                {v.descricao}
-              </p>
-              <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                {v.entraNaJanela ? 'Entra na janela' : 'Não entra na janela'}
+              <div style={{ fontWeight: 600, fontSize: '0.82rem', color: 'var(--text-primary)' }}>{v.condicao}</div>
+              <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                {v.entraNaJanela ? 'Entra na janela' : 'Fora da janela'}
               </div>
             </div>
           ))}
         </div>
 
         <div className="notice-box">
-          <div className="metric-label">Premissas de engenharia dos parâmetros térmicos</div>
+          <div className="metric-label">Premissas de projeto dos limiares térmicos</div>
           <p className="card-text">
-            O limiar de 45 °C corresponde à temperatura máxima recomendada para carregamento de células de íon-lítio na
-            literatura técnica <CiteLink id="bu410" /> (fonte técnica, sem revisão por pares), que também documenta
-            redução da vida útil pela metade quando a bateria opera continuamente a 45 °C em comparação a 20 °C{' '}
-            <CiteLink id="bu502" /> (fonte técnica, sem revisão por pares). Na literatura científica revisada por
-            pares, a faixa térmica ótima situa-se entre 15 °C e 35 °C, enquanto 60 °C representa o limite superior
-            aceitável de operação <CiteLink id="alawi2025" /> <CiteLink id="ma2018" />.
+            O limite de 45 °C vem do máximo recomendado para carregamento de íon-lítio <CiteLink id="bu410" /> e da
+            redução pela metade da vida útil a 45 °C contínuos vs. 20 °C <CiteLink id="bu502" /> (ambas fontes
+            técnicas sem revisão por pares). A faixa ótima de 15 °C a 35 °C e o teto operacional de 60 °C seguem a
+            literatura revisada por pares <CiteLink id="alawi2025" /> <CiteLink id="ma2018" />.
           </p>
         </div>
       </article>
 
-      {/* 3.3 Classificador por Regras: Tabela 2 + Simulador */}
+      {/* 3.3 Classificador por 7 regras (Tabela 2 + Simulador) */}
       <article className="card-flat" ref={simRef}>
         <div className="panel-head">
           <div>
-            <h3 className="card-title">3.3 Classificador por regras (Tabela 2 e simulador)</h3>
+            <h3 className="card-title">Classificador determinístico (Tabela 2 e simulador)</h3>
             <p className="card-text">
-              Opera sem memória de estado sobre <span className="mono">r_freq = f_atual / f_max</span> e{' '}
-              <span className="mono">r_teto = f_teto / f_max</span>. A primeira regra satisfeita vence.
+              Avalia as sete regras em ordem estrita sobre <span className="mono">r_freq = f_atual / f_max</span> e{' '}
+              <span className="mono">r_teto = f_teto / f_max</span>. Regra 2 segue <span className="mono">MODERATE</span>{' '}
+              <CiteLink id="android_powermanager" />; 38 °C, 40 °C, 0,90, 0,70 e 70% são heurísticas iniciais.
             </p>
           </div>
         </div>
 
-        <div className="table-wrap" style={{ marginBottom: '18px' }}>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Nº</th>
-                <th>Condição</th>
-                <th>Estado</th>
-                <th>O motivo informa</th>
-              </tr>
-            </thead>
-            <tbody>
-              {REGRAS_CLASSIFICADOR.map((regra) => {
-                const matched = regra.ordem === activeScenario.regraVencedora;
-                return (
-                  <tr key={regra.ordem} className={matched ? 'row-highlight' : ''}>
-                    <td className="mono" style={{ fontWeight: 700 }}>
-                      {regra.ordem}
-                    </td>
-                    <td className="mono" style={{ fontSize: '0.86rem' }}>
-                      {regra.condicao}
-                    </td>
-                    <td>
-                      <span className={`${pillClassForState(regra.estado)} mono`}>{regra.estado}</span>
-                    </td>
-                    <td>{regra.motivoTabela}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="notice-box" style={{ marginBottom: '18px' }}>
-          <p className="card-text">
-            A Regra 2 reflete a especificação oficial do Android para o nível <span className="mono">MODERATE</span>{' '}
-            <CiteLink id="android_powermanager" /> <CiteLink id="aosp_thermal" />. Os demais pontos de corte (38 °C,
-            40 °C, 0,90, 0,70 e 70%) são heurísticas iniciais posicionadas acima da zona ótima da bateria{' '}
-            <CiteLink id="alawi2025" /> <CiteLink id="ma2018" />, sem calibração prévia com dados rotulados.
-          </p>
-        </div>
-
-        <h4 className="card-title" style={{ marginBottom: '10px' }}>
-          Simulador interativo das 7 regras (alinhado à Tabela 2)
-        </h4>
-        <div className="scenario-tabs" role="tablist" aria-label="Cenários do simulador de 7 regras">
+        <div className="scenario-tabs" role="tablist" aria-label="Cenários do classificador de 7 regras">
           {CENARIOS_SIMULADOR.map((cenario, idx) => {
             const active = idx === scenarioIdx;
             return (
@@ -381,8 +321,8 @@ export function SolutionSection() {
                 <li key={regra.ordem} className={`rule-step ${matched ? 'is-matched' : ''}`}>
                   <span className="mono rule-num">{regra.ordem}</span>
                   <div className="rule-body">
-                    <div className="rule-cond">{regra.condicao}</div>
-                    <div className="rule-desc">{regra.explicacao}</div>
+                    <div className="rule-cond mono">{regra.condicao}</div>
+                    <div className="rule-desc">Motivo informa: {regra.motivoTabela}</div>
                   </div>
                   <span className={pillClassForState(regra.estado)}>{regra.rotuloTela}</span>
                 </li>
@@ -392,11 +332,11 @@ export function SolutionSection() {
         </div>
       </article>
 
-      {/* 3.4 Tratamento de Sinais Ausentes */}
+      {/* 3.4 Sinais públicos e degradação */}
       <article className="card-flat" ref={signalsRef}>
         <div className="panel-head">
           <div>
-            <h3 className="card-title">3.4 Tratamento de sinais ausentes</h3>
+            <h3 className="card-title">Quatro sinais lidos e tratamento de sinais ausentes</h3>
             <p className="card-text">{TRATAMENTO_SINAIS_AUSENTES}</p>
           </div>
         </div>

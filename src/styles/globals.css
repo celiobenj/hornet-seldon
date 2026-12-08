@@ -112,7 +112,7 @@ button:focus-visible {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 16px;
 }
 
 .nav-link {
@@ -334,32 +334,33 @@ button:focus-visible {
   gap: 14px;
 }
 
-.phone-mockup-light {
-  width: 244px;
-  padding: 12px 10px 14px;
-  background-color: var(--bg-surface);
-  border: 2px solid var(--border-strong);
-  border-radius: 28px;
+.phone-mockup-dark {
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 8px;
+  background-color: #0f172a;
+  border: 2px solid #334155;
+  border-radius: 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .phone-mockup-speaker {
-  width: 52px;
-  height: 5px;
+  width: 48px;
+  height: 4px;
   border-radius: 999px;
-  background-color: var(--border-strong);
+  background-color: #334155;
 }
 
 .phone-mockup-img {
-  width: 100%;
-  height: auto;
-  max-height: 410px;
-  object-fit: contain;
-  border-radius: 16px;
-  border: 1px solid var(--border-neutral);
+  height: 430px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 20px;
+  border: none;
+  background-color: #0f172a;
   display: block;
 }
 
@@ -1427,27 +1428,33 @@ button:focus-visible {
   background-color: var(--state-confirmed-bg);
 }
 
-@media (max-width: 1480px) {
+@media (max-width: 1280px) {
   .brand-tag {
     display: none;
   }
 
   .nav-links {
-    gap: 8px;
+    gap: 12px;
   }
 
   .nav-link {
-    font-size: 0.775rem;
+    font-size: 0.85rem;
   }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1024px) {
   .nav-links {
     display: none;
   }
 
   .nav-menu-btn {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .phone-mockup-img {
+    height: 360px;
   }
 }
 

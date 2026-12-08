@@ -3,6 +3,7 @@ export interface SectionMeta {
   navLabel: string;
   title: string;
   lead?: string;
+  showInNav?: boolean;
 }
 
 export const SECTIONS: SectionMeta[] = [
@@ -15,37 +16,31 @@ export const SECTIONS: SectionMeta[] = [
     id: 'introducao',
     navLabel: 'Introdução',
     title: 'Introdução',
-    lead: 'Problema de pesquisa, lacuna nas ferramentas e cinco hipóteses avaliadas.',
-  },
-  {
-    id: 'relacionados',
-    navLabel: 'Trabalhos relacionados',
-    title: 'Trabalhos Relacionados',
-    lead: 'Revisão em quatro eixos e posicionamento frente à literatura e às ferramentas.',
+    lead: 'Problema prático, lacuna sem root, questão de pesquisa e cinco hipóteses.',
   },
   {
     id: 'solucao',
     navLabel: 'Solução',
     title: 'Solução Proposta',
-    lead: 'Arquitetura hexagonal leve, detector estatístico e classificador determinístico de sete regras.',
+    lead: 'Arquitetura hexagonal leve, detector estatístico e classificador de sete regras.',
   },
   {
     id: 'metodo',
-    navLabel: 'Método de avaliação',
+    navLabel: 'Método',
     title: 'Método de Avaliação',
-    lead: 'Protocolo em quatro etapas, referências operacionais e transparência metodológica.',
+    lead: 'Protocolo em quatro etapas, referências operacionais A, B e C e detectores comparativos.',
   },
   {
     id: 'implementacao',
     navLabel: 'Implementação',
     title: 'Implementação',
-    lead: 'Stack Android, fontes de telemetria, interface final, correções de ensaio e 227 testes.',
+    lead: 'Telas reais no Galaxy S25 Ultra, telemetria pública, correções em ensaios e 227 testes.',
   },
   {
     id: 'resultados',
     navLabel: 'Resultados',
     title: 'Resultados e Discussão',
-    lead: 'Análise empírica por hipótese (H1 a H5) e síntese comparativa.',
+    lead: 'Evidências por hipótese (H1 a H5) e síntese dos vereditos.',
   },
   {
     id: 'validade',
@@ -57,24 +52,27 @@ export const SECTIONS: SectionMeta[] = [
     id: 'conclusao',
     navLabel: 'Conclusão',
     title: 'Conclusão',
-    lead: 'Síntese dos achados e quatro frentes prioritárias de trabalhos futuros.',
+    lead: 'Síntese do estudo e quatro frentes prioritárias de trabalhos futuros.',
   },
   {
     id: 'uso-de-ia',
     navLabel: 'Uso de IA',
     title: 'Declaração de Uso de Inteligência Artificial',
     lead: 'Escopo do apoio de modelos de linguagem e ausência de modelo embarcado no aplicativo.',
+    showInNav: false,
   },
   {
     id: 'equipe',
     navLabel: 'Equipe',
     title: 'Autores e Contribuições',
     lead: 'Universidade do Estado do Amazonas (UEA), Residência Tecnológica SELDON, Trilha A (Inteligência Artificial).',
+    showInNav: false,
   },
   {
     id: 'referencias',
     navLabel: 'Referências',
     title: 'Referências Bibliográficas',
-    lead: 'Base bibliográfica completa verificada por DOI ou URL oficial.',
+    lead: 'Base bibliográfica verificada por DOI ou URL oficial.',
+    showInNav: false,
   },
 ];

@@ -12,6 +12,7 @@
 \usepackage{amsmath}
 \usepackage{float}
 \usepackage{enumitem}
+\usepackage{indentfirst}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric}
 \usepackage{colortbl}
@@ -39,9 +40,8 @@
 
 \address{
   Universidade do Estado do Amazonas (UEA), Residência Tecnológica SELDON\\
-  Equipe Hornet, Trilha A (Inteligência Artificial), Manaus/AM, Brasil
-  \email{\{clb.eng24, bbb.snf24, ewmn.eng25\}@uea.edu.br}
-  \email{\{dgmis.eng24, mhdal.snf23\}@uea.edu.br}
+  Trilha A (Inteligência Artificial), Manaus/AM, Brasil
+  \email{\{clb.eng24, bbb.snf24, ewmn.eng25, dgmis.eng24, mhdal.snf23\}@uea.edu.br}
 }
 
 \begin{document}
@@ -50,10 +50,14 @@
 
 \begin{resumo}
 Smartphones Android reduzem dinamicamente a frequência de operação ao superaquecer (\textit{thermal throttling}), degradando a fluidez de jogos móveis. Embora a temperatura da bateria seja legível sem \textit{root}, sua inércia térmica a torna um indicador indireto. Apresenta-se um monitor térmico Android sem \textit{root}, sem cabo USB e sem modelo de aprendizado de máquina, em arquitetura hexagonal leve de dois módulos (\texttt{core} em Kotlin puro e \texttt{app} em Jetpack Compose). A solução combina linha de base estatística (janela móvel, z-score unilateral e limiar de 45\celsius) com um classificador determinístico de sete regras sobre bateria, \texttt{cpufreq}, uso de CPU do próprio processo e status térmico do \texttt{PowerManager}, incluindo estado de carregamento e exportação CSV. Consolidam-se seis hipóteses (H1 a H6), resultados sintéticos (revocação de 100,00\% e 2,70\% de falsos positivos), 227 testes unitários automatizados, medições em Moto G60, POCO X8 Pro e emulador, e uma validação em campo de 27 min (324 amostras em um Samsung Galaxy S24 FE carregando), na qual o aplicativo confirmou \textit{throttling} em 99,4\% das amostras (status térmico $\ge 2$) sem falsos picos do detector estatístico, enquanto a temperatura isolada obteve 0,0\% de revocação, com limitações explícitas de circularidade e ausência de rótulo de cenário. Conclui-se que a observabilidade térmica determinística sem \textit{root} é viável como linha de base leve, explicável e reprodutível antes da adoção de modelos de aprendizado de máquina.
+
+\noindent\textbf{Palavras-chave:} \textit{thermal throttling}; Android; detecção de anomalias; classificação por regras; observabilidade térmica.
 \end{resumo}
 
 \begin{abstract}
 Android smartphones throttle processor frequency when overheating, degrading mobile gaming responsiveness. Although battery temperature is readable without root access, thermal inertia makes it an indirect indicator. This paper presents a non-rooted, cable-free, deterministic Android thermal monitor without machine learning, structured in a lightweight hexagonal architecture with two modules (\texttt{core} in pure Kotlin and \texttt{app} in Jetpack Compose). It combines a statistical baseline (moving window, one-sided z-score, and 45\celsius{} threshold) with a seven-rule classifier integrating battery temperature, \texttt{cpufreq} frequencies, process CPU usage, and \texttt{PowerManager} thermal status, plus charging-state sensing and CSV export. The study consolidates six hypotheses (H1 to H6), synthetic results (100.00\% recall and 2.70\% false positives), 227 automated unit tests, measurements on Moto G60, POCO X8 Pro, and an emulator, and a 27-minute field validation session (324 samples while charging on a Samsung Galaxy S24 FE), in which the app confirmed throttling in 99.4\% of samples (thermal status $\ge 2$) with zero false spikes from the statistical detector, whereas standalone battery temperature achieved 0.0\% recall, alongside explicit circularity and unlabeled-scenario limitations. The findings confirm the feasibility of non-rooted deterministic thermal observability as a lightweight, explainable, and reproducible baseline prior to introducing machine learning models.
+
+\noindent\textbf{Keywords:} thermal throttling; Android; anomaly detection; rule-based classification; thermal observability.
 \end{abstract}
 
 \section{Introdução}

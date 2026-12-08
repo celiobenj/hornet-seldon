@@ -75,19 +75,18 @@ Configuração necessária uma única vez no repositório do GitHub:
 1. Em **Settings > Pages > Build and deployment > Source**, selecione **GitHub Actions**.
 2. Em **Settings > Environments > github-pages > Deployment branches and tags**, adicione a regra permitindo a branch `slide`.
 
-## Origem dos dados exibidos (12 seções)
+## Origem dos dados exibidos (11 seções)
 
 | Seção do site | Conteúdo principal | Origem na branch `feature/docs-artigo` |
 |---|---|---|
 | 1. Início (`abertura`) | Título do artigo v2.1, autores, afiliação UEA/SELDON, resumo, download do PDF, destaques e capturas | `docs/artigo/main.tex` (Cabeçalho e Resumo) e `docs/artigo/figuras/` |
-| 2. Introdução (`introducao`) | Problema térmico, lacuna de ferramentas, questão de pesquisa, hipóteses H1 a H5 e 3 contribuições | `docs/artigo/main.tex` (Seção 1) |
-| 3. Trabalhos relacionados (`relacionados`) | 4 abordagens acadêmicas, panorama complementar e Tabela 1 cruzada | `docs/artigo/main.tex` (Seção 2, Tabela 1) |
-| 4. Solução (`solucao`) | Arquitetura hexagonal (`app` e `core`), detector `z-score`, Tabela 2 (7 regras) e sinais ausentes | `docs/artigo/main.tex` (Seção 3, Figura 1, Equação 1, Tabela 2) |
-| 5. Método de avaliação (`metodo`) | Tabela 3 (4 etapas), Referências A, B e C, detectores comparativos e nota de circularidade | `docs/artigo/main.tex` (Seção 4, Tabela 3) |
-| 6. Implementação (`implementacao`) | Stack Kotlin/Compose/JUnit 4/Java 17, fontes Android, capturas da Figura 2, Tabela 4 e 227 testes | `docs/artigo/main.tex` (Seção 5, Figura 2, Tabela 4) |
-| 7. Resultados (`resultados`) | Análise por hipótese (H1 a H5), Tabela 5, sessão de 27 min (S24 FE), Tabela 6 (7 linhas) e Tabela 7 | `docs/artigo/main.tex` (Seção 6.1 a 6.4, Tabelas 5, 6 e 7) |
-| 8. Limitações (`validade`) | 4 dimensões de ameaças à validade (amostragem, referência, condições/parâmetros e bibliografia) | `docs/artigo/main.tex` (Seção 6.5) |
-| 9. Conclusão (`conclusao`) | Resposta por hipótese (H1 a H5) e 4 frentes de trabalhos futuros | `docs/artigo/main.tex` (Seção 7) |
-| 10. Uso de IA (`uso-de-ia`) | Declaração de uso de modelos de linguagem e ausência de ML embarcado no aplicativo | `docs/artigo/main.tex` (Declaração de Uso de IA) |
-| 11. Equipe (`equipe`) | 5 autores na ordem oficial do artigo, afiliação UEA/SELDON, papéis e PRs | `docs/artigo/main.tex` (Autores) e histórico de PRs |
-| 12. Referências (`referencias`) | 35 referências bibliográficas com links DOI/URL verificados e ressalvas | `docs/artigo/referencias.bib` |
+| 2. Introdução (`introducao`) | Problema térmico, lacuna de ferramentas, questão de pesquisa e hipóteses H1 a H5 | `docs/artigo/main.tex` (Seção 1) |
+| 3. Solução (`solucao`) | Arquitetura hexagonal (`app` e `core`), detector `z-score`, simulador das 7 regras (Tabela 2) e sinais ausentes | `docs/artigo/main.tex` (Seção 3, Figura 1, Equação 1, Tabela 2) |
+| 4. Método (`metodo`) | Tabela 3 (4 etapas), Referências A, B e C, detectores comparativos e nota de circularidade | `docs/artigo/main.tex` (Seção 4, Tabela 3) |
+| 5. Implementação (`implementacao`) | Stack Kotlin/Compose/JUnit 4/Java 17, capturas da Figura 2, Tabela 4 e 227 testes | `docs/artigo/main.tex` (Seção 5, Figura 2, Tabela 4) |
+| 6. Resultados (`resultados`) | Evidência H1 no S25 Ultra, série sintética H4, sessão de 27 min (S24 FE), Tabelas 5, 6 e 7 | `docs/artigo/main.tex` (Seção 6.1 a 6.4, Tabelas 5, 6 e 7) |
+| 7. Limitações (`validade`) | 4 dimensões de ameaças à validade (amostragem, referência, condições/parâmetros e bibliografia) | `docs/artigo/main.tex` (Seção 6.5) |
+| 8. Conclusão (`conclusao`) | Síntese dos achados e 4 frentes de trabalhos futuros | `docs/artigo/main.tex` (Seção 7) |
+| 9. Uso de IA (`uso-de-ia`) | Declaração de uso de modelos de linguagem e ausência de ML embarcado no aplicativo | `docs/artigo/main.tex` (Declaração de Uso de IA) |
+| 10. Equipe (`equipe`) | 5 autores na ordem oficial do artigo, afiliação UEA/SELDON, papéis e PRs | `docs/artigo/main.tex` (Autores) e histórico de PRs |
+| 11. Referências (`referencias`) | 35 referências bibliográficas com links DOI/URL verificados e ressalvas | `docs/artigo/referencias.bib` |

@@ -10,6 +10,8 @@ Arquivos do artigo científico da Prova de Conceito (POC) do projeto Hornet, em 
 - `figuras/apk-final-repouso-na-bateria.png`: captura da versão final do aplicativo em repouso, sem carregador.
 - `figuras/apk-final-carga-confirmado-real.png`: captura da versão final do aplicativo sob carga, com throttling confirmado pelo status térmico.
 
+- `v2.1_Observabilidade_Termica.pdf`: PDF compilado no Overleaf a partir de `main.tex`, anexado como versão de referência do artigo.
+
 - `sbc-template.sty` e `sbc.bst`: arquivos oficiais do modelo da SBC, incluídos para que a pasta compile sem depender de um template externo.
 
 ## Como compilar no Overleaf

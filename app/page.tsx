@@ -13,12 +13,7 @@ import { AiUsageSection } from '@/components/AiUsageSection';
 import { ReferencesSection } from '@/components/ReferencesSection';
 import { MotionProvider, Reveal } from '@/components/MotionPrimitives';
 import { ExternalLinkIcon } from '@/components/Icons';
-import {
-  DESTAQUES_CAPA,
-  EQUIPE,
-  FONTE_REPOSITORIO,
-  METADADOS_ARTIGO,
-} from '@/content/artigo';
+import { EQUIPE, FONTE_REPOSITORIO } from '@/content/artigo';
 import { SECTIONS } from '@/content/sections';
 import { assetPath } from '@/lib/paths';
 
@@ -32,35 +27,14 @@ export default function HomePage() {
         <SectionFrame id={SECTIONS[0].id} title={SECTIONS[0].title} tone="surface" hideHeader>
           <div className="hero-grid">
             <div>
-              <h1
-                className="hero-title"
-                style={{ fontSize: 'clamp(1.7rem, 2.55vw, 2.35rem)', lineHeight: 1.15 }}
-              >
-                {METADADOS_ARTIGO.titulo}
+              <h1 className="hero-title">
+                Detecção de <span className="hero-title-accent">thermal throttling</span> no Android
               </h1>
 
-              <p
-                style={{
-                  margin: '0 0 6px',
-                  fontSize: '0.95rem',
-                  fontWeight: 600,
-                  color: 'var(--text-primary)',
-                }}
-              >
-                {EQUIPE.map((membro) => membro.nome).join(', ')}
-              </p>
-              <p
-                style={{
-                  margin: '0 0 14px',
-                  fontSize: '0.85rem',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                {METADADOS_ARTIGO.afiliacao}
-              </p>
-
-              <p className="hero-lead" style={{ fontSize: '0.98rem', marginBottom: '18px' }}>
-                {METADADOS_ARTIGO.resumoCurto}
+              <p className="hero-lead">
+                Aplicativo Android que acompanha quatro sinais do sistema em tempo real e explica em
+                linguagem natural quando o aparelho está apenas aquecendo ou sofrendo thermal
+                throttling.
               </p>
 
               <div className="hero-actions">
@@ -70,7 +44,7 @@ export default function HomePage() {
                   rel="noreferrer"
                   className="btn-primary"
                 >
-                  <span>Baixar o artigo (PDF)</span>
+                  <span>Ver o artigo (PDF)</span>
                   <ExternalLinkIcon size={15} />
                 </a>
                 <a
@@ -83,125 +57,61 @@ export default function HomePage() {
                   <ExternalLinkIcon size={15} />
                 </a>
               </div>
-
-              <div className="grid-3">
-                {DESTAQUES_CAPA.map((item) => (
-                  <article key={item.titulo} className="card-flat intro-card" style={{ padding: '16px' }}>
-                    <div>
-                      <div className="metric-label" style={{ fontSize: '0.86rem' }}>
-                        {item.titulo}
-                      </div>
-                      <div className="metric-value" style={{ fontSize: '1.15rem' }}>
-                        {item.valor}
-                      </div>
-                      <p className="card-text" style={{ fontSize: '0.85rem' }}>
-                        {item.descricao}
-                      </p>
-                    </div>
-                    <p className="intro-card-source">{item.ressalva}</p>
-                  </article>
-                ))}
-              </div>
             </div>
 
             <HeroVisual />
           </div>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[1].id}
-          title={SECTIONS[1].title}
-          lead={SECTIONS[1].lead}
-          tone="page"
-        >
+        <SectionFrame id={SECTIONS[1].id} title={SECTIONS[1].title} tone="page">
           <Reveal>
             <IntroductionSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[2].id}
-          title={SECTIONS[2].title}
-          lead={SECTIONS[2].lead}
-          tone="surface"
-        >
+        <SectionFrame id={SECTIONS[2].id} title={SECTIONS[2].title} tone="surface">
           <Reveal>
             <SolutionSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[3].id}
-          title={SECTIONS[3].title}
-          lead={SECTIONS[3].lead}
-          tone="page"
-        >
+        <SectionFrame id={SECTIONS[3].id} title={SECTIONS[3].title} tone="page">
           <Reveal>
             <MethodSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[4].id}
-          title={SECTIONS[4].title}
-          lead={SECTIONS[4].lead}
-          tone="surface"
-        >
+        <SectionFrame id={SECTIONS[4].id} title={SECTIONS[4].title} tone="surface">
           <Reveal>
             <ImplementationSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[5].id}
-          title={SECTIONS[5].title}
-          lead={SECTIONS[5].lead}
-          tone="page"
-        >
+        <SectionFrame id={SECTIONS[5].id} title={SECTIONS[5].title} tone="page">
           <Reveal>
             <ResultsSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[6].id}
-          title={SECTIONS[6].title}
-          lead={SECTIONS[6].lead}
-          tone="surface"
-        >
+        <SectionFrame id={SECTIONS[6].id} title={SECTIONS[6].title} tone="surface">
           <Reveal>
             <ValiditySection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[7].id}
-          title={SECTIONS[7].title}
-          lead={SECTIONS[7].lead}
-          tone="page"
-        >
+        <SectionFrame id={SECTIONS[7].id} title={SECTIONS[7].title} tone="page">
           <Reveal>
             <ConclusionSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[8].id}
-          title={SECTIONS[8].title}
-          lead={SECTIONS[8].lead}
-          tone="surface"
-        >
+        <SectionFrame id={SECTIONS[8].id} title={SECTIONS[8].title} tone="surface">
           <Reveal>
             <AiUsageSection />
           </Reveal>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[9].id}
-          title={SECTIONS[9].title}
-          lead={SECTIONS[9].lead}
-          tone="page"
-        >
+        <SectionFrame id={SECTIONS[9].id} title={SECTIONS[9].title} tone="page">
           <div className="grid-3">
             {EQUIPE.map((membro) => (
               <article key={membro.github} className="card-flat">
@@ -238,12 +148,7 @@ export default function HomePage() {
           </div>
         </SectionFrame>
 
-        <SectionFrame
-          id={SECTIONS[10].id}
-          title={SECTIONS[10].title}
-          lead={SECTIONS[10].lead}
-          tone="surface"
-        >
+        <SectionFrame id={SECTIONS[10].id} title={SECTIONS[10].title} tone="surface">
           <Reveal>
             <ReferencesSection />
           </Reveal>
@@ -253,8 +158,7 @@ export default function HomePage() {
       <footer className="site-footer">
         <div className="footer-inner">
           <span>
-            Observabilidade Térmica em Android sem Root | UEA, Residência Tecnológica SELDON,
-            Trilha A
+            Equipe Hornet, UEA, Residência Tecnológica SELDON, Trilha A
           </span>
           <a
             href={FONTE_REPOSITORIO.repositorioUrl}

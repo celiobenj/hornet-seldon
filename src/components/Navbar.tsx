@@ -95,8 +95,8 @@ export function Navbar({ sections }: NavbarProps) {
             setMenuOpen(false);
           }}
         >
-          <span>Monitor térmico</span>
-          <span className="brand-tag">Android sem root</span>
+          <span>Equipe Hornet</span>
+          <span className="brand-tag">Observabilidade térmica</span>
         </a>
 
         <div className="nav-right">

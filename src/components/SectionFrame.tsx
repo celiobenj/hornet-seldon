@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 interface SectionFrameProps {
   id: string;
   title: string;
-  lead?: string;
   tone: 'page' | 'surface';
   hideHeader?: boolean;
   children: ReactNode;
@@ -12,7 +11,6 @@ interface SectionFrameProps {
 export function SectionFrame({
   id,
   title,
-  lead,
   tone,
   hideHeader = false,
   children,
@@ -31,7 +29,6 @@ export function SectionFrame({
             <h2 id={headingId} className="section-title">
               {title}
             </h2>
-            {lead && <p className="section-lead">{lead}</p>}
           </header>
         )}
         {children}

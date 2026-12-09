@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { HIPOTESES_ARTIGO, INTRODUCAO_CONTEUDO } from '@/content/artigo';
-import { CiteLink } from '@/components/CiteLink';
+import { CiteList } from '@/components/CiteLink';
 import { useKeyboardGroup } from '@/lib/keyboardGroups';
 
 export function IntroductionSection() {
@@ -19,41 +19,54 @@ export function IntroductionSection() {
         <article className="card-flat intro-card">
           <div>
             <div className="mono intro-kpi">Queda de até 34% na taxa de quadros</div>
-            <h3 className="card-title">O problema do thermal throttling</h3>
+            <h3 className="card-title">O problema no uso real</h3>
             <p className="card-text">
-              {INTRODUCAO_CONTEUDO.contexto[1]} <CiteLink id="bhat2019" /> <CiteLink id="bantock2021" />
+              Quando o celular esquenta em jogos ou tarefas pesadas, o sistema reduz a velocidade e a
+              tensão do processador para evitar superaquecimento. Estudos em aparelhos reais mostram
+              quedas medianas de até 34% na taxa de quadros (com o jogo Paper.io caindo de 35 para
+              23 quadros por segundo), percebidas pelo usuário apenas quando a fluidez já caiu.
             </p>
           </div>
-          <p className="intro-card-source mono">
-            Controle térmico reduz frequência e tensão do SoC para manter o aparelho seguro.
-          </p>
+          <div className="intro-card-source ref-footer">
+            <span className="ref-footer-label mono">FONTE:</span>
+            <CiteList ids={['bhat2019', 'bantock2021', 'sahin2016']} />
+          </div>
         </article>
 
         <article className="card-flat intro-card">
           <div>
-            <div className="mono intro-kpi">Sem root e sem cabo USB</div>
-            <h3 className="card-title">Lacuna de observabilidade</h3>
+            <div className="mono intro-kpi">Sem acesso especial e sem cabo</div>
+            <h3 className="card-title">Por que observar é difícil</h3>
             <p className="card-text">
-              Sensores do SoC exigem privilégios <CiteLink id="aosp_thermal" />, a bateria responde com atraso{' '}
-              <CiteLink id="he2020" />, perfiladores pedem USB <CiteLink id="perfetto_docs" />{' '}
-              <CiteLink id="perfdog_docs" /> e benchmarks testam apenas carga própria <CiteLink id="ul_3dmark" />{' '}
-              <CiteLink id="textsdev_throttle" />.
+              Os sensores diretos do processador ficam bloqueados para aplicativos comuns. A
+              temperatura da bateria é pública, mas demora muito mais para subir ou cair do que o
+              chip. Além disso, as ferramentas técnicas exigem cabo e computador, enquanto testes de
+              estresse medem apenas a própria carga que geram.
             </p>
           </div>
-          <p className="intro-card-source mono">
-            APIs públicas acessíveis: bateria, cpufreq, uso do processo e status térmico.
-          </p>
+          <div className="intro-card-source ref-footer">
+            <span className="ref-footer-label mono">FONTE:</span>
+            <CiteList
+              ids={['aosp_thermal', 'he2020', 'perfetto_docs', 'perfdog_docs', 'ul_3dmark', 'textsdev_throttle']}
+            />
+          </div>
         </article>
       </div>
 
-      <article className="card-flat">
-        <div className="panel-head">
-          <h3 className="card-title">Questão de pesquisa</h3>
-          <span className="pill-state pill-unknown mono">Linha de base antes de ML</span>
+      <article className="card-flat intro-card">
+        <div>
+          <div className="panel-head">
+            <h3 className="card-title">Questão de pesquisa</h3>
+            <span className="pill-state pill-unknown mono">Linha de base antes da IA</span>
+          </div>
+          <p className="card-text" style={{ color: 'var(--text-primary)' }}>
+            {INTRODUCAO_CONTEUDO.questaoPesquisa}
+          </p>
         </div>
-        <p className="card-text" style={{ color: 'var(--text-primary)' }}>
-          {INTRODUCAO_CONTEUDO.questaoPesquisa} <CiteLink id="zinkevich2021" />
-        </p>
+        <div className="intro-card-source ref-footer">
+          <span className="ref-footer-label mono">FONTE:</span>
+          <CiteList ids={['zinkevich2021']} />
+        </div>
       </article>
 
       <article className="card-flat" ref={hypRef}>
@@ -62,7 +75,7 @@ export function IntroductionSection() {
           <span className="panel-hint">Critérios definidos antes da coleta; limiares são premissas de projeto</span>
         </div>
 
-        <div className="hypotheses-grid" role="tablist" aria-label="Hipóteses da Seção 1">
+        <div className="hypotheses-grid" role="tablist" aria-label="Hipóteses da pesquisa">
           {HIPOTESES_ARTIGO.map((hip, idx) => {
             const active = idx === selectedHyp;
             return (

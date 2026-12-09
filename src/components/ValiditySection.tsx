@@ -12,7 +12,8 @@ export function ValiditySection() {
             <p className="card-text">{dim.descricao}</p>
           </div>
           {dim.refs.length > 0 && (
-            <div className="intro-card-source" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            <div className="intro-card-source ref-footer">
+              <span className="ref-footer-label mono">FONTE:</span>
               <CiteList ids={dim.refs} />
             </div>
           )}

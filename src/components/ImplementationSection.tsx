@@ -7,7 +7,7 @@ import {
   TABELA_4_PROBLEMAS,
   type CapturaApp,
 } from '@/content/artigo';
-import { CiteLink } from '@/components/CiteLink';
+import { CiteList } from '@/components/CiteLink';
 import { AnimatedNumber } from '@/components/MotionPrimitives';
 import { assetPath } from '@/lib/paths';
 import { useKeyboardGroup } from '@/lib/keyboardGroups';
@@ -92,58 +92,35 @@ export function ImplementationSection() {
         </div>
       </div>
 
-      {/* Stack, telemetria, acessibilidade e testes */}
-      <div className="grid-2">
-        <article className="card-flat">
-          <h3 className="card-title">Stack e telemetria pública</h3>
-          <div className="grid-2" style={{ marginBottom: '12px' }}>
-            {IMPLEMENTACAO_DETALHES.stack.map((s) => (
-              <div key={s.item} className="device-mini-item">
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{s.item}</div>
-                <div className="mono" style={{ fontWeight: 600, fontSize: '0.86rem' }}>
-                  {s.detalhe}
-                </div>
-              </div>
-            ))}
+      {/* Acessibilidade e testes automatizados por CI */}
+      <article className="card-flat intro-card">
+        <div className="grid-2" style={{ alignItems: 'center' }}>
+          <div>
+            <h3 className="card-title">Interface acessível e transparência</h3>
+            <ul className="list-clean">
+              <li>
+                Cada diagnóstico é comunicado por cor, rótulo e frase explicativa, evitando depender
+                apenas de diferenciação visual por cor.
+              </li>
+              <li>
+                Sinais bloqueados aparecem como &ldquo;indisponível&rdquo; para tornar a incerteza
+                visível ao usuário.
+              </li>
+              <li>
+                Reúne histórico das últimas 60 leituras, indicador de alimentação, simulação de pico
+                (validada a 42,3 °C no POCO X8 Pro), estresse de 60 s, modo demonstração e exportação CSV.
+              </li>
+            </ul>
           </div>
-
-          <ul className="list-clean">
-            <li>
-              Bateria via <span className="mono">ACTION_BATTERY_CHANGED</span> (décimos de °C; 345 via adb = 34,5 °C){' '}
-              <CiteLink id="android_batterymanager" />; <span className="mono">cpufreq/policyN</span> no cluster de
-              maior máximo <CiteLink id="linux_cpufreq" />.
-            </li>
-            <li>
-              CPU do processo via <span className="mono">Process.getElapsedCpuTime()</span> após{' '}
-              <span className="mono">EACCES</span> em <span className="mono">/proc/stat</span>.
-            </li>
-            <li>
-              Status via <span className="mono">getCurrentThermalStatus()</span> (API 29+){' '}
-              <CiteLink id="android_powermanager" />; <span className="mono">getThermalHeadroom</span> descartado (
-              <span className="mono">NaN</span> no Moto G60 abaixo de 10 s <CiteLink id="android_thermal_api" />).
-            </li>
-          </ul>
-        </article>
-
-        <article className="card-flat">
-          <h3 className="card-title">Acessibilidade e cobertura de testes</h3>
-          <ul className="list-clean" style={{ marginBottom: '14px' }}>
-            <li>
-              Estados comunicados por cor, rótulo e texto explicativo <CiteLink id="w3c_wcag_color" />; sinais
-              bloqueados marcados como &ldquo;indisponível&rdquo; <CiteLink id="kay2016" />.
-            </li>
-            <li>
-              Inclui gráficos das últimas 60 leituras, &ldquo;Simular pico&rdquo; (validado a 42,3 °C no POCO X8 Pro),
-              estresse de 60 s, modo demonstração e exportação CSV.
-            </li>
-          </ul>
 
           <div className="device-mini-item">
             <div className="metric-value">
-              <AnimatedNumber value={testes.total} /> testes unitários (0 falhas)
+              <AnimatedNumber value={testes.total} /> testes automatizados em CI
             </div>
             <p className="card-text" style={{ marginBottom: '8px' }}>
-              {testes.resumo}
+              Todos os {testes.total} testes unitários ({testes.core} no núcleo e {testes.app} no
+              aplicativo, ante {testes.inicial} na versão inicial) passam automaticamente via integração
+              contínua (CI), com zero falhas ou omissões.
             </p>
             <div className="segmented-bar" role="group" aria-label="Distribuição dos 227 testes por módulo">
               <button
@@ -153,7 +130,7 @@ export function ImplementationSection() {
                 onMouseEnter={() => setHoveredModule('core')}
                 onFocus={() => setHoveredModule('core')}
                 onClick={() => setHoveredModule('core')}
-                aria-label={`Módulo core: ${testes.core} testes`}
+                aria-label={`Núcleo: ${testes.core} testes`}
               />
               <button
                 type="button"
@@ -162,23 +139,28 @@ export function ImplementationSection() {
                 onMouseEnter={() => setHoveredModule('app')}
                 onFocus={() => setHoveredModule('app')}
                 onClick={() => setHoveredModule('app')}
-                aria-label={`Módulo app: ${testes.app} testes`}
+                aria-label={`Aplicativo: ${testes.app} testes`}
               />
             </div>
             <div className="bar-scale mono">
-              <span>core: {testes.core} ({corePercent}%)</span>
-              <span>app: {testes.app} ({appPercent}%)</span>
-              <span>inicial: {testes.inicial}</span>
+              <span>núcleo: {testes.core} ({corePercent}%)</span>
+              <span>aplicativo: {testes.app} ({appPercent}%)</span>
+              <span>versão inicial: {testes.inicial}</span>
             </div>
           </div>
-        </article>
-      </div>
+        </div>
+
+        <div className="intro-card-source ref-footer">
+          <span className="ref-footer-label mono">FONTE:</span>
+          <CiteList ids={['w3c_wcag_color', 'kay2016']} />
+        </div>
+      </article>
 
       {/* Tabela 4 completa (7 linhas) */}
       <article className="card-flat">
         <div className="panel-head">
           <div>
-            <h3 className="card-title">Tabela 4: Problemas nos ensaios controlados, efeito e correção</h3>
+            <h3 className="card-title">Problemas encontrados nos testes em aparelhos e correções</h3>
           </div>
         </div>
 

@@ -1,7 +1,10 @@
 package dev.hornet.observability
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,10 +24,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.hornet.observability.alertas.ServicoColeta
 import dev.hornet.observability.core.AmostraTelemetria
 import dev.hornet.observability.core.Avaliacao
 import dev.hornet.observability.core.BaselineDetector
@@ -127,8 +132,21 @@ private fun TelaPrincipal(
         }
     }
 
+    // Issue #98: liga a coleta em segundo plano. No Android 13 ou mais novo, pede antes a
+    // permissão de notificação; o serviço liga mesmo se ela for negada, só sem aviso visível.
+    val pedidoNotificacao = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { _ ->
+        ServicoColeta.iniciar(contexto)
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.iniciar()
+        if (precisaPedirPermissaoNotificacao(contexto)) {
+            pedidoNotificacao.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            ServicoColeta.iniciar(contexto)
+        }
     }
 
     ConteudoPrincipal(
@@ -151,6 +169,11 @@ private fun TelaPrincipal(
         modifier = modifier,
     )
 }
+
+private fun precisaPedirPermissaoNotificacao(contexto: Context): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(contexto, Manifest.permission.POST_NOTIFICATIONS) !=
+        PackageManager.PERMISSION_GRANTED
 
 private fun gravarCsvEmUri(contexto: Context, uri: Uri, conteudo: String): Boolean = try {
     val fluxo = contexto.contentResolver.openOutputStream(uri) ?: return false

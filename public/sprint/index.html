@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hornet próxima sprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f5f9,#0b1220);--card:light-dark(#fff,#111a2c);--ink:light-dark(#0f172a,#e2e8f0);--sub:light-dark(#475569,#94a3b8);
+--line:light-dark(#e2e8f0,#1e293b);--strong:light-dark(#cbd5e1,#334155);--red:light-dark(#b91c1c,#f87171);--blue:light-dark(#1d4ed8,#93b4fd);
+--ok:light-dark(#15803d,#4ade80);--okb:light-dark(#dcfce7,#0f2a1a);--warm:light-dark(#854d0e,#facc15);--warmb:light-dark(#fef9c3,#2a2408);
+--prob:light-dark(#c2410c,#fb923c);--probb:light-dark(#ffedd5,#2d1708);--conf:light-dark(#b91c1c,#f87171);--confb:light-dark(#fee2e2,#2d0f0f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{font-weight:700;color:var(--ink);text-decoration:none;margin-right:auto}
+nav.scroll{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:8px 12px;border-radius:8px;color:var(--sub);text-decoration:none;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--bg);color:var(--ink)}
+.gh{flex:none;border:1px solid var(--strong);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+@media(max-width:640px){nav.scroll{display:none}}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:clamp(36px,6vw,80px)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;font-weight:800}
+.lead{font-size:18px;color:var(--sub);max-width:34em;margin:0 0 24px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none}
+.btn.p{background:var(--red);color:#fff}
+:root[data-theme=dark] .btn.p{color:#1a0505}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.p{color:#1a0505}}
+.btn.s{border:1px solid var(--strong);color:var(--ink);background:var(--card)}
+.meta{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--sub)}
+
+/* celular ilustrado */
+.phone{justify-self:center;width:min(280px,80vw);aspect-ratio:9/18.5;background:#0b0f19;border-radius:38px;padding:12px;box-shadow:0 30px 60px -20px rgba(15,23,42,.45),inset 0 0 0 2px #2b3445}
+.screen{height:100%;border-radius:28px;background:linear-gradient(#141c2e,#0d1322);padding:14px 12px;display:flex;flex-direction:column;gap:10px;color:#e2e8f0;overflow:hidden}
+.bar{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;padding-inline:6px}
+.notif{background:#f8fafc;color:#0f172a;border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.notif b{display:block;font-size:12px;color:#475569;font-weight:600;margin-bottom:2px}
+.notif strong{color:#c2410c}
+.app{margin-top:4px;text-align:center;font-weight:700;font-size:14px}
+.state{border-radius:12px;padding:10px 12px;font-size:13px}
+.state b{display:block;font-size:15px}
+.st-prob{background:#3a1d0a;color:#fdba74}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini div{background:#1b2438;border-radius:10px;padding:8px 10px;font-size:11px;color:#94a3b8}
+.mini b{display:block;color:#f1f5f9;font-size:15px}
+.ill{font-size:13px;color:var(--sub);text-align:center;margin-top:10px}
+
+section{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 24px;letter-spacing:-.01em}
+
+/* objetivos */
+.obj{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:o}
+.obj li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;counter-increment:o}
+.obj li::before{content:counter(o);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;margin-bottom:10px}
+.obj b{display:block;font-size:17px;line-height:1.25;margin-bottom:4px}
+.obj span{color:var(--sub);font-size:15px}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.f.me{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.f .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.f h3{margin:0;font-size:19px;line-height:1.2}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;text-decoration:none;flex:none}
+.f p{margin:0;color:var(--sub)}
+.who{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px}
+.av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+/* cronograma */
+.tl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+@media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr)}.gap{writing-mode:horizontal-tb!important;padding:8px!important}}
+.half{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.half .hd{padding:14px 18px;color:#fff;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.h1 .hd{background:var(--blue)}.h2 .hd{background:var(--red)}
+:root[data-theme=dark] .half .hd{color:#0b1220}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .half .hd{color:#0b1220}}
+.half .hd span{font-weight:600;opacity:.9}
+.half ul{margin:0;padding:14px 18px 18px;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.half li{font-size:14px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.gap{display:grid;place-items:center;color:var(--sub);font-size:13px;font-weight:600;writing-mode:vertical-rl;padding:0 4px;border:1px dashed var(--strong);border-radius:12px}
+
+/* decisoes */
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;list-style:none;padding:0;margin:0}
+.dec li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;gap:12px;align-items:flex-start}
+.dec li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:50%;background:var(--red)}
+
+footer{border-top:1px solid var(--line);background:var(--card)}
+footer .wrap{padding-block:24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--sub);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#inicio">Equipe Hornet</a>
+  <nav class="scroll" aria-label="Seções">
+    <a href="#objetivos">Objetivos</a><a href="#features">Features</a><a href="#cronograma">Cronograma</a><a href="#decisoes">Decisões</a>
+  </nav>
+  <a class="gh" href="https://github.com/celiobenj/hornet-seldon/issues/102">Issue guia #102</a>
+</div></header>
+
+<main>
+<div class="hero" id="inicio"><div class="wrap">
+  <div>
+    <h1>Próxima sprint do Hornet</h1>
+    <p class="lead">O app que explica se o celular está em thermal throttling fica mais útil: detecta aquecimento gradual, avisa em segundo plano e ganha dados reais.</p>
+    <div class="cta">
+      <a class="btn p" href="#features">Ver as features</a>
+      <a class="btn s" href="https://github.com/celiobenj/hornet-seldon">Repositório no GitHub</a>
+    </div>
+    <div class="meta">
+      <span class="pill">2 semanas</span><span class="pill">6 features</span><span class="pill">5 integrantes</span><span class="pill">Moto G60</span>
+    </div>
+  </div>
+  <div>
+    <div class="phone" role="img" aria-label="Celular com notificação do Hornet: throttling provável">
+      <div class="screen">
+        <div class="bar"><span>21:42</span><span>87%</span></div>
+        <div class="notif"><b>Hornet · agora</b><strong>Throttling provável</strong><br>CPU limitada e bateria esquentando.</div>
+        <div class="app">Hornet</div>
+        <div class="state st-prob"><b>Throttling provável</b>Desempenho reduzido pelo calor.</div>
+        <div class="mini">
+          <div>Bateria<b>41,8 °C</b></div><div>Subida<b>+0,6 °C/min</b></div>
+          <div>CPU<b>62%</b></div><div>Status<b>Moderado</b></div>
+        </div>
+      </div>
+    </div>
+    <p class="ill">Ilustração do alerta (#98) e da subida gradual (#96)</p>
+  </div>
+</div></div>
+
+<section id="objetivos"><div class="wrap">
+  <h2>Objetivos</h2>
+  <ol class="obj">
+    <li><b>Aquecimento gradual</b><span>Pegar a subida lenta que a base atual não vê.</span></li>
+    <li><b>Dados rotulados e ML</b><span>Referência independente em aparelho real.</span></li>
+    <li><b>App mais útil</b><span>Alertas sem fadiga e histórico de sessões.</span></li>
+    <li><b>Custo do próprio app</b><span>Medir o efeito no cálculo e o erro.</span></li>
+    <li><b>Ajustes da apresentação</b><span>Fontes, termos, seções e pitch do site.</span></li>
+  </ol>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2>Uma feature por pessoa</h2>
+  <div class="feat" id="feat"></div>
+</div></section>
+
+<section id="cronograma"><div class="wrap">
+  <h2>Duas metades</h2>
+  <div class="tl">
+    <div class="half h1"><div class="hd">Núcleo e dados <span>até 18/12</span></div>
+      <ul><li>Detector de tendência</li><li>Primeiras sessões de coleta</li><li>Serviço de alertas</li><li>ML sobre CSVs</li><li>Persistência</li><li>Instrumentação</li></ul></div>
+    <div class="gap">pausa</div>
+    <div class="half h2"><div class="hd">Integração e conclusão <span>04/01 a 08/01</span></div>
+      <ul><li>Telas</li><li>Notificações</li><li>Sessões restantes</li><li>Modelo e comparação</li><li>Experimentos</li><li>Relatório</li></ul></div>
+  </div>
+</div></section>
+
+<section id="decisoes"><div class="wrap">
+  <h2>Decisões da equipe</h2>
+  <ul class="dec">
+    <li>Cada um faz front, back e QA da própria feature.</li>
+    <li>Um aparelho de teste: o Moto G60 do David.</li>
+    <li>Escopo aberto a ajustes durante a sprint.</li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Equipe Hornet · Residência Tecnológica SELDON, Trilha A</span>
+  <a href="https://github.com/celiobenj/hornet-seldon">github.com/celiobenj/hornet-seldon</a>
+</div></footer>
+
+<script>
+{
+  const feats = [
+    {n:96, t:'Aquecimento gradual', d:'Detecta subida contínua antes do limite crítico.', p:'Bruno Bras Barros', i:'BB', c:'warm'},
+    {n:97, t:'Coleta rotulada', d:'Grava sessões com o cenário (repouso, carga, jogo) e exporta CSV.', p:'David Gabriel Marinho Israel', i:'DI', c:'ok'},
+    {n:98, t:'Alertas', d:'Avisa em segundo plano, sem repetir notificações.', p:'Eduardo Weber Martins Negreiros', i:'EN', c:'prob'},
+    {n:99, t:'Estudo de ML', d:'Compara um modelo leve às regras e ao limiar fixo.', p:'Marcelo Heitor de Almeida Lira', i:'ML', c:'conf'},
+    {n:100, t:'Histórico de sessão', d:'Tempo em cada estado e pico de temperatura.', p:'Célio Lima Benjamim', i:'CB', c:'ok'},
+    {n:101, t:'Medição do overhead', d:'Custo por ciclo, efeito na temperatura e no consumo.', p:'Célio Lima Benjamim', i:'CB', c:'warm'}
+  ];
+  const cor = c => `background:var(--${c}b);color:var(--${c})`;
+  document.getElementById('feat').innerHTML = feats.map(f => `
+    <article class="f">
+      <div class="top"><h3>${f.t}</h3>
+        <a class="tag" style="${cor(f.c)}" href="https://github.com/celiobenj/hornet-seldon/issues/${f.n}">#${f.n}</a></div>
+      <p>${f.d}</p>
+      <div class="who"><span class="av" style="${cor(f.c)}">${f.i}</span>${f.p}</div>
+    </article>`).join('');
+}
+</script>
+</body>
+</html>

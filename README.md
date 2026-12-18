@@ -2,6 +2,8 @@
 
 Site estático de apresentação do artigo técnico **v2.1** (UEA, Residência Tecnológica SELDON, Trilha A, Inteligência Artificial), publicado em [https://celiobenj.github.io/hornet-seldon](https://celiobenj.github.io/hornet-seldon).
 
+Apresentação da metade da segunda sprint (issue guia #102): [https://celiobenj.github.io/hornet-seldon/sprint/](https://celiobenj.github.io/hornet-seldon/sprint/), página estática em `public/sprint/index.html`.
+
 ## Versão de origem
 
 - **Repositório:** [https://github.com/celiobenj/hornet-seldon](https://github.com/celiobenj/hornet-seldon)
